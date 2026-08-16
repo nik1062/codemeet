@@ -13,6 +13,11 @@ import CreateSessionPage from './pages/CreateSessionPage';
 import QuestionsPage from './pages/QuestionsPage';
 import ProfilePage from './pages/ProfilePage';
 import PlaybackPage from './pages/PlaybackPage';
+import NotFoundPage from './pages/NotFoundPage';
+import SettingsPage from './pages/SettingsPage';
+import NotificationsPage from './pages/NotificationsPage';
+import QuestionEditorPage from './pages/QuestionEditorPage';
+import AnalyticsDashboardPage from './pages/AnalyticsDashboardPage';
 
 export default function App() {
   return (
@@ -31,6 +36,11 @@ export default function App() {
         <Route path="/questions" element={<QuestionsPage />} />
         <Route path="/profile/:username" element={<ProfilePage />} />
         <Route path="/playback/:id" element={<PlaybackPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
+        <Route path="/questions/create" element={<QuestionEditorPage />} />
+        <Route path="/analytics" element={<AnalyticsDashboardPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Router>
   );

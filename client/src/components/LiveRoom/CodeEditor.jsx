@@ -3,7 +3,7 @@ import Editor from '@monaco-editor/react';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { MonacoBinding } from 'y-monaco';
-import { initVimMode } from 'monaco-vim';
+// import { initVimMode } from 'monaco-vim';
 
 export default function CodeEditor({ language, defaultValue, editorRefCallback, theme = 'vs-dark', vimMode = false, sessionMode }) {
   const editorRef = useRef(null);
@@ -95,7 +95,7 @@ export default function CodeEditor({ language, defaultValue, editorRefCallback, 
     if (isVimEnabled && editor) {
       const statusBarNode = document.getElementById('vim-statusbar');
       if (statusBarNode) {
-        vimModeRef.current = initVimMode(editor, statusBarNode);
+        // vimModeRef.current = initVimMode(editor, statusBarNode);
       }
     }
   };

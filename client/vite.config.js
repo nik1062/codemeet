@@ -9,5 +9,8 @@ export default defineConfig({
       'monaco-editor/esm/vs/editor/editor.api.js': 'monaco-editor',
       'monaco-editor/esm/vs/editor/editor.api': 'monaco-editor'
     }
+  },
+  optimizeDeps: {
+    exclude: ['monaco-vim']
   }
 })

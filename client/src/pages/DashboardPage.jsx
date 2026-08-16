@@ -6,6 +6,12 @@ export default function DashboardPage() {
   const [searchParams] = useSearchParams();
   const roleParam = searchParams.get('role') || 'candidate';
   const [sessions, setSessions] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filterDate, setFilterDate] = useState('');
+
+  const toggleTheme = () => {
+    document.documentElement.classList.toggle('light');
+  };
 
   useEffect(() => {
     const fetchSessions = async () => {
@@ -32,22 +38,25 @@ export default function DashboardPage() {
         <Link to="/dashboard" className="nav-brand">CodeMeet AI</Link>
         <div className="nav-tabs">
           <Link to="/dashboard" className="nav-tab active">Dashboard</Link>
-          <Link to="/sessions" className="nav-tab">Sessions</Link>
-          {roleParam === 'candidate' && (
-            <Link to="/practice" className="nav-tab">Practice Studio</Link>
-          )}
-          {roleParam === 'admin' && (
-            <Link to="/admin/analytics" className="nav-tab">Analytics</Link>
-          )}
+          <Link to="/sessions/create" className="nav-tab">New Session</Link>
+          <Link to="/questions" className="nav-tab">Question Bank</Link>
+          <Link to="/analytics" className="nav-tab">Analytics</Link>
+          <Link to="/profile/me" className="nav-tab">Profile</Link>
         </div>
       </div>
       <div className="nav-right">
+        <button onClick={toggleTheme} className="btn-secondary" style={{ marginRight: '16px', padding: '6px 12px' }}>
+          Toggle Theme
+        </button>
         <span className="role-badge">
           Role: {roleParam.charAt(0).toUpperCase() + roleParam.slice(1)}
         </span>
-        <div className="user-avatar">
+        <Link to="/notifications" className="btn-secondary" style={{ padding: '6px 12px', marginRight: '16px' }}>
+          🔔
+        </Link>
+        <Link to="/settings" className="user-avatar" style={{ textDecoration: 'none' }}>
           {roleParam === 'candidate' ? 'AJ' : roleParam === 'interviewer' ? 'IP' : 'AD'}
-        </div>
+        </Link>
       </div>
     </nav>
   );
@@ -153,12 +162,21 @@ export default function DashboardPage() {
 
       <div className="dash-grid">
         <div className="panel">
-          <div className="panel-header">
-            <h2>Pending & Scheduled Interviews</h2>
-            <Link to="/sessions" className="panel-action">View Calendar</Link>
+          <div className="panel-header" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+              <h2>Pending & Scheduled Interviews</h2>
+              <Link to="/sessions" className="panel-action">View Calendar</Link>
+            </div>
+            <div style={{ display: 'flex', gap: '12px', width: '100%' }}>
+              <input type="text" placeholder="Search by name..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={{ padding: '8px', borderRadius: '4px', background: 'var(--bg-surface)', border: '1px solid var(--border-medium)', color: 'var(--text-primary)', flex: 1 }} />
+              <input type="date" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} style={{ padding: '8px', borderRadius: '4px', background: 'var(--bg-surface)', border: '1px solid var(--border-medium)', color: 'var(--text-primary)' }} />
+            </div>
           </div>
           <div className="list-items">
-            {sessions.map(session => (
+            {sessions
+              .filter(session => !searchTerm || session.title?.toLowerCase().includes(searchTerm.toLowerCase()))
+              .filter(session => !filterDate || new Date(session.createdAt).toLocaleDateString() === new Date(filterDate).toLocaleDateString())
+              .map(session => (
               <div className="list-item" key={session._id}>
                 <div className="item-info">
                   <h3>{session.title}</h3>

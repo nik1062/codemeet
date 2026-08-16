@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ShieldCheck, FileText, ArrowLeft, Download, Share2, Loader2 } from 'lucide-react';
+import { useReactToPrint } from 'react-to-print';
 import './Report.css';
 
 export default function ReportPage() {
@@ -10,6 +11,12 @@ export default function ReportPage() {
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const reportRef = useRef();
+  const handlePrint = useReactToPrint({
+    content: () => reportRef.current,
+    documentTitle: `Report_${sessionId}`,
+  });
 
   useEffect(() => {
     const fetchReport = async () => {
@@ -72,7 +79,7 @@ export default function ReportPage() {
 
   return (
     <div className="report-page">
-      <div className="report-container">
+      <div className="report-container" ref={reportRef}>
         {/* Header Bar */}
         <div className="report-header">
           <button onClick={() => navigate('/dashboard')} className="back-link">
@@ -82,7 +89,7 @@ export default function ReportPage() {
             <button className="btn-icon-text secondary">
               <Share2 size={14} /> Share
             </button>
-            <button className="btn-icon-text primary">
+            <button className="btn-icon-text primary" onClick={handlePrint}>
               <Download size={14} /> Export PDF
             </button>
           </div>

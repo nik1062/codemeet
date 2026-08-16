@@ -34,6 +34,22 @@
     --text-muted: #64748B;
   }
 
+  .light {
+    --bg-deep: #F8FAFC;
+    --bg-surface: rgba(255, 255, 255, 0.75);
+    --bg-surface-elevated: rgba(241, 245, 249, 0.6);
+    --bg-surface-hover: rgba(226, 232, 240, 0.8);
+    --bg-glass: rgba(255, 255, 255, 0.65);
+
+    --border-subtle: rgba(0, 0, 0, 0.12);
+    --border-medium: rgba(0, 0, 0, 0.22);
+    --border-focused: rgba(99, 102, 241, 0.7);
+
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+  }
+
   body {
     background-color: var(--bg-deep);
     color: var(--text-primary);

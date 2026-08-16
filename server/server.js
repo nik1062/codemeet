@@ -8,6 +8,8 @@ const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
+const userRoutes = require('./routes/users');
+const notificationRoutes = require('./routes/notifications');
 const sessionRoutes = require('./routes/sessions');
 const videoRoutes = require('./routes/video');
 const executeRoutes = require('./routes/execute');
@@ -51,6 +53,8 @@ mongoose.connect('mongodb://127.0.0.1:27017/codemeet_ai')
 
 // Routes
 app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/sessions', telemetryRoutes);
 app.use('/api/video', videoRoutes);
