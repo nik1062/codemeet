@@ -4,6 +4,7 @@ import {
   LiveKitRoom,
   VideoConference as LiveKitVideoConference,
   RoomAudioRenderer,
+  ControlBar,
 } from '@livekit/components-react';
 import '@livekit/components-styles';
 
@@ -46,17 +47,18 @@ export default function VideoConference({ roomToken, serverUrl }) {
   }
 
   return (
-    <div className="webrtc-box" style={{ padding: 0, height: '300px' }}>
+    <div className="webrtc-box" style={{ padding: 0, height: '300px', display: 'flex', flexDirection: 'column' }}>
       <LiveKitRoom
         video={!isVideoOff}
         audio={!isMuted}
         token={roomToken}
         serverUrl={serverUrl}
         data-lk-theme="default"
-        style={{ height: '100%' }}
+        style={{ height: '100%', flex: 1 }}
       >
         <LiveKitVideoConference />
         <RoomAudioRenderer />
+        <ControlBar variation="minimal" />
       </LiveKitRoom>
     </div>
   );

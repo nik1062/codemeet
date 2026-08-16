@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link2, Code2 } from 'lucide-react';
+import toast from 'react-hot-toast';
 import './CreateSession.css';
 
 export default function CreateSessionPage() {
@@ -24,11 +25,15 @@ export default function CreateSessionPage() {
         body: JSON.stringify({ title: title || 'New Session', description })
       });
       
+      const data = await response.json();
       if (response.ok) {
-        const data = await response.json();
+        toast.success('Session created successfully!');
         navigate(`/room/${data._id}`); // Or dashboard
+      } else {
+        toast.error(data.message || 'Failed to create session');
       }
     } catch (err) {
+      toast.error('An error occurred. Please try again.');
       console.error(err);
     }
   };

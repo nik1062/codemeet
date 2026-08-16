@@ -7,19 +7,22 @@ import ConsolePanel from '../components/LiveRoom/ConsolePanel';
 import EditorSettingsModal from '../components/LiveRoom/EditorSettingsModal';
 import AIChatSidebar from '../components/LiveRoom/AIChatSidebar';
 import { attachBehaviorTracker } from '../utils/behaviorTracker';
+import useRoomStore from '../store/useRoomStore';
 import './LiveRoom.css';
 
 export default function LiveRoomPage() {
   const navigate = useNavigate();
   const [language, setLanguage] = useState('python');
   
-  // Session Mode Mock
-  const [sessionMode, setSessionMode] = useState('Practice');
+  // Zustand Store
+  const { isInterviewMode, setInterviewMode, participants, connectionStatus, setConnectionStatus } = useRoomStore();
+  
+  const sessionMode = isInterviewMode ? 'Interview' : 'Practice';
   const [aiErrorToExplain, setAiErrorToExplain] = useState('');
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(false);
 
   const handleExplainError = (errorMsg) => {
-    if (sessionMode === 'Interview') return;
+    if (isInterviewMode) return;
     setAiErrorToExplain(errorMsg);
     setIsAiSidebarOpen(true);
   };
@@ -139,11 +142,11 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
             <span className="room-title">Session #204 — SDE-2 Interview</span>
           </div>
           <button 
-            onClick={() => setSessionMode(prev => prev === 'Interview' ? 'Practice' : 'Interview')}
+            onClick={() => setInterviewMode(!isInterviewMode)}
             className="room-badge" 
-            style={{ cursor: 'pointer', background: sessionMode === 'Interview' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(6, 182, 212, 0.1)', color: sessionMode === 'Interview' ? '#ef4444' : '#06B6D4' }}
+            style={{ cursor: 'pointer', background: isInterviewMode ? 'rgba(239, 68, 68, 0.1)' : 'rgba(6, 182, 212, 0.1)', color: isInterviewMode ? '#ef4444' : '#06B6D4' }}
           >
-            <Sparkles size={12} color={sessionMode === 'Interview' ? '#ef4444' : '#06B6D4'} /> 
+            <Sparkles size={12} color={isInterviewMode ? '#ef4444' : '#06B6D4'} /> 
             {sessionMode} Mode
           </button>
         </div>
@@ -154,17 +157,17 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
             <Clock size={16} color="#6366F1" />
             <span style={{color: 'white', fontWeight: 600}}>{formatTime(timeLeft)} remaining</span>
           </div>
-          <div className="status-pill success">
+          <div className={`status-pill ${connectionStatus === 'connected' ? 'success' : 'warning'}`}>
             <Activity size={14} />
             <span className="status-dot" />
-            <span>Connected (WS)</span>
+            <span>{connectionStatus === 'connected' ? 'Connected (WS)' : 'Disconnected'}</span>
           </div>
         </div>
 
         {/* Right Controls */}
         <div className="header-right">
           <div className="status-pill">
-            <Users size={14} color="#06B6D4" /> 2 Connected
+            <Users size={14} color="#06B6D4" /> {Math.max(2, participants.length)} Connected
             <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Interviewer, Candidate)</span>
           </div>
           <button onClick={() => navigate('/room/demo/report')} className="btn-end">

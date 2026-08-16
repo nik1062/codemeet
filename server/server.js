@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const http = require('http');
 const { Server } = require('socket.io');
+const rateLimit = require('express-rate-limit');
+const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 const authRoutes = require('./routes/auth');
@@ -28,20 +30,33 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
+// Rate Limiting
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: 'Too many requests from this IP, please try again after 15 minutes'
+});
+
+const aiLimiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 20, // Limit each IP to 20 requests per windowMs
+  message: 'Too many requests from this IP, please try again after a minute'
+});
+
 // Connect to MongoDB
 mongoose.connect('mongodb://127.0.0.1:27017/codemeet_ai')
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB connection error:', err));
 
 // Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/sessions', telemetryRoutes);
 app.use('/api/video', videoRoutes);
 app.use('/api/execute', executeRoutes);
 app.use('/api/git', gitRoutes);
 app.use('/api/reports', reportRoutes);
-app.use('/api/ai', aiRoutes);
+app.use('/api/ai', aiLimiter, aiRoutes);
 
 app.get('/', (req, res) => {
   res.send('CodeMeet AI API is running');
@@ -49,6 +64,19 @@ app.get('/', (req, res) => {
 
 // Room State Management
 const roomState = new Map();
+
+// Secure Socket.io Connection
+io.use((socket, next) => {
+  if (socket.handshake.auth && socket.handshake.auth.token) {
+    jwt.verify(socket.handshake.auth.token, process.env.JWT_SECRET, (err, decoded) => {
+      if (err) return next(new Error('Authentication error'));
+      socket.user = decoded;
+      next();
+    });
+  } else {
+    next(new Error('Authentication error'));
+  }
+});
 
 io.on('connection', (socket) => {
   console.log('User connected:', socket.id);
@@ -61,7 +89,7 @@ io.on('connection', (socket) => {
     }
     const participants = roomState.get(roomId);
     // Store user details with their socket id
-    participants.set(socket.id, user || { id: socket.id });
+    participants.set(socket.id, user || { id: socket.id, ...socket.user });
     
     // Notify others
     socket.to(roomId).emit('user-joined', { userId: socket.id, user });

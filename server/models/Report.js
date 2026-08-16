@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 
 const ReportSchema = new mongoose.Schema({
-  sessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Session', required: true },
+  sessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'Session', required: true, index: true },
   telemetry: [{ type: mongoose.Schema.Types.Mixed }], // Array of behavioral events like paste bursts, typing cadence
   evaluation: {
     score: { type: Number },
