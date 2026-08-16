@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Code2, Play, ShieldCheck, Clock, Users, ArrowLeft, Sparkles, Activity, Settings, GitBranch } from 'lucide-react';
+import { Code2, Play, ShieldCheck, Clock, Users, ArrowLeft, Sparkles, Activity, Settings, GitBranch, Mic } from 'lucide-react';
+import { Excalidraw } from '@excalidraw/excalidraw';
+import toast from 'react-hot-toast';
 import CodeEditor from '../components/LiveRoom/CodeEditor';
 import VideoConference from '../components/LiveRoom/VideoConference';
 import ConsolePanel from '../components/LiveRoom/ConsolePanel';
@@ -67,6 +69,11 @@ export default function LiveRoomPage() {
 
   const [activeTab, setActiveTab] = useState('problem');
   const [isRunning, setIsRunning] = useState(false);
+  const [mainView, setMainView] = useState('editor');
+  
+  const handleStartAIVoice = () => {
+    toast.success("Connecting to OpenAI Realtime Voice API...", { icon: '🎙️' });
+  };
   const [terminalOutput, setTerminalOutput] = useState('');
   const [testResults, setTestResults] = useState(null);
   
@@ -244,16 +251,24 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
           {/* Editor Header Bar */}
           <div className="editor-header">
             <div style={{display: 'flex', alignItems: 'center', gap: '16px'}}>
-              <span className="file-name text-white">solution.{language === 'python' ? 'py' : language === 'javascript' ? 'js' : 'java'}</span>
-              <select
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="lang-select"
-              >
-                <option value="python">Python 3.10</option>
-                <option value="javascript">JavaScript (Node.js)</option>
-                <option value="java">Java 17</option>
-              </select>
+              <div style={{ display: 'flex', background: '#334155', borderRadius: '4px', padding: '2px' }}>
+                <button onClick={() => setMainView('editor')} style={{ background: mainView === 'editor' ? '#6366f1' : 'transparent', color: 'white', border: 'none', padding: '4px 12px', borderRadius: '4px', cursor: 'pointer' }}>Editor</button>
+                <button onClick={() => setMainView('whiteboard')} style={{ background: mainView === 'whiteboard' ? '#6366f1' : 'transparent', color: 'white', border: 'none', padding: '4px 12px', borderRadius: '4px', cursor: 'pointer' }}>Whiteboard</button>
+              </div>
+              {mainView === 'editor' && (
+                <>
+                  <span className="file-name text-white">solution.{language === 'python' ? 'py' : language === 'javascript' ? 'js' : 'java'}</span>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="lang-select"
+                  >
+                    <option value="python">Python 3.10</option>
+                    <option value="javascript">JavaScript (Node.js)</option>
+                    <option value="java">Java 17</option>
+                  </select>
+                </>
+              )}
             </div>
 
             <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
@@ -263,6 +278,11 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
               <button onClick={handleViewDiff} className="btn-icon" title="View Git Diff" style={{ marginLeft: '8px', marginRight: '8px' }}>
                 <GitBranch size={16} />
               </button>
+              {sessionMode !== 'Interview' && (
+                <button onClick={handleStartAIVoice} className="btn-run" style={{ background: '#10b981', marginLeft: '8px' }}>
+                  <Mic size={14} /> Start AI Voice Interview
+                </button>
+              )}
               <button
                 onClick={handleRunCode}
                 disabled={isRunning}
@@ -273,19 +293,25 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
             </div>
           </div>
 
-          {/* Monaco Editor Container */}
-          <div className="editor-container">
-            <CodeEditor
-              language={language}
-              defaultValue={defaultSnippet}
-              editorRefCallback={(ed) => {
-                editorRef.current = ed;
-                attachBehaviorTracker(ed, '204');
-              }}
-              theme={theme}
-              vimMode={vimMode}
-              sessionMode={sessionMode}
-            />
+          {/* Monaco Editor / Excalidraw Container */}
+          <div className="editor-container" style={{ position: 'relative' }}>
+            {mainView === 'editor' ? (
+              <CodeEditor
+                language={language}
+                defaultValue={defaultSnippet}
+                editorRefCallback={(ed) => {
+                  editorRef.current = ed;
+                  attachBehaviorTracker(ed, '204');
+                }}
+                theme={theme}
+                vimMode={vimMode}
+                sessionMode={sessionMode}
+              />
+            ) : (
+              <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', background: 'white' }}>
+                <Excalidraw />
+              </div>
+            )}
           </div>
 
           {/* Bottom Execution Terminal Dock */}

@@ -10,6 +10,9 @@ import ReportPage from './pages/ReportPage';
 import LandingPage from './pages/LandingPage';
 import OnboardingPage from './pages/OnboardingPage';
 import CreateSessionPage from './pages/CreateSessionPage';
+import QuestionsPage from './pages/QuestionsPage';
+import ProfilePage from './pages/ProfilePage';
+import PlaybackPage from './pages/PlaybackPage';
 
 export default function App() {
   return (
@@ -25,6 +28,9 @@ export default function App() {
         <Route path="/room/demo/lobby" element={<LiveRoomPage />} />
         <Route path="/room/demo/report" element={<ReportPage />} />
         <Route path="/sessions/create" element={<CreateSessionPage />} />
+        <Route path="/questions" element={<QuestionsPage />} />
+        <Route path="/profile/:username" element={<ProfilePage />} />
+        <Route path="/playback/:id" element={<PlaybackPage />} />
       </Routes>
     </Router>
   );

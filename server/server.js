@@ -15,6 +15,7 @@ const gitRoutes = require('./routes/git');
 const telemetryRoutes = require('./routes/telemetry');
 const reportRoutes = require('./routes/reports');
 const aiRoutes = require('./routes/ai');
+const questionsRoutes = require('./routes/questions');
 
 const app = express();
 const server = http.createServer(app);
@@ -57,6 +58,7 @@ app.use('/api/execute', executeRoutes);
 app.use('/api/git', gitRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
+app.use('/api/questions', questionsRoutes);
 
 app.get('/', (req, res) => {
   res.send('CodeMeet AI API is running');
