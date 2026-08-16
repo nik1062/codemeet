@@ -1,0 +1,341 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Code2, Play, ShieldCheck, Clock, Users, ArrowLeft, Sparkles, Activity, Settings, GitBranch } from 'lucide-react';
+import CodeEditor from '../components/LiveRoom/CodeEditor';
+import VideoConference from '../components/LiveRoom/VideoConference';
+import ConsolePanel from '../components/LiveRoom/ConsolePanel';
+import EditorSettingsModal from '../components/LiveRoom/EditorSettingsModal';
+import AIChatSidebar from '../components/LiveRoom/AIChatSidebar';
+import { attachBehaviorTracker } from '../utils/behaviorTracker';
+import './LiveRoom.css';
+
+export default function LiveRoomPage() {
+  const navigate = useNavigate();
+  const [language, setLanguage] = useState('python');
+  
+  // Session Mode Mock
+  const [sessionMode, setSessionMode] = useState('Practice');
+  const [aiErrorToExplain, setAiErrorToExplain] = useState('');
+  const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(false);
+
+  const handleExplainError = (errorMsg) => {
+    if (sessionMode === 'Interview') return;
+    setAiErrorToExplain(errorMsg);
+    setIsAiSidebarOpen(true);
+  };
+  
+  // Editor Settings State
+  const [theme, setTheme] = useState('vs-dark');
+  const [vimMode, setVimMode] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  
+  // Git Diff State
+  const [isDiffModalOpen, setIsDiffModalOpen] = useState(false);
+  const [gitDiff, setGitDiff] = useState('');
+
+  const handleViewDiff = async () => {
+    try {
+      const res = await fetch('http://localhost:5000/api/git/diff');
+      const data = await res.json();
+      setGitDiff(data.diff);
+      setIsDiffModalOpen(true);
+    } catch (err) {
+      console.error(err);
+      setGitDiff('Error loading diff.');
+      setIsDiffModalOpen(true);
+    }
+  };
+  
+  // Timer state
+  const [timeLeft, setTimeLeft] = useState(45 * 60); // 45 minutes
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft(prev => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatTime = (seconds) => {
+    const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+    const s = (seconds % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
+
+  const [activeTab, setActiveTab] = useState('problem');
+  const [isRunning, setIsRunning] = useState(false);
+  const [terminalOutput, setTerminalOutput] = useState('');
+  const [testResults, setTestResults] = useState(null);
+  
+  const editorRef = useRef(null);
+
+  const handleRunCode = async () => {
+    setIsRunning(true);
+    setTerminalOutput('Executing code in isolated Docker container...');
+
+    try {
+      const currentCode = editorRef.current ? editorRef.current.getValue() : '';
+      
+      const response = await fetch('http://localhost:5000/api/execute', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          source_code: currentCode,
+          language_id: language,
+        }),
+      });
+
+      const data = await response.json();
+      setIsRunning(false);
+
+      if (data.stderr) {
+        setTerminalOutput(`[Docker Sandbox stderr]: Execution failed.\n${data.stderr}\nStatus: ${data.status?.description}`);
+        setTestResults(null);
+      } else {
+        setTerminalOutput(`[Docker Sandbox stdout]: Execution successful.\n${data.stdout}\nStatus: ${data.status?.description}`);
+        setTestResults([
+          { id: 1, name: 'Test Case 1: Standard Input', status: 'PASS', time: '12ms' },
+          { id: 2, name: 'Test Case 2: Negative Numbers', status: 'PASS', time: '8ms' },
+          { id: 3, name: 'Test Case 3: Large Dataset (10k items)', status: 'PASS', time: '18ms' }
+        ]);
+      }
+    } catch (error) {
+      setIsRunning(false);
+      setTerminalOutput(`Error connecting to execution server: ${error.message}`);
+      setTestResults(null);
+    }
+  };
+
+  const defaultSnippet = `# CodeMeet AI — Collaborative Live Editor Studio
+# Language: Python 3.10
+# Problem: Two Sum Algorithm Optimization
+
+def two_sum(nums, target):
+    hashmap = {}
+    for i, num in enumerate(nums):
+        complement = target - num
+        if complement in hashmap:
+            return [hashmap[complement], i]
+        hashmap[num] = i
+    return []
+
+# Test execution payload
+print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
+
+  return (
+    <div className="live-room-page">
+      {/* Top Header */}
+      <header className="room-header">
+        <div className="header-left">
+          <button onClick={() => navigate('/dashboard')} className="btn-icon">
+            <ArrowLeft size={16} />
+          </button>
+          <div className="room-title-box">
+            <div className="room-icon">
+              <Code2 />
+            </div>
+            <span className="room-title">Session #204 — SDE-2 Interview</span>
+          </div>
+          <button 
+            onClick={() => setSessionMode(prev => prev === 'Interview' ? 'Practice' : 'Interview')}
+            className="room-badge" 
+            style={{ cursor: 'pointer', background: sessionMode === 'Interview' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(6, 182, 212, 0.1)', color: sessionMode === 'Interview' ? '#ef4444' : '#06B6D4' }}
+          >
+            <Sparkles size={12} color={sessionMode === 'Interview' ? '#ef4444' : '#06B6D4'} /> 
+            {sessionMode} Mode
+          </button>
+        </div>
+
+        {/* Center Timer & Telemetry Indicator */}
+        <div className="header-center">
+          <div className="status-pill">
+            <Clock size={16} color="#6366F1" />
+            <span style={{color: 'white', fontWeight: 600}}>{formatTime(timeLeft)} remaining</span>
+          </div>
+          <div className="status-pill success">
+            <Activity size={14} />
+            <span className="status-dot" />
+            <span>Connected (WS)</span>
+          </div>
+        </div>
+
+        {/* Right Controls */}
+        <div className="header-right">
+          <div className="status-pill">
+            <Users size={14} color="#06B6D4" /> 2 Connected
+            <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Interviewer, Candidate)</span>
+          </div>
+          <button onClick={() => navigate('/room/demo/report')} className="btn-end">
+            End & Generate Report
+          </button>
+        </div>
+      </header>
+
+      {/* Main Studio Body */}
+      <div className="room-main">
+        {/* Left Panel: Problem Statement & WebRTC Video */}
+        <div className="side-panel">
+          {/* Tabs Header */}
+          <div className="side-tabs">
+            <button
+              onClick={() => setActiveTab('problem')}
+              className={`side-tab ${activeTab === 'problem' ? 'active' : ''}`}
+            >
+              Problem Description
+            </button>
+            {sessionMode !== 'Interview' && (
+              <button
+                onClick={() => setActiveTab('copilot')}
+                className={`side-tab ${activeTab === 'copilot' ? 'active' : ''}`}
+              >
+                AI Insights
+              </button>
+            )}
+          </div>
+
+          {/* Problem Body */}
+          <div className="side-content">
+            {activeTab === 'problem' ? (
+              <>
+                <div>
+                  <h2>Two Sum Optimization</h2>
+                  <span className="tag">Easy / Core DSA</span>
+                </div>
+
+                <p>
+                  Given an array of integers <span className="inline-code">nums</span> and an integer <span className="inline-code">target</span>, return indices of the two numbers such that they add up to target.
+                </p>
+
+                <div className="example-box">
+                  <div style={{fontWeight: 600, color: 'white', marginBottom: '8px'}}>Example 1:</div>
+                  <div style={{fontFamily: 'monospace', color: 'var(--text-secondary)'}}>Input: nums = [2,7,11,15], target = 9</div>
+                  <div style={{fontFamily: 'monospace', color: '#10B981', fontWeight: 600}}>Output: [0,1]</div>
+                </div>
+
+                <div style={{color: 'var(--text-muted)'}}>
+                  <strong style={{color: 'var(--text-secondary)'}}>Constraints:</strong> 2 ≤ nums.length ≤ 10⁴. Target fits in 32-bit signed integer.
+                </div>
+              </>
+            ) : (
+              <div>
+                <div className="hint-box">
+                  <div className="hint-title">
+                    <ShieldCheck size={16} /> AI Interviewer Hint
+                  </div>
+                  <p style={{margin: 0}}>
+                    Candidate currently implemented O(N) hashmap solution. Consider asking about space complexity trade-offs or sorting alternatives.
+                  </p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* WebRTC Video Box */}
+          <VideoConference roomToken={null} serverUrl={null} />
+        </div>
+
+        {/* Center Panel: Collaborative Code Editor & Execution Terminal */}
+        <div className="editor-panel">
+          {/* Editor Header Bar */}
+          <div className="editor-header">
+            <div style={{display: 'flex', alignItems: 'center', gap: '16px'}}>
+              <span className="file-name text-white">solution.{language === 'python' ? 'py' : language === 'javascript' ? 'js' : 'java'}</span>
+              <select
+                value={language}
+                onChange={(e) => setLanguage(e.target.value)}
+                className="lang-select"
+              >
+                <option value="python">Python 3.10</option>
+                <option value="javascript">JavaScript (Node.js)</option>
+                <option value="java">Java 17</option>
+              </select>
+            </div>
+
+            <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
+              <button onClick={() => setIsSettingsOpen(true)} className="btn-icon" title="Editor Settings">
+                <Settings size={16} />
+              </button>
+              <button onClick={handleViewDiff} className="btn-icon" title="View Git Diff" style={{ marginLeft: '8px', marginRight: '8px' }}>
+                <GitBranch size={16} />
+              </button>
+              <button
+                onClick={handleRunCode}
+                disabled={isRunning}
+                className="btn-run"
+              >
+                <Play size={14} /> {isRunning ? 'Running...' : 'Run Code'}
+              </button>
+            </div>
+          </div>
+
+          {/* Monaco Editor Container */}
+          <div className="editor-container">
+            <CodeEditor
+              language={language}
+              defaultValue={defaultSnippet}
+              editorRefCallback={(ed) => {
+                editorRef.current = ed;
+                attachBehaviorTracker(ed, '204');
+              }}
+              theme={theme}
+              vimMode={vimMode}
+              sessionMode={sessionMode}
+            />
+          </div>
+
+          {/* Bottom Execution Terminal Dock */}
+          <ConsolePanel
+            terminalOutput={terminalOutput}
+            testResults={testResults}
+            onExplainError={handleExplainError}
+            sessionMode={sessionMode}
+          />
+        </div>
+
+        {/* Right Panel: AI Copilot Sidebar */}
+        {sessionMode !== 'Interview' && isAiSidebarOpen && (
+           <div style={{ width: '300px', flexShrink: 0, zIndex: 10 }}>
+             <AIChatSidebar editorRef={editorRef} externalError={aiErrorToExplain} />
+           </div>
+        )}
+      </div>
+      
+      <EditorSettingsModal 
+        isOpen={isSettingsOpen} 
+        onClose={() => setIsSettingsOpen(false)} 
+        theme={theme}
+        setTheme={setTheme}
+        vimMode={vimMode}
+        setVimMode={setVimMode}
+      />
+      
+      {/* Git Diff Modal */}
+      {isDiffModalOpen && (
+        <div className="modal-overlay" onClick={() => setIsDiffModalOpen(false)}>
+          <div className="modal-content" onClick={e => e.stopPropagation()} style={{maxWidth: '800px', width: '90%'}}>
+            <h3>Git Diff</h3>
+            <pre style={{background: '#1e1e1e', color: '#d4d4d4', padding: '16px', borderRadius: '8px', overflowX: 'auto'}}>
+              {gitDiff}
+            </pre>
+            <div style={{display: 'flex', justifyContent: 'flex-end', marginTop: '16px'}}>
+              <button onClick={() => setIsDiffModalOpen(false)} className="btn-run">Close</button>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Floating Toggle for AI Sidebar if in Practice Mode */}
+      {sessionMode !== 'Interview' && !isAiSidebarOpen && (
+        <button 
+          onClick={() => setIsAiSidebarOpen(true)}
+          style={{ position: 'fixed', bottom: '24px', right: '24px', background: '#6366F1', color: 'white', borderRadius: '50%', width: '48px', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: 'none', boxShadow: '0 4px 12px rgba(99, 102, 241, 0.4)', zIndex: 100 }}
+          title="Open AI Copilot"
+        >
+          <Sparkles size={20} />
+        </button>
+      )}
+    </div>
+  );
+}

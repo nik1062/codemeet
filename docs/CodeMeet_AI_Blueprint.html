@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeMeet AI — Complete Product Blueprint 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@300;400;500&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050810;
+  --bg2: #080d1a;
+  --bg3: #0c1225;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: rgba(99,179,237,0.12);
+  --border2: rgba(99,179,237,0.22);
+  --primary: #3B82F6;
+  --primary-glow: rgba(59,130,246,0.35);
+  --accent: #06B6D4;
+  --accent2: #8B5CF6;
+  --green: #10B981;
+  --amber: #F59E0B;
+  --red: #EF4444;
+  --pink: #EC4899;
+  --text: #F1F5F9;
+  --text2: #94A3B8;
+  --text3: #64748B;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Cabinet Grotesk', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.7;overflow-x:hidden}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--primary);border-radius:3px}
+::selection{background:var(--primary-glow);color:var(--text)}
+
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:9999;opacity:0.4;
+}
+
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:64px;
+  background:rgba(5,8,16,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:var(--font-display);font-weight:800;font-size:1.25rem;
+  background:linear-gradient(135deg,var(--primary),var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  letter-spacing:-0.02em;
+}
+.nav-links{display:flex;gap:8px;align-items:center}
+.nav-links a{
+  font-size:0.8rem;font-weight:600;color:var(--text2);
+  text-decoration:none;padding:6px 14px;border-radius:6px;
+  font-family:var(--font-display);letter-spacing:0.04em;
+  transition:all 0.2s;border:1px solid transparent;white-space:nowrap;
+}
+.nav-links a:hover{color:var(--text);background:var(--surface);border-color:var(--border)}
+
+.progress-bar{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:900}
+.progress-dot{width:7px;height:7px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);cursor:pointer;transition:all 0.3s}
+.progress-dot.active{background:var(--primary);transform:scale(1.4)}
+.progress-dot:hover{background:var(--accent)}
+
+section{min-height:100vh;padding:120px 0 80px;position:relative}
+.container{max-width:1200px;margin:0 auto;padding:0 40px}
+.container-wide{max-width:1400px;margin:0 auto;padding:0 40px}
+
+.section-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:0.72rem;font-weight:500;
+  color:var(--accent);letter-spacing:0.12em;text-transform:uppercase;
+  margin-bottom:16px;border:1px solid rgba(6,182,212,0.25);
+  padding:4px 12px;border-radius:4px;background:rgba(6,182,212,0.06);
+}
+.section-eyebrow::before{content:'//';margin-right:4px;opacity:0.5}
+
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.1;letter-spacing:-0.03em}
+.display-title{font-size:clamp(3rem,7vw,6.5rem);font-weight:800;line-height:0.95;letter-spacing:-0.04em}
+.section-title{font-size:clamp(2rem,4vw,3.5rem);font-weight:800}
+.sub-title{font-size:clamp(1.2rem,2.5vw,1.8rem);font-weight:700}
+
+.grad-blue{background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.grad-purple{background:linear-gradient(135deg,var(--accent2),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.grad-green{background:linear-gradient(135deg,var(--green),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.grad-amber{background:linear-gradient(135deg,var(--amber),var(--red));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;transition:all 0.3s;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(59,130,246,0.04),transparent);opacity:0;transition:opacity 0.3s}
+.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.card:hover::before{opacity:1}
+.card-accent{border-color:rgba(59,130,246,0.35);background:linear-gradient(135deg,rgba(59,130,246,0.08),var(--surface))}
+
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+
+.stat-box{text-align:center;padding:32px 24px;background:var(--surface);border:1px solid var(--border);border-radius:16px}
+.stat-number{font-family:var(--font-display);font-size:2.8rem;font-weight:800;line-height:1;margin-bottom:8px}
+.stat-label{font-size:0.85rem;color:var(--text2);font-weight:500;line-height:1.4}
+
+.data-table{width:100%;border-collapse:collapse;font-size:0.88rem}
+.data-table th{text-align:left;padding:12px 16px;background:var(--surface2);color:var(--text2);font-family:var(--font-mono);font-size:0.75rem;letter-spacing:0.06em;border-bottom:1px solid var(--border2);font-weight:500}
+.data-table td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(59,130,246,0.04)}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;margin:16px 0}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:0.7rem;font-weight:500;padding:3px 10px;border-radius:20px;letter-spacing:0.04em}
+.badge-blue{background:rgba(59,130,246,0.15);color:#60A5FA;border:1px solid rgba(59,130,246,0.3)}
+.badge-green{background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3)}
+.badge-amber{background:rgba(245,158,11,0.15);color:#FCD34D;border:1px solid rgba(245,158,11,0.3)}
+.badge-red{background:rgba(239,68,68,0.15);color:#F87171;border:1px solid rgba(239,68,68,0.3)}
+.badge-purple{background:rgba(139,92,246,0.15);color:#A78BFA;border:1px solid rgba(139,92,246,0.3)}
+
+.code-block{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:24px;margin:16px 0;overflow-x:auto;font-family:var(--font-mono);font-size:0.82rem;line-height:1.7;color:#E2E8F0;position:relative}
+.code-block .comment{color:#475569}
+.code-block .keyword{color:#60A5FA}
+.code-block .string{color:#34D399}
+.code-block .type{color:#A78BFA}
+.code-block .fn{color:#FBBF24}
+.code-block-label{position:absolute;top:12px;right:16px;font-family:var(--font-mono);font-size:0.68rem;color:var(--text3);letter-spacing:0.08em}
+
+.timeline{position:relative;padding-left:32px}
+.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,var(--primary),var(--accent2),transparent)}
+.timeline-item{position:relative;padding-bottom:36px}
+.timeline-item::before{content:'';position:absolute;left:-36px;top:8px;width:9px;height:9px;border-radius:50%;background:var(--primary);border:2px solid var(--bg);box-shadow:0 0 0 3px rgba(59,130,246,0.3)}
+.timeline-item:last-child{padding-bottom:0}
+
+.flow-wrap{display:flex;align-items:center;gap:0;flex-wrap:wrap;justify-content:center;margin:24px 0}
+.flow-node{background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:12px 20px;font-size:0.85rem;font-weight:600;text-align:center;min-width:120px}
+.flow-arrow{color:var(--text3);font-size:1.2rem;padding:0 8px;font-family:var(--font-mono)}
+
+.risk-bar-wrap{margin:8px 0}
+.risk-bar-label{display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:5px}
+.risk-bar-track{height:6px;background:var(--surface2);border-radius:3px;overflow:hidden}
+.risk-bar-fill{height:100%;border-radius:3px;transition:width 0.8s ease}
+
+.feature-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:16px;background:var(--surface2);border:1px solid var(--border)}
+
+.callout{border-left:3px solid var(--primary);padding:16px 20px;margin:20px 0;background:rgba(59,130,246,0.06);border-radius:0 8px 8px 0}
+.callout-warn{border-left-color:var(--amber);background:rgba(245,158,11,0.06)}
+.callout-danger{border-left-color:var(--red);background:rgba(239,68,68,0.06)}
+.callout-success{border-left-color:var(--green);background:rgba(16,185,129,0.06)}
+
+.price-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;position:relative;overflow:hidden;transition:all 0.3s}
+.price-card.featured{border-color:var(--primary);background:linear-gradient(135deg,rgba(59,130,246,0.12),var(--surface))}
+.price-card.featured::before{content:'MOST POPULAR';position:absolute;top:16px;right:16px;font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.1em;color:var(--primary);background:rgba(59,130,246,0.15);padding:3px 10px;border-radius:20px;border:1px solid rgba(59,130,246,0.3)}
+.price-amount{font-family:var(--font-display);font-size:2.5rem;font-weight:800;line-height:1;margin:12px 0 4px}
+.price-period{font-size:0.85rem;color:var(--text2)}
+.price-divider{height:1px;background:var(--border);margin:20px 0}
+.price-feature{display:flex;align-items:center;gap:10px;font-size:0.88rem;padding:5px 0}
+.price-feature::before{content:'✓';color:var(--green);font-weight:700}
+
+.stack-grid{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.stack-pill{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 16px;font-size:0.85rem;font-weight:600;transition:all 0.2s;cursor:default}
+.stack-pill:hover{border-color:var(--border2);background:var(--surface)}
+.stack-pill .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes glow{0%,100%{opacity:0.4}50%{opacity:1}}
+@keyframes pulse-ring{0%{transform:scale(0.8);opacity:1}100%{transform:scale(2.5);opacity:0}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.animate-up{animation:fadeUp 0.6s ease forwards;opacity:0}
+.delay-1{animation-delay:0.1s}
+.delay-2{animation-delay:0.2s}
+.delay-3{animation-delay:0.3s}
+.delay-4{animation-delay:0.4s}
+.delay-5{animation-delay:0.5s}
+
+#hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:64px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;padding:80px 0}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.3);border-radius:20px;padding:6px 16px;font-size:0.8rem;font-weight:600;color:var(--primary);margin-bottom:24px;font-family:var(--font-mono)}
+.hero-badge .pulse{width:7px;height:7px;border-radius:50%;background:var(--green);position:relative}
+.hero-badge .pulse::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:1px solid var(--green);animation:pulse-ring 1.5s ease infinite}
+.hero-desc{font-size:1.1rem;color:var(--text2);line-height:1.8;margin:24px 0 36px;max-width:520px}
+.hero-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--primary);color:white;font-weight:700;padding:14px 28px;border-radius:10px;font-size:0.95rem;text-decoration:none;border:none;cursor:pointer;font-family:var(--font-body);transition:all 0.2s;box-shadow:0 0 30px var(--primary-glow)}
+.btn-primary:hover{background:#2563EB;transform:translateY(-2px);box-shadow:0 0 50px var(--primary-glow)}
+.btn-outline{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--text);font-weight:600;padding:14px 28px;border-radius:10px;font-size:0.95rem;text-decoration:none;cursor:pointer;border:1px solid var(--border2);font-family:var(--font-body);transition:all 0.2s}
+.btn-outline:hover{background:var(--surface);border-color:var(--primary)}
+
+.hero-visual{position:relative;height:500px;display:flex;align-items:center;justify-content:center}
+.hero-orb{width:320px;height:320px;border-radius:50%;background:radial-gradient(ellipse at 40% 40%,rgba(59,130,246,0.35),rgba(139,92,246,0.2),transparent 70%);position:absolute;animation:float 6s ease-in-out infinite;filter:blur(1px)}
+.hero-ring{position:absolute;border-radius:50%;border:1px solid rgba(59,130,246,0.15)}
+.hero-ring-1{width:280px;height:280px;animation:float 6s ease-in-out infinite}
+.hero-ring-2{width:380px;height:380px;border-style:dashed;animation:float 8s ease-in-out infinite reverse}
+.hero-ring-3{width:480px;height:480px;animation:float 10s ease-in-out infinite}
+.hero-card-float{position:absolute;background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:14px 18px;font-size:0.82rem;font-weight:600;backdrop-filter:blur(10px);box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+.hero-card-1{top:60px;left:0;animation:float 5s ease-in-out infinite;animation-delay:-1s}
+.hero-card-2{bottom:80px;right:10px;animation:float 7s ease-in-out infinite;animation-delay:-3s}
+.hero-card-3{top:50%;right:-20px;transform:translateY(-50%);animation:float 6s ease-in-out infinite;animation-delay:-5s}
+
+.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.04) 1px,transparent 1px);background-size:60px 60px;-webkit-mask-image:radial-gradient(ellipse at center,black 30%,transparent 70%);mask-image:radial-gradient(ellipse at center,black 30%,transparent 70%)}
+.section-divider{height:1px;background:linear-gradient(to right,transparent,var(--border2),transparent);margin:0}
+
+.arch-layer{border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin:6px 0;display:flex;align-items:center;gap:16px;background:var(--surface);transition:all 0.2s}
+.arch-layer:hover{border-color:var(--border2)}
+.arch-layer-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;background:var(--surface2);flex-shrink:0}
+.arch-layer-info{flex:1}
+.arch-layer-title{font-weight:700;font-size:0.9rem;margin-bottom:2px}
+.arch-layer-sub{font-size:0.78rem;color:var(--text2)}
+.arch-layer-tech{font-family:var(--font-mono);font-size:0.72rem;color:var(--accent);background:rgba(6,182,212,0.1);padding:3px 8px;border-radius:4px;flex-shrink:0}
+
+.roadmap-phase{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;position:relative;border-top:3px solid var(--primary)}
+.roadmap-phase.phase-2{border-top-color:var(--accent)}
+.roadmap-phase.phase-3{border-top-color:var(--accent2)}
+.roadmap-phase.phase-4{border-top-color:var(--green)}
+.phase-label{font-family:var(--font-mono);font-size:0.72rem;letter-spacing:0.1em;color:var(--text3);margin-bottom:8px;text-transform:uppercase}
+.phase-title{font-weight:800;font-size:1rem;margin-bottom:4px}
+.phase-timeline{font-family:var(--font-mono);font-size:0.8rem;color:var(--primary);margin-bottom:16px}
+.phase-feature{display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;padding:4px 0;color:var(--text2)}
+.phase-feature::before{content:'→';color:var(--text3);flex-shrink:0;margin-top:1px}
+
+.journey-step{display:flex;align-items:flex-start;gap:20px;padding:20px 0;border-bottom:1px solid var(--border)}
+.journey-step:last-child{border-bottom:none}
+.step-num{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;font-size:0.9rem;flex-shrink:0;color:white}
+.step-content{flex:1}
+.step-title{font-weight:700;margin-bottom:4px}
+.step-desc{font-size:0.88rem;color:var(--text2);margin-bottom:8px}
+.step-tech{font-family:var(--font-mono);font-size:0.75rem;color:var(--accent)}
+
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:60px 0 40px;text-align:center}
+.footer-logo{font-family:var(--font-display);font-weight:800;font-size:2rem;background:linear-gradient(135deg,var(--primary),var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px}
+.footer-tagline{color:var(--text2);font-size:0.9rem;margin-bottom:32px}
+.footer-meta{color:var(--text3);font-size:0.8rem;font-family:var(--font-mono)}
+
+/* Mode split (CodeMeet specific: Interview vs Practice) */
+.mode-split{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--border);border-radius:20px;overflow:hidden;margin:32px 0}
+.mode-col{padding:36px;position:relative}
+.mode-col.interview{background:linear-gradient(135deg,rgba(59,130,246,0.1),rgba(6,182,212,0.04));border-right:1px solid var(--border)}
+.mode-col.practice{background:linear-gradient(135deg,rgba(139,92,246,0.1),rgba(236,72,153,0.04))}
+.mode-icon{font-size:2.2rem;margin-bottom:14px}
+.mode-feature{display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;padding:5px 0;color:var(--text2)}
+.mode-feature::before{content:'▸';color:var(--accent);flex-shrink:0;margin-top:1px}
+
+@media(max-width:1024px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero-visual{display:none}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .mode-split{grid-template-columns:1fr}
+  .mode-col.interview{border-right:none;border-bottom:1px solid var(--border)}
+}
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .nav-links{display:none}
+  .container,.container-wide{padding:0 20px}
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .display-title{font-size:2.8rem}
+  .progress-bar{display:none}
+}
+
+.reveal{opacity:0;transform:translateY(24px);transition:all 0.6s cubic-bezier(0.16,1,0.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+</style>
+
+.doc-table-icon{font-size:1.3rem;margin-right:8px}
+.timeline-phase-badge{font-family:var(--font-mono);font-size:0.7rem;color:var(--primary);background:rgba(59,130,246,0.1);padding:2px 8px;border-radius:4px;margin-left:8px}
+</style>
+<body>
+
+<nav>
+  <div class="nav-logo">CodeMeet AI</div>
+  <div class="nav-links">
+    <a href="#vision">Vision</a>
+    <a href="#solution">Solution</a>
+    <a href="#product">Features</a>
+    <a href="#architecture">Architecture</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#team">Team</a>
+    <a href="#docs">Docs</a>
+    <a href="#risks">Risks</a>
+    <a href="#verdict">Verdict</a>
+  </div>
+</nav>
+
+<div class="progress-bar" id="progressBar">
+  <div class="progress-dot active" onclick="scrollTo('#hero')" title="Hero"></div>
+  <div class="progress-dot" onclick="scrollTo('#vision')" title="Vision"></div>
+  <div class="progress-dot" onclick="scrollTo('#solution')" title="Solution"></div>
+  <div class="progress-dot" onclick="scrollTo('#product')" title="Features"></div>
+  <div class="progress-dot" onclick="scrollTo('#architecture')" title="Architecture"></div>
+  <div class="progress-dot" onclick="scrollTo('#roadmap')" title="Roadmap"></div>
+  <div class="progress-dot" onclick="scrollTo('#team')" title="Team"></div>
+  <div class="progress-dot" onclick="scrollTo('#docs')" title="Docs"></div>
+  <div class="progress-dot" onclick="scrollTo('#risks')" title="Risks"></div>
+  <div class="progress-dot" onclick="scrollTo('#verdict')" title="Verdict"></div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="bg-grid"></div>
+  <div style="position:absolute;top:20%;left:30%;width:500px;height:500px;border-radius:50%;background:radial-gradient(ellipse,rgba(59,130,246,0.12),transparent 70%);pointer-events:none;filter:blur(40px)"></div>
+  <div style="position:absolute;bottom:20%;right:20%;width:300px;height:300px;border-radius:50%;background:radial-gradient(ellipse,rgba(139,92,246,0.1),transparent 70%);pointer-events:none;filter:blur(40px)"></div>
+
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge animate-up delay-1">
+          <span class="pulse"></span>
+          Final Year Project Blueprint 2026
+        </div>
+        <h1 class="display-title animate-up delay-2">
+          One Tab.<br><span class="grad-blue">Real Interview.</span><br>Real Signal.
+        </h1>
+        <p class="hero-desc animate-up delay-3">
+          CodeMeet AI is a real-time collaborative platform for technical interviews — synced code editor, integrated video, sandboxed multi-language execution, and an AI layer that reads the process, not just the final answer: typing rhythm, paste-bursts, approach quality, and auto-generated assessment reports.
+        </p>
+        <div class="hero-ctas animate-up delay-4">
+          <a href="#product" class="btn-primary">See the Features →</a>
+          <a href="#architecture" class="btn-outline">Technical Blueprint</a>
+        </div>
+        <div class="animate-up delay-5" style="margin-top:40px;display:flex;gap:32px;flex-wrap:wrap">
+          <div>
+            <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--primary)" data-count="16">0</div>
+            <div style="font-size:0.8rem;color:var(--text2)">Week Build Plan</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--accent)" data-count="4">0</div>
+            <div style="font-size:0.8rem;color:var(--text2)">Architecture Layers</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--accent2)" data-count="3">0</div>
+            <div style="font-size:0.8rem;color:var(--text2)">Domains: Full Stack + AI/ML + DevOps</div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:800;color:var(--green)" data-count="150" data-suffix="ms">0</div>
+            <div style="font-size:0.8rem;color:var(--text2)">Target Sync Latency</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="hero-ring hero-ring-3"></div>
+        <div class="hero-ring hero-ring-2"></div>
+        <div class="hero-ring hero-ring-1"></div>
+        <div class="hero-orb"></div>
+        <div style="position:relative;z-index:2;text-align:center">
+          <div style="width:80px;height:80px;border-radius:20px;background:linear-gradient(135deg,var(--primary),var(--accent));display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 12px;box-shadow:0 0 40px var(--primary-glow)">🎥</div>
+          <div style="font-family:var(--font-display);font-weight:800;font-size:1.2rem">CodeMeet AI</div>
+          <div style="font-size:0.75rem;color:var(--text2);font-family:var(--font-mono)">Live Session #204</div>
+        </div>
+        <div class="hero-card-float hero-card-1">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:1.1rem">⚠️</span>
+            <div>
+              <div style="font-size:0.75rem;color:var(--text2);font-family:var(--font-mono)">Anomaly Flag</div>
+              <div style="font-size:0.82rem;font-weight:700">Paste-burst detected, 41 lines</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card-float hero-card-2">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="color:var(--green);font-size:1rem">●</span>
+            <div>
+              <div style="font-size:0.75rem;color:var(--text2)">Both Connected</div>
+              <div style="font-size:0.82rem;font-weight:700">Interviewer + Candidate live</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card-float hero-card-3">
+          <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text2)">Test Cases</div>
+          <div style="font-weight:700;font-size:0.9rem;margin:4px 0">8/10 passed</div>
+          <div style="height:4px;background:var(--surface2);border-radius:2px;width:120px">
+            <div style="height:100%;width:80%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:2px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- VISION / PROBLEM -->
+<section id="vision">
+  <div class="container">
+    <div class="section-eyebrow">Section 01 — Problem Statement</div>
+    <h2 class="section-title reveal">A <span class="grad-blue">Fragmented</span> Interview Toolchain</h2>
+    <p style="color:var(--text2);font-size:1.05rem;max-width:760px;margin:16px 0 60px" class="reveal">Companies, campus placement cells, and students conducting technical interviews or coding practice rely on disconnected tools — a video-call app and a separate code editor — with no automated, objective way to evaluate code quality, detect AI-assisted solutions, or review the process after the session ends.</p>
+
+    <div class="grid-2 reveal">
+      <div class="card card-accent">
+        <div style="font-size:2.2rem;margin-bottom:14px">🪟</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">No Integrated Environment</h3>
+        <p style="font-size:0.88rem;color:var(--text2);line-height:1.7">Interviewers juggle a video-call window and a code-editor window simultaneously, losing context and making the session harder to run smoothly.</p>
+      </div>
+      <div class="card card-accent">
+        <div style="font-size:2.2rem;margin-bottom:14px">🤷</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">No Objective Assessment Layer</h3>
+        <p style="font-size:0.88rem;color:var(--text2);line-height:1.7">Evaluation of code quality, problem-solving approach, and originality depends entirely on the interviewer's memory and subjective impression after the call ends.</p>
+      </div>
+      <div class="card card-accent">
+        <div style="font-size:2.2rem;margin-bottom:14px">🕵️</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">Rising AI-Assisted Cheating Risk</h3>
+        <p style="font-size:0.88rem;color:var(--text2);line-height:1.7">With AI code-generation tools everywhere, interviewers have no reliable way to detect whether a solution was typed organically or pasted from an external AI assistant.</p>
+      </div>
+      <div class="card card-accent">
+        <div style="font-size:2.2rem;margin-bottom:14px">👁️</div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:8px">No Process Visibility, No Structured Record</h3>
+        <p style="font-size:0.88rem;color:var(--text2);line-height:1.7">Interviewers see only the final code, not how the candidate arrived at it. Sessions are rarely recorded in a reviewable format for fair comparison later.</p>
+      </div>
+    </div>
+
+    <div class="callout reveal" style="margin-top:40px">
+      <strong style="color:var(--text)">Formal Problem Statement:</strong> <span style="color:var(--text2)">This project designs and builds a unified, real-time collaborative coding platform with integrated video communication, sandboxed code execution, AI-driven behavioral code analysis, and auto-generated assessment reports — enabling structured, evaluable, and fair technical interviews and peer coding practice within a single tool.</span>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- SOLUTION: 4 LAYERS -->
+<section id="solution">
+  <div class="container">
+    <div class="section-eyebrow">Section 02 — Proposed Solution</div>
+    <h2 class="section-title reveal">Four Layers, <span class="grad-purple">One Platform</span></h2>
+    <p style="color:var(--text2);font-size:1.05rem;max-width:700px;margin:16px 0 48px" class="reveal">Each layer solves one specific part of the gap — none of them are decorative.</p>
+
+    <div class="journey-step reveal">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Real-Time Collaboration Core</div>
+        <div class="step-desc">A synchronized code editor (WebSocket-based operational-transform / CRDT sync) where interviewer and candidate see every keystroke live, paired with integrated peer-to-peer video and audio using WebRTC — eliminating the need to run two separate apps.</div>
+        <div class="step-tech">websocket + yjs (crdt) + webrtc (simple-peer)</div>
+      </div>
+    </div>
+    <div class="journey-step reveal">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Sandboxed Multi-Language Execution</div>
+        <div class="step-desc">Candidate code runs safely inside isolated, resource-limited containers with an integrated test-case runner — "Run" and "Run Tests" work like a competitive-programming platform, but inside a live collaborative session.</div>
+        <div class="step-tech">docker + redis job queue + bullmq/celery</div>
+      </div>
+    </div>
+    <div class="journey-step reveal">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">AI Behavioral & Quality Analysis</div>
+        <div class="step-desc">Beyond scoring the final code, the platform analyzes the process: typing rhythm, paste-burst detection (large blocks appearing without corresponding typing activity), time per approach, and comparison against known solution patterns — a genuine originality signal, not just pass/fail.</div>
+        <div class="step-tech">python + scikit-learn/pytorch + feature engineering</div>
+      </div>
+    </div>
+    <div class="journey-step reveal">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Reporting & Review</div>
+        <div class="step-desc">At session end, the system auto-generates a structured report: code quality metrics, flagged originality concerns, a timeline/replay of the session, and a plain-language summary — directly usable by a hiring manager without re-watching the full recording.</div>
+        <div class="step-tech">report generator microservice + postgresql</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- FEATURES -->
+<section id="product">
+  <div class="container">
+    <div class="section-eyebrow">Section 03 — Feature List</div>
+    <h2 class="section-title reveal">Core, <span class="grad-blue">AI/ML</span>, <span class="grad-amber">DevOps</span> & Stretch</h2>
+    <p style="color:var(--text2);font-size:1.05rem;max-width:700px;margin:16px 0 48px" class="reveal">Full Stack, AI/ML, and DevOps aren't decorative additions here — each is structurally necessary to the platform.</p>
+
+    <div class="reveal" style="margin-bottom:48px">
+      <h3 class="sub-title" style="margin-bottom:20px">🟦 Core Features — MVP, Must Ship</h3>
+      <div class="grid-3">
+        <div class="card"><div class="feature-icon">🔄</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Real-Time Synced Editor</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Multi-language code editor with syntax highlighting, synced live across all participants.</p></div>
+        <div class="card"><div class="feature-icon">🎥</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Integrated WebRTC Video/Audio</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Video and voice calling inside the same session window as the editor — no app switching.</p></div>
+        <div class="card"><div class="feature-icon">🐳</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Sandboxed Code Execution</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Python, Java, C++, JavaScript execution with resource/time limits per submission.</p></div>
+        <div class="card"><div class="feature-icon">🧪</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Custom Test-Case Runner</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Pass/fail results shown inline, exactly like a competitive-programming judge.</p></div>
+        <div class="card"><div class="feature-icon">🔐</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Role-Based Session Access</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Interviewer, Candidate, Observer roles with scoped permissions per session.</p></div>
+        <div class="card"><div class="feature-icon">🔗</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Session Scheduling & Join Links</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Create, schedule, and share sessions via a link; persistent session history per account.</p></div>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-bottom:48px">
+      <h3 class="sub-title" style="margin-bottom:20px">🟩 AI/ML Features — Core Differentiator</h3>
+      <div class="grid-3">
+        <div class="card"><div class="feature-icon">📐</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Code Quality Scoring</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Complexity, structure, and style analysis run on every submitted code snapshot.</p></div>
+        <div class="card"><div class="feature-icon">⌨️</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Paste-Burst / Typing-Pattern Detection</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Flags likely external-AI-assisted answers by detecting anomalous typing rhythm and sudden large pastes.</p></div>
+        <div class="card"><div class="feature-icon">🧭</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Approach Classification</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Detects the algorithmic approach used (e.g. brute-force vs optimized) and flags if a better one exists.</p></div>
+        <div class="card"><div class="feature-icon">📝</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Auto-Generated Session Summary</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Natural-language report of candidate strengths, weaknesses, and overall performance.</p></div>
+        <div class="card"><div class="feature-icon">📊</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Historical Trend Analysis</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Tracks a candidate's performance across multiple sessions for repeat-practice use cases.</p></div>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-bottom:48px">
+      <h3 class="sub-title" style="margin-bottom:20px">🟧 DevOps / Infrastructure Features</h3>
+      <div class="grid-3">
+        <div class="card"><div class="feature-icon">📦</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Per-Session Isolated Containers</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Docker containers spun up per session for code execution, destroyed after session end.</p></div>
+        <div class="card"><div class="feature-icon">🧵</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Job-Queue Execution Pipeline</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Redis-backed queue handles concurrent sessions without cross-session collision.</p></div>
+        <div class="card"><div class="feature-icon">🔁</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">CI/CD Pipeline</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">GitHub Actions automates build, test, and deployment of the platform itself.</p></div>
+        <div class="card"><div class="feature-icon">📈</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Monitoring & Logging</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Prometheus + Grafana for platform health and execution-container metrics.</p></div>
+        <div class="card"><div class="feature-icon">📐</div><h4 style="font-weight:700;margin-bottom:8px;font-size:0.95rem">Auto-Scaling Execution Workers</h4><p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Worker pool scales with concurrent active session load automatically.</p></div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <h3 class="sub-title" style="margin-bottom:20px">🟪 Stretch Features — Time Permitting</h3>
+      <div class="grid-4">
+        <div class="card" style="padding:20px"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.88rem">Full Session Replay Mode</h4><p style="font-size:0.8rem;color:var(--text2);line-height:1.5">Scrub through a keystroke-level timeline of the exact coding process, like git history but finer-grained.</p></div>
+        <div class="card" style="padding:20px"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.88rem">AI Interviewer Copilot</h4><p style="font-size:0.8rem;color:var(--text2);line-height:1.5">Live suggestions to the interviewer — "candidate stuck 3 mins, consider a hint" — while the candidate codes.</p></div>
+        <div class="card" style="padding:20px"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.88rem">Whiteboard / Diagramming Panel</h4><p style="font-size:0.8rem;color:var(--text2);line-height:1.5">A shared drawing surface for system-design style interview rounds.</p></div>
+        <div class="card" style="padding:20px"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.88rem">Webhook / API Integration</h4><p style="font-size:0.8rem;color:var(--text2);line-height:1.5">Placement cells or ATS tools can pull session reports directly via API.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="container">
+    <div class="section-eyebrow">Section 04 — System Architecture</div>
+    <h2 class="section-title reveal">Layered, <span class="grad-purple">Service-Oriented</span></h2>
+    <p style="color:var(--text2);font-size:1.05rem;max-width:700px;margin:16px 0 48px" class="reveal">So the collaboration engine, execution engine, and AI analysis engine can be developed, scaled, and tested independently.</p>
+
+    <div class="table-wrap reveal">
+      <table class="data-table">
+        <thead><tr><th>Layer</th><th>Responsibility</th></tr></thead>
+        <tbody>
+          <tr><td><strong style="color:var(--text)">Client Layer</strong></td><td>React web app; Monaco/CodeMirror editor component; WebRTC client for video</td></tr>
+          <tr><td><strong style="color:var(--text)">API Layer</strong></td><td>Node.js/FastAPI backend exposing REST + WebSocket endpoints; auth and RBAC</td></tr>
+          <tr><td><strong style="color:var(--text)">Real-Time Sync Service</strong></td><td>WebSocket server managing live document synchronization between participants</td></tr>
+          <tr><td><strong style="color:var(--text)">Execution Service</strong></td><td>Job-queue (Redis) driven service spinning up isolated Docker containers per code run</td></tr>
+          <tr><td><strong style="color:var(--text)">AI Analysis Service</strong></td><td>Python microservice — code quality model, paste-burst detector, report generator</td></tr>
+          <tr><td><strong style="color:var(--text)">Data Layer</strong></td><td>PostgreSQL for structured data (users, sessions, reports); Redis for queues/cache</td></tr>
+          <tr><td><strong style="color:var(--text)">Infrastructure Layer</strong></td><td>Docker, GitHub Actions CI/CD, Prometheus + Grafana, cloud deployment (AWS/GCP)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="reveal" style="margin-top:40px">
+      <h3 class="sub-title" style="margin-bottom:16px">Typical Session Data Flow</h3>
+      <div class="flow-wrap">
+        <div class="flow-node">Join (WS + WebRTC)</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Live Keystroke Sync</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Run → Execution Service</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Session End → AI Analysis</div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">Structured Report Stored</div>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-top:48px">
+      <h3 class="sub-title" style="margin-bottom:20px">Technology Stack</h3>
+      <div class="grid-2">
+        <div>
+          <h4 class="section-eyebrow" style="margin-bottom:16px">Frontend & Realtime</h4>
+          <div class="arch-layer"><div class="arch-layer-icon">⚛️</div><div class="arch-layer-info"><div class="arch-layer-title">React.js + Monaco / CodeMirror</div><div class="arch-layer-sub">Editor UI and component shell</div></div><div class="arch-layer-tech">Frontend</div></div>
+          <div class="arch-layer"><div class="arch-layer-icon">🎨</div><div class="arch-layer-info"><div class="arch-layer-title">TailwindCSS</div><div class="arch-layer-sub">Utility-first styling across dashboard and session UI</div></div><div class="arch-layer-tech">UI</div></div>
+          <div class="arch-layer"><div class="arch-layer-icon">📞</div><div class="arch-layer-info"><div class="arch-layer-title">WebRTC (simple-peer)</div><div class="arch-layer-sub">Peer-to-peer video/audio inside the session window</div></div><div class="arch-layer-tech">Video</div></div>
+          <div class="arch-layer"><div class="arch-layer-icon">🔄</div><div class="arch-layer-info"><div class="arch-layer-title">Socket.IO / Yjs (CRDT)</div><div class="arch-layer-sub">Conflict-free collaborative editing sync</div></div><div class="arch-layer-tech">Realtime</div></div>
+        </div>
+        <div>
+          <h4 class="section-eyebrow" style="margin-bottom:16px">Backend, AI & Infra</h4>
+          <div class="arch-layer"><div class="arch-layer-icon">🟩</div><div class="arch-layer-info"><div class="arch-layer-title">Node.js (Express) / FastAPI</div><div class="arch-layer-sub">REST + WebSocket API, JWT-based auth</div></div><div class="arch-layer-tech">Backend</div></div>
+          <div class="arch-layer"><div class="arch-layer-icon">🐘</div><div class="arch-layer-info"><div class="arch-layer-title">PostgreSQL + Redis</div><div class="arch-layer-sub">Structured data storage + cache/queue</div></div><div class="arch-layer-tech">Data</div></div>
+          <div class="arch-layer"><div class="arch-layer-icon">🐍</div><div class="arch-layer-info"><div class="arch-layer-title">Python + scikit-learn / PyTorch</div><div class="arch-layer-sub">Code quality + anomaly-detection models, Pandas feature engineering</div></div><div class="arch-layer-tech">AI/ML</div></div>
+          <div class="arch-layer"><div class="arch-layer-icon">🐳</div><div class="arch-layer-info"><div class="arch-layer-title">Docker + K8s/Compose</div><div class="arch-layer-sub">Isolated per-language execution runtimes, resource-limited</div></div><div class="arch-layer-tech">DevOps</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack-grid reveal" style="margin-top:32px">
+      <div class="stack-pill"><span class="dot" style="background:var(--primary)"></span>React</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--accent)"></span>Monaco</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--green)"></span>Node.js/FastAPI</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--amber)"></span>Socket.IO/Yjs</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--accent2)"></span>WebRTC</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--pink)"></span>PostgreSQL</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--primary)"></span>Redis + BullMQ/Celery</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--accent)"></span>Docker</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--green)"></span>scikit-learn/PyTorch</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--amber)"></span>GitHub Actions</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--accent2)"></span>Prometheus + Grafana</div>
+      <div class="stack-pill"><span class="dot" style="background:var(--pink)"></span>AWS EC2 / GCP</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="container">
+    <div class="section-eyebrow">Section 05 — 16-Week Development Plan</div>
+    <h2 class="section-title reveal">Nine Phases, <span class="grad-amber">One Semester</span></h2>
+    <p style="color:var(--text2);font-size:1.05rem;max-width:700px;margin:16px 0 48px" class="reveal">One academic semester, phase-wise, deliverables tied to each week block.</p>
+
+    <div class="timeline reveal">
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEKS 1–2 <span class="timeline-phase-badge">Phase 1</span></div>
+        <div style="font-weight:700;margin:4px 0">Requirement Gathering & System Design</div>
+        <div style="font-size:0.85rem;color:var(--text2)">Problem validation, architecture finalization, SRS document, wireframes/UI mockups.</div>
+      </div>
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEKS 3–5 <span class="timeline-phase-badge">Phase 2</span></div>
+        <div style="font-weight:700;margin:4px 0">Full Stack Shell</div>
+        <div style="font-size:0.85rem;color:var(--text2)">Authentication, session creation/join flow, basic collaborative editor sync engine, project setup with CI pipeline.</div>
+      </div>
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEKS 6–7 <span class="timeline-phase-badge">Phase 3</span></div>
+        <div style="font-weight:700;margin:4px 0">Video/Audio & Role-Based Access</div>
+        <div style="font-size:0.85rem;color:var(--text2)">WebRTC integration; role-based access control for Interviewer / Candidate / Observer.</div>
+      </div>
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEKS 8–9 <span class="timeline-phase-badge">Phase 4</span></div>
+        <div style="font-weight:700;margin:4px 0">Sandboxed Execution Engine</div>
+        <div style="font-size:0.85rem;color:var(--text2)">Multi-language execution, Docker-based isolated runtime, test-case runner.</div>
+      </div>
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEKS 10–12 <span class="timeline-phase-badge">Phase 5</span></div>
+        <div style="font-weight:700;margin:4px 0">AI Analysis Engine</div>
+        <div style="font-size:0.85rem;color:var(--text2)">Code quality scoring model, paste-burst/typing-pattern anomaly detection, dataset preparation and model training.</div>
+      </div>
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEK 13 <span class="timeline-phase-badge">Phase 6</span></div>
+        <div style="font-weight:700;margin:4px 0">Reporting & Dashboards</div>
+        <div style="font-size:0.85rem;color:var(--text2)">Auto-generated report system; session history and dashboard views.</div>
+      </div>
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEK 14 <span class="timeline-phase-badge">Phase 7</span></div>
+        <div style="font-weight:700;margin:4px 0">DevOps Hardening</div>
+        <div style="font-size:0.85rem;color:var(--text2)">CI/CD finalization, Prometheus + Grafana monitoring, auto-scaling of execution workers, load testing.</div>
+      </div>
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEK 15 <span class="timeline-phase-badge">Phase 8</span></div>
+        <div style="font-weight:700;margin:4px 0">Testing & Security Review</div>
+        <div style="font-size:0.85rem;color:var(--text2)">End-to-end testing, bug fixing, security review of sandbox isolation, performance tuning.</div>
+      </div>
+      <div class="timeline-item">
+        <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--primary)">WEEK 16 <span class="timeline-phase-badge">Phase 9</span></div>
+        <div style="font-weight:700;margin:4px 0">Documentation & Demo</div>
+        <div style="font-size:0.85rem;color:var(--text2)">Documentation finalization, demo preparation, final report, presentation and viva prep.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="container">
+    <div class="section-eyebrow">Section 06 — Team Roles & Ownership</div>
+    <h2 class="section-title reveal">Who Builds <span class="grad-blue">What</span></h2>
+    <p style="color:var(--text2);font-size:1.05rem;max-width:700px;margin:16px 0 48px" class="reveal">Clear domain ownership across 2–3 members — nobody touches everything.</p>
+
+    <div class="grid-3 reveal">
+      <div class="card card-accent">
+        <div style="font-size:2rem;margin-bottom:12px">🧑‍💻</div>
+        <div class="badge badge-blue" style="margin-bottom:10px">Member 1 — You</div>
+        <h4 style="font-weight:700;margin-bottom:8px">Full Stack + DevOps</h4>
+        <p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Collaborative editor, WebRTC integration, API layer, CI/CD pipeline, Docker infrastructure, monitoring, deployment.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:12px">🧠</div>
+        <div class="badge badge-green" style="margin-bottom:10px">Member 2</div>
+        <h4 style="font-weight:700;margin-bottom:8px">AI / ML</h4>
+        <p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Code quality scoring model, paste-burst/anomaly detection, dataset creation, report generation logic.</p>
+      </div>
+      <div class="card">
+        <div style="font-size:2rem;margin-bottom:12px">⚙️</div>
+        <div class="badge badge-amber" style="margin-bottom:10px">Member 3</div>
+        <h4 style="font-weight:700;margin-bottom:8px">Backend / Execution Engine</h4>
+        <p style="font-size:0.85rem;color:var(--text2);line-height:1.6">Sandboxed execution service, job queue, test-case runner, database schema and API endpoints.</p>
+      </div>
+    </div>
+    <p class="reveal" style="font-size:0.82rem;color:var(--text3);margin-top:20px;font-style:italic">If the team is only two members, Backend/Execution Engine ownership merges into Member 1's DevOps scope, since the execution service is infrastructure-adjacent work.</p>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- DOCS -->
+<section id="docs">
+  <div class="container">
+    <div class="section-eyebrow">Section 07 — Documentation & Evaluation</div>
+    <h2 class="section-title reveal">Every <span class="grad-green">Doc</span> a Real Product Needs</h2>
+    <p style="color:var(--text2);font-size:1.05rem;max-width:700px;margin:16px 0 48px" class="reveal">Same documentation set used in professional software development — improves engineering quality and gives strong material for the final report and viva.</p>
+
+    <div class="table-wrap reveal">
+      <table class="data-table">
+        <thead><tr><th>Document</th><th>When</th><th>Contents</th></tr></thead>
+        <tbody>
+          <tr><td><span class="doc-table-icon">📋</span><strong style="color:var(--text)">SRS</strong></td><td>Weeks 1–2</td><td>Functional and non-functional requirements, user roles, constraints, assumptions</td></tr>
+          <tr><td><span class="doc-table-icon">🏗️</span><strong style="color:var(--text)">System Design Doc (SDD)</strong></td><td>Weeks 2–3</td><td>Architecture diagrams, component breakdown, data flow diagrams, ERD</td></tr>
+          <tr><td><span class="doc-table-icon">🎨</span><strong style="color:var(--text)">UI/UX Wireframes</strong></td><td>Weeks 1–2</td><td>Low-fidelity wireframes followed by high-fidelity mockups for core screens</td></tr>
+          <tr><td><span class="doc-table-icon">🔌</span><strong style="color:var(--text)">API Documentation</strong></td><td>Ongoing (3+)</td><td>Endpoint specs, request/response formats via OpenAPI/Swagger</td></tr>
+          <tr><td><span class="doc-table-icon">🧪</span><strong style="color:var(--text)">Test Plan & Test Cases</strong></td><td>Week 8+</td><td>Unit test coverage plan, integration scenarios, sandbox-isolation security tests</td></tr>
+          <tr><td><span class="doc-table-icon">🤖</span><strong style="color:var(--text)">ML Model Documentation</strong></td><td>Weeks 10–12</td><td>Dataset description, feature engineering, model justification, precision/recall/F1, explainability</td></tr>
+          <tr><td><span class="doc-table-icon">🛠️</span><strong style="color:var(--text)">DevOps Runbook</strong></td><td>Week 14</td><td>Deployment steps, CI/CD description, monitoring/alerting setup, rollback procedure</td></tr>
+          <tr><td><span class="doc-table-icon">📖</span><strong style="color:var(--text)">User Manual</strong></td><td>Week 16</td><td>End-user guide for interviewers and candidates using the platform</td></tr>
+          <tr><td><span class="doc-table-icon">📑</span><strong style="color:var(--text)">Final Project Report</strong></td><td>Week 16</td><td>Consolidated report — problem statement, literature review, design, implementation, results, conclusion</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="reveal" style="margin-top:48px">
+      <h3 class="sub-title" style="margin-bottom:20px">Evaluation Criteria & Success Metrics</h3>
+      <div class="grid-2">
+        <div class="card"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.9rem">Functional Completeness</h4><p style="font-size:0.85rem;color:var(--text2)">All MVP features working end-to-end in a live demo.</p></div>
+        <div class="card"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.9rem">Latency</h4><p style="font-size:0.85rem;color:var(--text2)">Code-sync latency between participants under 150ms on a standard connection.</p></div>
+        <div class="card"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.9rem">Execution Reliability</h4><p style="font-size:0.85rem;color:var(--text2)">Sandboxed execution succeeding for at least 95% of valid submissions.</p></div>
+        <div class="card"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.9rem">Model Quality</h4><p style="font-size:0.85rem;color:var(--text2)">Paste-burst/anomaly model evaluated with precision/recall on a labeled test set you construct.</p></div>
+        <div class="card"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.9rem">Concurrent Session Handling</h4><p style="font-size:0.85rem;color:var(--text2)">Multiple simultaneous sessions with no cross-session interference — a real load-testing deliverable.</p></div>
+        <div class="card"><h4 style="font-weight:700;margin-bottom:6px;font-size:0.9rem">Report Usefulness</h4><p style="font-size:0.85rem;color:var(--text2)">Auto-generated reports are directly readable without needing to explain them live.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- RISKS -->
+<section id="risks">
+  <div class="container">
+    <div class="section-eyebrow">Section 08 — Honest Risks & Limitations</div>
+    <h2 class="section-title reveal">What Could Go <span class="grad-amber">Wrong</span></h2>
+    <p style="color:var(--text2);font-size:1.05rem;max-width:700px;margin:16px 0 48px" class="reveal">Being upfront about limitations strengthens credibility with evaluators far more than overstating results.</p>
+
+    <div class="grid-2 reveal">
+      <div>
+        <div class="risk-bar-wrap"><div class="risk-bar-label"><span>Multi-Language Sandbox Security Surface</span><span style="color:var(--red)">High</span></div><div class="risk-bar-track"><div class="risk-bar-fill" style="width:78%;background:var(--red)"></div></div></div>
+        <div class="risk-bar-wrap"><div class="risk-bar-label"><span>AI-Code Detection is Probabilistic</span><span style="color:var(--amber)">Medium-High</span></div><div class="risk-bar-track"><div class="risk-bar-fill" style="width:65%;background:var(--amber)"></div></div></div>
+        <div class="risk-bar-wrap"><div class="risk-bar-label"><span>No Labeled Training Data Yet</span><span style="color:var(--amber)">Medium-High</span></div><div class="risk-bar-track"><div class="risk-bar-fill" style="width:68%;background:var(--amber)"></div></div></div>
+        <div class="risk-bar-wrap"><div class="risk-bar-label"><span>WebRTC Quality Depends on Network</span><span style="color:var(--amber)">Medium</span></div><div class="risk-bar-track"><div class="risk-bar-fill" style="width:55%;background:var(--amber)"></div></div></div>
+        <div class="risk-bar-wrap"><div class="risk-bar-label"><span>Replay Mode / Interviewer Copilot Scope Creep</span><span style="color:var(--green)">Low (Stretch)</span></div><div class="risk-bar-track"><div class="risk-bar-fill" style="width:30%;background:var(--green)"></div></div></div>
+      </div>
+      <div>
+        <div class="callout callout-danger"><strong style="color:var(--text)">Sandbox security:</strong> <span style="color:var(--text2)">scope to 3–4 languages initially; document container isolation choices and their limits honestly rather than claiming full coverage.</span></div>
+        <div class="callout callout-warn"><strong style="color:var(--text)">AI-code detection:</strong> <span style="color:var(--text2)">frame it explicitly as a flagging/assistive signal for the interviewer, not a definitive verdict — precision/recall numbers go in the report, not marketing claims.</span></div>
+        <div class="callout callout-warn"><strong style="color:var(--text)">Training data:</strong> <span style="color:var(--text2)">budget real time in Weeks 10–12 to generate or semi-synthetically construct a reasonable dataset, and document that construction process transparently.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- VERDICT -->
+<section id="verdict">
+  <div class="container">
+    <div style="text-align:center;max-width:800px;margin:0 auto 48px" class="reveal">
+      <div class="section-eyebrow" style="justify-content:center;display:inline-flex">Section 09 — Conclusion</div>
+      <h2 class="section-title" style="margin-top:16px">A <span class="grad-green">Coherent</span> Product, Not a Module Bundle</h2>
+    </div>
+
+    <div class="grid-4 reveal">
+      <div class="stat-box"><div class="stat-number grad-blue">4</div><div class="stat-label">Structurally necessary layers — none decorative</div></div>
+      <div class="stat-box"><div class="stat-number grad-amber">16</div><div class="stat-label">Weeks, 9 phases, one academic semester</div></div>
+      <div class="stat-box"><div class="stat-number grad-purple">3</div><div class="stat-label">Domains genuinely fitting: Full Stack + AI/ML + DevOps</div></div>
+      <div class="stat-box"><div class="stat-number grad-green" id="verdictNum">0%</div><div class="stat-label">Feasibility for a focused 2–3 person student team</div></div>
+    </div>
+
+    <div class="reveal" style="text-align:center;margin-top:56px;padding:0 40px">
+      <div style="font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2.5rem);font-weight:800;line-height:1.3;margin-bottom:20px">
+        "Every core feature is necessary to the stated problem —<br>
+        <span class="grad-blue">not a bundle of loosely related modules."</span>
+      </div>
+      <p style="color:var(--text2);font-size:1rem;max-width:680px;margin:0 auto">CodeMeet AI gives each team member genuine, demonstrable depth in their domain, produces a live-demoable system that survives close technical questioning, and addresses a problem — fragmented, subjective technical interviewing — that is real, current, and directly relevant to the placement season the team itself is preparing for.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">CodeMeet AI</div>
+  <div class="footer-tagline">A Real-Time Collaborative Platform for Technical Interviews with AI-Driven Behavioral Code Analysis · Final Year Project Blueprint 2026</div>
+  <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:24px">
+    <span class="badge badge-blue">Synced Editor + WebRTC + Sandboxed Execution</span>
+    <span class="badge badge-green">AI Behavioral Analysis · Auto Reports</span>
+    <span class="badge badge-purple">16-Week · 3-Member Build Plan</span>
+  </div>
+  <div class="footer-meta">Prepared by Nikunj Kumar · Anna University, Chennai · July 2026</div>
+</footer>
+
+<script>
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+const sections = ['hero','vision','solution','product','architecture','roadmap','team','docs','risks','verdict'];
+const dots = document.querySelectorAll('.progress-dot');
+function updateProgress() {
+  let current = 0;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el) {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight * 0.5) current = i;
+    }
+  });
+  dots.forEach((d, i) => d.classList.toggle('active', i === current));
+}
+window.addEventListener('scroll', updateProgress, { passive: true });
+
+function scrollTo(selector) {
+  const el = document.querySelector(selector);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+
+function animateCounter(el, target, suffix='', prefix='') {
+  const duration = 1800;
+  const start = performance.now();
+  function update(now) {
+    const progress = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = Math.floor(eased * target);
+    el.textContent = prefix + current.toLocaleString('en-IN') + suffix;
+    if (progress < 1) requestAnimationFrame(update);
+    else el.textContent = prefix + target.toLocaleString('en-IN') + suffix;
+  }
+  requestAnimationFrame(update);
+}
+const statObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !e.target.dataset.animated) {
+      e.target.dataset.animated = true;
+      const raw = e.target.dataset.count;
+      const prefix = e.target.dataset.prefix || '';
+      const suffix = e.target.dataset.suffix || '';
+      if (raw) animateCounter(e.target, parseInt(raw), suffix, prefix);
+    }
+  });
+}, { threshold: 0.5 });
+document.querySelectorAll('[data-count]').forEach(el => statObs.observe(el));
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+const navLinks = document.querySelectorAll('.nav-links a');
+const sectionEls = sections.map(id => document.getElementById(id)).filter(Boolean);
+window.addEventListener('scroll', () => {
+  updateProgress();
+  let current = '';
+  sectionEls.forEach(sec => { if (sec.getBoundingClientRect().top <= 80) current = sec.id; });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--primary)' : '';
+    a.style.background = a.getAttribute('href') === '#' + current ? 'var(--surface)' : '';
+  });
+}, { passive: true });
+
+const verdictEl = document.getElementById('verdictNum');
+if (verdictEl) {
+  const vObs = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) {
+      let n = 0;
+      const target = 76;
+      const timer = setInterval(() => {
+        n += 2;
+        verdictEl.innerHTML = n + '<span style="font-size:1.6rem">%</span>';
+        if (n >= target) {
+          clearInterval(timer);
+          verdictEl.innerHTML = target + '<span style="font-size:1.6rem">%</span>';
+        }
+      }, 30);
+      vObs.disconnect();
+    }
+  }, { threshold: 0.5 });
+  vObs.observe(verdictEl);
+  verdictEl.innerHTML = '0<span style="font-size:1.6rem">%</span>';
+}
+
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const rect = card.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    card.style.setProperty('--mouse-x', x + '%');
+    card.style.setProperty('--mouse-y', y + '%');
+  });
+});
+</script>
+</body>
+</html>
