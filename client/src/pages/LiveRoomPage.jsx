@@ -10,6 +10,7 @@ import ConsolePanel from '../components/LiveRoom/ConsolePanel';
 import EditorSettingsModal from '../components/LiveRoom/EditorSettingsModal';
 import AIChatSidebar from '../components/LiveRoom/AIChatSidebar';
 import { attachBehaviorTracker } from '../utils/behaviorTracker';
+import { attachBehaviorTrackerV2 } from '../utils/behaviorTrackerV2';
 import useRoomStore from '../store/useRoomStore';
 import './LiveRoom.css';
 
@@ -48,6 +49,7 @@ export default function LiveRoomPage() {
       auth: { token: token || '' },
       transports: ['websocket', 'polling']
     });
+    socketRef.current = socket;
 
     socket.on('connect', () => {
       setConnectionStatus('connected');
@@ -64,6 +66,7 @@ export default function LiveRoomPage() {
 
     return () => {
       socket.disconnect();
+      socketRef.current = null;
     };
   }, [sessionId, setConnectionStatus]);
   
@@ -116,6 +119,16 @@ export default function LiveRoomPage() {
   const [testResults, setTestResults] = useState(null);
   
   const editorRef = useRef(null);
+  const socketRef = useRef(null);
+  const telemetryCleanupRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (telemetryCleanupRef.current) {
+        telemetryCleanupRef.current();
+      }
+    };
+  }, []);
 
   const handleRunCode = async () => {
     setIsRunning(true);
@@ -366,7 +379,14 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
                 defaultValue={defaultSnippet}
                 editorRefCallback={(ed) => {
                   editorRef.current = ed;
-                  attachBehaviorTracker(ed, sessionId);
+                  if (telemetryCleanupRef.current) {
+                    telemetryCleanupRef.current();
+                  }
+                  if (import.meta.env.VITE_TELEMETRY_V2 === 'true') {
+                    telemetryCleanupRef.current = attachBehaviorTrackerV2(ed, sessionId, () => socketRef.current);
+                  } else {
+                    telemetryCleanupRef.current = attachBehaviorTracker(ed, sessionId);
+                  }
                 }}
                 theme={theme}
                 vimMode={vimMode}
