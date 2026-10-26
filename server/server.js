@@ -148,6 +148,35 @@ io.on('connection', (socket) => {
       socket.to(roomId).emit('yjs-awareness', update);
     });
 
+    // Telemetry V2 batch event relay & persistence (behind TELEMETRY_V2)
+    socket.on('telemetry:batch', async (payload) => {
+      if (process.env.TELEMETRY_V2 !== 'true') return;
+      try {
+        const { validateTelemetryBatch } = require('./validators/telemetryValidator');
+        const TelemetryEvent = require('./models/TelemetryEvent');
+
+        const validation = validateTelemetryBatch(payload);
+        if (!validation.success) {
+          return socket.emit('telemetry:error', { error: 'Validation failed' });
+        }
+
+        const { sessionId, events } = validation.data;
+        const userId = socket.user?.id || socket.user?._id || 'anonymous';
+
+        await TelemetryEvent.findOneAndUpdate(
+          { sessionId },
+          {
+            $setOnInsert: { sessionId, userId },
+            $push: { events: { $each: events } },
+            $inc: { eventCount: events.length }
+          },
+          { upsert: true, new: true }
+        );
+      } catch (err) {
+        console.error('Socket telemetry ingestion error:', err.message);
+      }
+    });
+
     socket.on('disconnect', () => {
       participants.delete(socket.id);
       if (participants.size === 0) {
