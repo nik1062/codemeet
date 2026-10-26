@@ -8,6 +8,8 @@ const ReportSchema = new mongoose.Schema({
     feedback: { type: String },
     metrics: { type: mongoose.Schema.Types.Mixed }
   },
+  behaviorSignals: { type: mongoose.Schema.Types.Mixed }, // Optional Phase 5 behavioral signals
+  graderConsensus: { type: mongoose.Schema.Types.Mixed }, // Optional Phase 6 consensus grading results
   data: { type: mongoose.Schema.Types.Mixed },
   summary: { type: String }
 }, { timestamps: true });

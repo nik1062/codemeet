@@ -1,7 +1,10 @@
 const Report = require('../models/Report');
 const Session = require('../models/Session');
+const TelemetryEvent = require('../models/TelemetryEvent');
 const { calculateSimilarityScore } = require('../utils/plagiarism');
 const { evaluateSessionSubmission } = require('./aiService');
+const { evaluateWithConsensus } = require('./consensusGrader');
+const { analyze } = require('../utils/telemetryAnalyzer');
 
 const getReportAnalytics = async () => {
   const totalSessions = await Session.countDocuments();
@@ -36,14 +39,29 @@ const generateSessionReport = async ({ sessionId, code, telemetryData }) => {
   // 1. Calculate Plagiarism Score
   const similarityScore = calculateSimilarityScore(code || '');
 
-  // 2. AI Evaluation via AIService (Gemini with fallback)
-  const aiEvaluation = await evaluateSessionSubmission({
+  // 2. AI Evaluation via AIService (or Consensus Grader if GRADER_CONSENSUS=true)
+  const aiEvaluation = await evaluateWithConsensus({
     code: code || '',
     questionTitle: 'Two Sum Algorithm Optimization'
   });
 
+  // Optional behavioral signals extraction (behind TELEMETRY_V2=true)
+  let behaviorSignals = null;
+  if (process.env.TELEMETRY_V2 === 'true') {
+    try {
+      const telemetryDoc = await TelemetryEvent.findOne({ sessionId });
+      if (telemetryDoc && Array.isArray(telemetryDoc.events) && telemetryDoc.events.length > 0) {
+        behaviorSignals = analyze(telemetryDoc.events);
+      } else if (Array.isArray(telemetryData) && telemetryData.length > 0) {
+        behaviorSignals = analyze(telemetryData);
+      }
+    } catch (err) {
+      console.warn('Telemetry V2 analysis failed gracefully:', err.message);
+    }
+  }
+
   // 3. Create Report in DB
-  const newReport = await Report.create({
+  const reportPayload = {
     sessionId,
     telemetry: telemetryData || [],
     evaluation: {
@@ -64,8 +82,16 @@ const generateSessionReport = async ({ sessionId, code, telemetryData }) => {
       codeSubmitted: code
     },
     summary: aiEvaluation.summary || 'Candidate demonstrated strong algorithmic problem-solving ability.'
-  });
+  };
 
+  if (behaviorSignals) {
+    reportPayload.behaviorSignals = behaviorSignals;
+  }
+  if (aiEvaluation.graderConsensus) {
+    reportPayload.graderConsensus = aiEvaluation.graderConsensus;
+  }
+
+  const newReport = await Report.create(reportPayload);
   return newReport;
 };
 
@@ -76,6 +102,19 @@ const getReportBySessionId = async (sessionId) => {
     error.statusCode = 404;
     throw error;
   }
+
+  // If TELEMETRY_V2 is active and behaviorSignals not yet cached on the report document
+  if (process.env.TELEMETRY_V2 === 'true' && !report.behaviorSignals) {
+    try {
+      const telemetryDoc = await TelemetryEvent.findOne({ sessionId });
+      if (telemetryDoc && Array.isArray(telemetryDoc.events) && telemetryDoc.events.length > 0) {
+        report.behaviorSignals = analyze(telemetryDoc.events);
+      }
+    } catch (err) {
+      console.warn('Telemetry V2 on-demand analysis error:', err.message);
+    }
+  }
+
   return report;
 };
 

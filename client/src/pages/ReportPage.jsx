@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ShieldCheck, FileText, ArrowLeft, Download, Share2, Loader2 } from 'lucide-react';
+import { ShieldCheck, FileText, ArrowLeft, Download, Share2, Loader2, Activity } from 'lucide-react';
 import { useReactToPrint } from 'react-to-print';
 import { getReportBySessionId } from '../api/reports';
 import './Report.css';
@@ -12,7 +12,6 @@ export default function ReportPage() {
   
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
 
   const reportRef = useRef();
   const handlePrint = useReactToPrint({
@@ -108,6 +107,13 @@ export default function ReportPage() {
             <div className="stat-box">
               <div className="stat-label">Overall Rating</div>
               <div className="stat-val primary">{report.overallRating} / 100</div>
+              {report.graderConsensus && (
+                <div style={{ marginTop: '4px', fontSize: '0.72rem', color: report.graderConsensus.lowAgreement ? '#f59e0b' : '#10b981', fontWeight: 500 }}>
+                  {report.graderConsensus.lowAgreement
+                    ? `⚠️ Low grader agreement (spread: ${report.graderConsensus.scoreSpread} pts)`
+                    : `✓ Consensus verified (${report.graderConsensus.runs} runs)`}
+                </div>
+              )}
             </div>
             <div className="stat-divider" />
             <div className="stat-box">
@@ -182,6 +188,93 @@ export default function ReportPage() {
             </p>
           </div>
         </div>
+
+        {/* Behavior Signals Section (Additive, gated behind VITE_TELEMETRY_V2 and presence of data) */}
+        {import.meta.env.VITE_TELEMETRY_V2 === 'true' && report.behaviorSignals?.metrics && (
+          <div className="report-card behavior-signals-card" style={{ marginTop: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <h3 className="card-title" style={{ fontSize: '1.05rem', color: 'white', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Activity size={18} color="#06B6D4" /> Behavioral Signals (Research Telemetry v{report.behaviorSignals.analyzerVersion || 1})
+              </h3>
+              <span className="warning-badge" style={{ margin: 0 }}>Human Review Only</span>
+            </div>
+
+            <p className="note-text" style={{ marginTop: 0, marginBottom: '16px' }}>
+              Empirical keystroke and interaction telemetry (Kundu et al., IEEE IJCB 2024). These signals provide assistive context for human evaluators and do not represent automated proof of misconduct.
+            </p>
+
+            <div className="metric-list" style={{ border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', padding: '6px' }}>
+              <div className="metric-row">
+                <span className="metric-label">Inter-Key Interval (Median / P90)</span>
+                <span className="metric-value optimal">
+                  {report.behaviorSignals.metrics.interKeyInterval?.medianMs || 0} ms / {report.behaviorSignals.metrics.interKeyInterval?.p90Ms || 0} ms
+                </span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">Typing Bursts (Mean / Max)</span>
+                <span className="metric-value good">
+                  {report.behaviorSignals.metrics.typingBursts?.meanLength || 0} keys / {report.behaviorSignals.metrics.typingBursts?.maxLength || 0} keys
+                </span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">Pauses at Line Boundaries (Median)</span>
+                <span className="metric-value good">
+                  {report.behaviorSignals.metrics.lineBoundaryPauses?.medianMs || 0} ms ({report.behaviorSignals.metrics.lineBoundaryPauses?.count || 0} samples)
+                </span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">Backspace / Revision Ratio</span>
+                <span className="metric-value optimal">
+                  {((report.behaviorSignals.metrics.backspaceCorrection?.ratio || 0) * 100).toFixed(1)}% ({report.behaviorSignals.metrics.backspaceCorrection?.backspaceCount || 0} backspaces)
+                </span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">Jumps to Earlier Lines</span>
+                <span className="metric-value good">
+                  {report.behaviorSignals.metrics.lineRevisions?.earlierLineJumps || 0} revision jumps
+                </span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">Paste Activity</span>
+                <span className="metric-value good">
+                  {report.behaviorSignals.metrics.pastes?.count || 0} pastes (largest: {report.behaviorSignals.metrics.pastes?.largestSinglePaste || 0} chars, total: {report.behaviorSignals.metrics.pastes?.totalPastedCharacters || 0})
+                </span>
+              </div>
+              <div className="metric-row">
+                <span className="metric-label">Tab / Window Switches</span>
+                <span className="metric-value good">
+                  {report.behaviorSignals.metrics.tabSwitches?.count || 0} switches
+                </span>
+              </div>
+            </div>
+
+            {/* Signals for Review */}
+            {report.behaviorSignals.flags && report.behaviorSignals.flags.length > 0 ? (
+              <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <h4 style={{ fontSize: '0.85rem', color: '#f59e0b', margin: '4px 0', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Signals Identified for Review ({report.behaviorSignals.flags.length})
+                </h4>
+                {report.behaviorSignals.flags.map((flag, idx) => (
+                  <div key={idx} style={{
+                    background: flag.severity === 'warning' ? 'rgba(245, 158, 11, 0.08)' : 'rgba(99, 102, 241, 0.08)',
+                    borderLeft: `3px solid ${flag.severity === 'warning' ? '#f59e0b' : '#6366f1'}`,
+                    padding: '10px 14px',
+                    borderRadius: '4px',
+                    fontSize: '0.82rem',
+                    color: '#e2e8f0',
+                    lineHeight: 1.5
+                  }}>
+                    {flag.reason}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div style={{ marginTop: '12px', fontSize: '0.8rem', color: '#10b981' }}>
+                ✓ No behavioral anomalies flagged for review. Typing cadence, boundary deliberation, and revision distribution reflect typical organic software development patterns.
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
