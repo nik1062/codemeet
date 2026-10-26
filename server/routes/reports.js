@@ -1,52 +1,43 @@
 const express = require('express');
-const Report = require('../models/Report');
-const Session = require('../models/Session');
 const { protect } = require('../middleware/authMiddleware');
+const {
+  getReportAnalytics,
+  generateSessionReport,
+  getReportBySessionId
+} = require('../services/reportService');
+const { successResponse, errorResponse } = require('../utils/response');
 
 const router = express.Router();
 
+// GET /api/reports/analytics
 router.get('/analytics', protect, async (req, res) => {
   try {
-    const totalSessions = await Session.countDocuments();
-    const reports = await Report.find();
-    
-    let totalScore = 0;
-    let scoreCount = 0;
-    
-    reports.forEach(r => {
-      if (r.evaluation && typeof r.evaluation.score === 'number') {
-        totalScore += r.evaluation.score;
-        scoreCount++;
-      }
-    });
-    
-    const avgScore = scoreCount > 0 ? (totalScore / scoreCount).toFixed(1) : 0;
-    
-    res.json({
-      totalSessions,
-      averageScore: Number(avgScore),
-      averageDuration: "45 mins" 
-    });
+    const analytics = await getReportAnalytics();
+    return successResponse(res, analytics);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return errorResponse(res, error.message, error.statusCode || 500);
+  }
+});
+
+// POST /api/reports/generate
+router.post('/generate', protect, async (req, res) => {
+  try {
+    const { sessionId, code, telemetryData } = req.body;
+    const report = await generateSessionReport({ sessionId, code, telemetryData });
+    return successResponse(res, report, {}, 201);
+  } catch (error) {
+    return errorResponse(res, error.message, error.statusCode || 500);
   }
 });
 
 // GET /api/reports/:sessionId
-// Fetch the completed report from MongoDB
 router.get('/:sessionId', protect, async (req, res) => {
   try {
     const { sessionId } = req.params;
-    
-    const report = await Report.findOne({ sessionId }).populate('sessionId');
-    
-    if (!report) {
-      return res.status(404).json({ message: 'Report not found for this session' });
-    }
-
-    res.status(200).json(report);
+    const report = await getReportBySessionId(sessionId);
+    return successResponse(res, report);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return errorResponse(res, error.message, error.statusCode || 500);
   }
 });
 

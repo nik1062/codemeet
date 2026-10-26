@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { getSessions } from '../api/sessions';
 import './Dashboard.css';
 
 export default function DashboardPage() {
@@ -11,22 +13,17 @@ export default function DashboardPage() {
 
   const toggleTheme = () => {
     document.documentElement.classList.toggle('light');
+    const isLight = document.documentElement.classList.contains('light');
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
   };
 
   useEffect(() => {
     const fetchSessions = async () => {
       try {
-        const token = localStorage.getItem('accessToken');
-        if (!token) return;
-        const res = await fetch('http://localhost:5000/api/sessions', {
-          headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setSessions(data);
-        }
+        const data = await getSessions();
+        setSessions(Array.isArray(data) ? data : []);
       } catch (err) {
-        console.error(err);
+        console.error('Failed to load sessions:', err.message);
       }
     };
     fetchSessions();
@@ -187,7 +184,10 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <div className="item-actions">
-                  <button className="btn-secondary" onClick={() => navigator.clipboard.writeText(`http://localhost:3000/room/${session._id}`)}>Copy Link</button>
+                  <button className="btn-secondary" onClick={() => {
+                    navigator.clipboard.writeText(`${window.location.origin}/room/${session._id}`);
+                    toast.success('Link copied to clipboard!');
+                  }}>Copy Link</button>
                   <Link to={`/room/${session._id}`} className="btn-primary">Start Now</Link>
                 </div>
               </div>

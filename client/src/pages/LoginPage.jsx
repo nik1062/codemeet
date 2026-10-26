@@ -3,31 +3,25 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import './Auth.css';
 
+import { login } from '../api/auth';
+
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:5000/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
-      });
-      const data = await response.json();
-      
-      if (response.ok) {
-        localStorage.setItem('accessToken', data.accessToken);
-        localStorage.setItem('refreshToken', data.refreshToken);
-        toast.success('Successfully logged in!');
-        navigate('/dashboard');
-      } else {
-        toast.error(data.message || 'Login failed');
-      }
+      setLoading(true);
+      await login(email, password);
+      toast.success('Successfully logged in!');
+      navigate('/dashboard');
     } catch (err) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(err.message || 'Login failed');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -65,8 +59,8 @@ export default function LoginPage() {
             />
           </div>
 
-          <button type="submit" className="btn-submit">
-            Sign In
+          <button type="submit" className="btn-submit" disabled={loading}>
+            {loading ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
 

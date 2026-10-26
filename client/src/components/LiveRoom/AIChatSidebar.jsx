@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Send, Bot, User, Loader2 } from 'lucide-react';
+import { Send, Bot, Loader2 } from 'lucide-react';
+import { sendAIChatMessage } from '../../api/ai';
 
 export default function AIChatSidebar({ editorRef, externalError }) {
   const [messages, setMessages] = useState([{
@@ -26,15 +27,26 @@ export default function AIChatSidebar({ editorRef, externalError }) {
       codeContext = editorRef.current.getValue();
     }
 
-    setTimeout(() => {
+    try {
+      const res = await sendAIChatMessage({
+        prompt: `Explain this error in detail and suggest how to fix it: ${errorMsg}`,
+        code: codeContext,
+        sessionId: 'demo'
+      });
       const aiResponse = {
         id: Date.now() + 1,
         sender: 'ai',
-        text: `Based on your code context, this error usually occurs when you have a syntax issue or a runtime exception. Check line 5 where the error points.`
+        text: res.reply || res.data?.reply || 'Error analyzing code snippet.'
       };
       setMessages(prev => [...prev, aiResponse]);
+    } catch (err) {
+      setMessages(prev => [
+        ...prev,
+        { id: Date.now() + 1, sender: 'ai', text: `Error connecting to AI: ${err.message}` }
+      ]);
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   const handleSend = async () => {
@@ -42,6 +54,7 @@ export default function AIChatSidebar({ editorRef, externalError }) {
 
     const userMessage = { id: Date.now(), sender: 'user', text: input };
     setMessages(prev => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
     setIsLoading(true);
 
@@ -50,15 +63,26 @@ export default function AIChatSidebar({ editorRef, externalError }) {
       codeContext = editorRef.current.getValue();
     }
 
-    setTimeout(() => {
+    try {
+      const res = await sendAIChatMessage({
+        prompt: currentInput,
+        code: codeContext,
+        sessionId: 'demo'
+      });
       const aiResponse = {
         id: Date.now() + 1,
         sender: 'ai',
-        text: `I analyzed your question regarding:\n\n\`\`\`\n${codeContext.substring(0, 50)}...\n\`\`\`\n\nHere is my suggestion: Try using a hash map for O(1) lookups to improve time complexity.`
+        text: res.reply || res.data?.reply || 'Could not generate AI response.'
       };
       setMessages(prev => [...prev, aiResponse]);
+    } catch (err) {
+      setMessages(prev => [
+        ...prev,
+        { id: Date.now() + 1, sender: 'ai', text: `Error connecting to AI: ${err.message}` }
+      ]);
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   return (

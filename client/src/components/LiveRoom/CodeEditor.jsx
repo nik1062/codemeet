@@ -5,7 +5,7 @@ import { WebsocketProvider } from 'y-websocket';
 import { MonacoBinding } from 'y-monaco';
 // import { initVimMode } from 'monaco-vim';
 
-export default function CodeEditor({ language, defaultValue, editorRefCallback, theme = 'vs-dark', vimMode = false, sessionMode }) {
+export default function CodeEditor({ roomId = 'demo', language, defaultValue, editorRefCallback, theme = 'vs-dark', vimMode = false, sessionMode }) {
   const editorRef = useRef(null);
   const providerRef = useRef(null);
   const bindingRef = useRef(null);
@@ -66,7 +66,7 @@ export default function CodeEditor({ language, defaultValue, editorRefCallback, 
     // Connect to websocket (stub endpoint for now)
     const provider = new WebsocketProvider(
       'ws://localhost:1234',
-      'codemeet-room-204',
+      `codemeet-room-${roomId}`,
       ydoc
     );
     providerRef.current = provider;

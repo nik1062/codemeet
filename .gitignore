@@ -15,6 +15,7 @@ server/node_modules/
 dist/
 build/
 client/dist/
+docs/
 
 # OS/System files
 .DS_Store

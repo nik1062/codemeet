@@ -2,11 +2,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ShieldCheck, FileText, ArrowLeft, Download, Share2, Loader2 } from 'lucide-react';
 import { useReactToPrint } from 'react-to-print';
+import { getReportBySessionId } from '../api/reports';
 import './Report.css';
 
 export default function ReportPage() {
   const navigate = useNavigate();
-  const { sessionId = '204' } = useParams();
+  const { id, sessionId: paramSessionId } = useParams();
+  const sessionId = id || paramSessionId || '204';
   
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -22,14 +24,10 @@ export default function ReportPage() {
     const fetchReport = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`/api/reports/${sessionId}`);
-        if (!res.ok) {
-          throw new Error('Report not found');
-        }
-        const data = await res.json();
+        const data = await getReportBySessionId(sessionId);
         setReport(data);
       } catch (err) {
-        console.warn('Failed to fetch real report, stubbing with mock data...', err);
+        console.warn('Failed to fetch real report, stubbing with fallback data...', err.message);
         // Stub mock data if real endpoint fails
         setReport({
           candidateName: 'Alex Johnson',

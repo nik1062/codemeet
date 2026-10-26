@@ -1,6 +1,8 @@
 const express = require('express');
 const Session = require('../models/Session');
 const { protect } = require('../middleware/authMiddleware');
+const { chatWithAI, reviewCode } = require('../services/aiService');
+const { successResponse, errorResponse } = require('../utils/response');
 
 const router = express.Router();
 
@@ -9,64 +11,57 @@ const checkAiAvailability = async (req, res, next) => {
   try {
     const { sessionId } = req.body;
     if (!sessionId) {
-      return res.status(400).json({ message: 'sessionId is required' });
+      return errorResponse(res, 'sessionId is required', 400);
+    }
+
+    // Allow mock/demo sessions
+    if (sessionId === 'demo' || sessionId === '204') {
+      return next();
     }
 
     const session = await Session.findById(sessionId);
     if (!session) {
-      return res.status(404).json({ message: 'Session not found' });
+      return errorResponse(res, 'Session not found', 404);
     }
 
     if (session.mode === 'Interview') {
-      return res.status(403).json({ message: 'AI assistance is disabled during interview mode.' });
+      return errorResponse(res, 'AI assistance is disabled during interview mode.', 403);
     }
 
     next();
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    return errorResponse(res, error.message, 500);
   }
 };
 
 // POST /api/ai/chat
 router.post('/chat', protect, checkAiAvailability, async (req, res) => {
-  const { prompt, code } = req.body;
-  
-  if (!prompt) {
-    return res.status(400).json({ message: 'Prompt is required' });
-  }
+  try {
+    const { prompt, code, language } = req.body;
+    if (!prompt) {
+      return errorResponse(res, 'Prompt is required', 400);
+    }
 
-  // Simulate AI delay
-  setTimeout(() => {
-    res.json({
-      reply: `Here is a simulated AI response to your prompt: "${prompt}".\n\nLooking at your code snippet:\n\`\`\`\n${code || '(no code provided)'}\n\`\`\`\n\nIt looks fine, but you might want to optimize it.`
-    });
-  }, 1000);
+    const result = await chatWithAI({ prompt, code, language });
+    return successResponse(res, result);
+  } catch (error) {
+    return errorResponse(res, error.message, 500);
+  }
 });
 
 // POST /api/ai/review
 router.post('/review', protect, checkAiAvailability, async (req, res) => {
-  const { code } = req.body;
-  
-  if (!code) {
-    return res.status(400).json({ message: 'Code is required' });
-  }
+  try {
+    const { code, language } = req.body;
+    if (!code) {
+      return errorResponse(res, 'Code is required', 400);
+    }
 
-  // Simulate AI delay
-  setTimeout(() => {
-    // Generate some mock inline suggestions
-    res.json({
-      suggestions: [
-        {
-          line: 1,
-          suggestion: 'Consider adding a docstring or comment.'
-        },
-        {
-          line: 3,
-          suggestion: 'This variable might be better declared as const.'
-        }
-      ]
-    });
-  }, 1500);
+    const result = await reviewCode({ code, language });
+    return successResponse(res, result);
+  } catch (error) {
+    return errorResponse(res, error.message, 500);
+  }
 });
 
 module.exports = router;

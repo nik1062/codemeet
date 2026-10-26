@@ -259,3 +259,26 @@
   font-style: italic;
   margin: 16px 0 0 0;
 }
+
+@media print {
+  .report-page {
+    background-color: white !important;
+    color: black !important;
+    padding: 0;
+  }
+  .report-header {
+    display: none !important;
+  }
+  .report-banner, .report-card, .metric-row, .banner-stats {
+    background: white !important;
+    border: 1px solid #ccc !important;
+    color: black !important;
+  }
+  .card-title, .report-banner h1, .stat-label, .banner-sub, .metric-label, .summary-text, .note-text {
+    color: black !important;
+  }
+  .report-container {
+    max-width: 100%;
+    margin: 0;
+  }
+}

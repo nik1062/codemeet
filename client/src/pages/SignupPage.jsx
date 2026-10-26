@@ -3,32 +3,26 @@ import { Link, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import './Auth.css';
 
+import { register } from '../api/auth';
+
 export default function SignupPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const response = await fetch('http://localhost:5000/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: fullName, email, password })
-      });
-      const data = await response.json();
-      
-      if (response.ok) {
-        localStorage.setItem('accessToken', data.accessToken);
-        localStorage.setItem('refreshToken', data.refreshToken);
-        toast.success('Account created successfully!');
-        navigate('/onboarding');
-      } else {
-        toast.error(data.message || 'Registration failed');
-      }
+      setLoading(true);
+      await register(fullName, email, password);
+      toast.success('Account created successfully!');
+      navigate('/onboarding');
     } catch (err) {
-      toast.error('An error occurred. Please try again.');
+      toast.error(err.message || 'Registration failed');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -74,8 +68,8 @@ export default function SignupPage() {
             />
           </div>
 
-          <button type="submit" className="btn-submit">
-            Create Account
+          <button type="submit" className="btn-submit" disabled={loading}>
+            {loading ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
 

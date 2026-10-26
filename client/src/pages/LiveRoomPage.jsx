@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Code2, Play, ShieldCheck, Clock, Users, ArrowLeft, Sparkles, Activity, Settings, GitBranch, Mic } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import toast from 'react-hot-toast';
+import { io } from 'socket.io-client';
 import CodeEditor from '../components/LiveRoom/CodeEditor';
 import VideoConference from '../components/LiveRoom/VideoConference';
 import ConsolePanel from '../components/LiveRoom/ConsolePanel';
@@ -14,10 +15,12 @@ import './LiveRoom.css';
 
 export default function LiveRoomPage() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const sessionId = id || 'demo';
   const [language, setLanguage] = useState('python');
   
   // Zustand Store
-  const { isInterviewMode, setInterviewMode, participants, connectionStatus, setConnectionStatus } = useRoomStore();
+  const { isInterviewMode, setInterviewMode, participants, connectionStatus, setConnectionStatus, addParticipant } = useRoomStore();
   
   const sessionMode = isInterviewMode ? 'Interview' : 'Practice';
   const [aiErrorToExplain, setAiErrorToExplain] = useState('');
@@ -28,6 +31,41 @@ export default function LiveRoomPage() {
     setAiErrorToExplain(errorMsg);
     setIsAiSidebarOpen(true);
   };
+
+  // Real-time Socket.io Room Join
+  useEffect(() => {
+    const token = localStorage.getItem('accessToken');
+    const userStr = localStorage.getItem('user');
+    let user = null;
+    try {
+      user = userStr ? JSON.parse(userStr) : null;
+    } catch {
+      user = null;
+    }
+
+    const socketUrl = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
+    const socket = io(socketUrl, {
+      auth: { token: token || '' },
+      transports: ['websocket', 'polling']
+    });
+
+    socket.on('connect', () => {
+      setConnectionStatus('connected');
+      socket.emit('join-room', { roomId: sessionId, user });
+    });
+
+    socket.on('disconnect', () => {
+      setConnectionStatus('disconnected');
+    });
+
+    socket.on('connect_error', () => {
+      setConnectionStatus('disconnected');
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [sessionId, setConnectionStatus]);
   
   // Editor Settings State
   const [theme, setTheme] = useState('vs-dark');
@@ -146,7 +184,7 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
             <div className="room-icon">
               <Code2 />
             </div>
-            <span className="room-title">Session #204 — SDE-2 Interview</span>
+            <span className="room-title">Session #{sessionId} — SDE-2 Interview</span>
           </div>
           <button 
             onClick={() => setInterviewMode(!isInterviewMode)}
@@ -173,11 +211,37 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
 
         {/* Right Controls */}
         <div className="header-right">
+          <button 
+            onClick={() => addParticipant({ id: Date.now(), name: `Observer ${participants.length + 1}`, role: 'Observer' })}
+            className="btn-icon-text secondary"
+            style={{ fontSize: '0.75rem', padding: '4px 8px' }}
+          >
+            + Invite Mock
+          </button>
           <div className="status-pill">
-            <Users size={14} color="#06B6D4" /> {Math.max(2, participants.length)} Connected
-            <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Interviewer, Candidate)</span>
+            <Users size={14} color="#06B6D4" /> {Math.max(2, participants.length + 2)} Connected
+            <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Multiple Roles)</span>
           </div>
-          <button onClick={() => navigate('/room/demo/report')} className="btn-end">
+          <button 
+            onClick={async () => {
+              try {
+                const currentCode = editorRef.current ? editorRef.current.getValue() : '';
+                const token = localStorage.getItem('accessToken');
+                if(token && sessionId !== 'demo') {
+                  const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+                  await fetch(`${apiBase}/reports/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ sessionId, code: currentCode })
+                  });
+                }
+              } catch (err) {
+                console.error(err);
+              }
+              navigate(`/room/${sessionId}/report`);
+            }} 
+            className="btn-end"
+          >
             End & Generate Report
           </button>
         </div>
@@ -243,7 +307,7 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
           </div>
 
           {/* WebRTC Video Box */}
-          <VideoConference roomToken={null} serverUrl={null} />
+          <VideoConference roomToken={null} serverUrl={null} participants={participants} />
         </div>
 
         {/* Center Panel: Collaborative Code Editor & Execution Terminal */}
@@ -297,11 +361,12 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
           <div className="editor-container" style={{ position: 'relative' }}>
             {mainView === 'editor' ? (
               <CodeEditor
+                roomId={sessionId}
                 language={language}
                 defaultValue={defaultSnippet}
                 editorRefCallback={(ed) => {
                   editorRef.current = ed;
-                  attachBehaviorTracker(ed, '204');
+                  attachBehaviorTracker(ed, sessionId);
                 }}
                 theme={theme}
                 vimMode={vimMode}

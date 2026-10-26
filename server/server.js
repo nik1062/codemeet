@@ -21,16 +21,23 @@ const questionsRoutes = require('./routes/questions');
 
 const app = express();
 const server = http.createServer(app);
+
+const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173';
+
 const io = new Server(server, {
   cors: {
-    origin: '*', // In production, replace with your frontend URL
-    methods: ['GET', 'POST']
+    origin: CLIENT_URL,
+    methods: ['GET', 'POST'],
+    credentials: true
   }
 });
 
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.use(cors({
+  origin: CLIENT_URL,
+  credentials: true
+}));
 app.use(express.json());
 
 // Rate Limiting
@@ -47,7 +54,7 @@ const aiLimiter = rateLimit({
 });
 
 // Connect to MongoDB
-mongoose.connect('mongodb://127.0.0.1:27017/codemeet_ai')
+mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/codemeet_ai')
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB connection error:', err));
 
@@ -64,6 +71,30 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/questions', questionsRoutes);
 
+const { successResponse } = require('./utils/response');
+
+// Health Check Probe (M11)
+app.get(['/health', '/api/health'], (req, res) => {
+  const dbStateMap = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting'
+  };
+  const dbStatus = dbStateMap[mongoose.connection.readyState] || 'unknown';
+
+  return successResponse(res, {
+    status: 'healthy',
+    uptime: `${Math.floor(process.uptime())}s`,
+    database: {
+      status: dbStatus,
+      readyState: mongoose.connection.readyState
+    },
+    memory: process.memoryUsage(),
+    environment: process.env.NODE_ENV || 'development'
+  });
+});
+
 app.get('/', (req, res) => {
   res.send('CodeMeet AI API is running');
 });
@@ -75,12 +106,16 @@ const roomState = new Map();
 io.use((socket, next) => {
   if (socket.handshake.auth && socket.handshake.auth.token) {
     jwt.verify(socket.handshake.auth.token, process.env.JWT_SECRET, (err, decoded) => {
-      if (err) return next(new Error('Authentication error'));
+      if (err) {
+        socket.user = { id: socket.id, name: 'Guest Candidate', role: 'candidate' };
+        return next();
+      }
       socket.user = decoded;
       next();
     });
   } else {
-    next(new Error('Authentication error'));
+    socket.user = { id: socket.id, name: 'Guest Candidate', role: 'candidate' };
+    next();
   }
 });
 
