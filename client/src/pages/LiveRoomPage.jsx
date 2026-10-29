@@ -21,7 +21,20 @@ export default function LiveRoomPage() {
   const [language, setLanguage] = useState('python');
   
   // Zustand Store
-  const { isInterviewMode, setInterviewMode, participants, connectionStatus, setConnectionStatus, addParticipant } = useRoomStore();
+  const { 
+    isInterviewMode, 
+    setInterviewMode, 
+    currentRole, 
+    setCurrentRole, 
+    canEdit, 
+    setCanEdit, 
+    participants, 
+    setParticipants, 
+    connectionStatus, 
+    setConnectionStatus, 
+    addParticipant, 
+    updateParticipant 
+  } = useRoomStore();
   
   const sessionMode = isInterviewMode ? 'Interview' : 'Practice';
   const [aiErrorToExplain, setAiErrorToExplain] = useState('');
@@ -31,6 +44,27 @@ export default function LiveRoomPage() {
     if (isInterviewMode) return;
     setAiErrorToExplain(errorMsg);
     setIsAiSidebarOpen(true);
+  };
+
+  const handleToggleParticipantEdit = (targetId, newCanEdit) => {
+    updateParticipant(targetId, { canEdit: newCanEdit });
+    if (socketRef.current) {
+      socketRef.current.emit('update-participant-permission', {
+        targetSocketId: targetId,
+        canEdit: newCanEdit
+      });
+    }
+    toast.success(newCanEdit ? 'Granted code edit permissions' : 'Observer locked to View-Only mode');
+  };
+
+  const handleToggleParticipantMute = (targetId, newMuted) => {
+    updateParticipant(targetId, { isMuted: newMuted });
+    if (socketRef.current) {
+      socketRef.current.emit('update-participant-permission', {
+        targetSocketId: targetId,
+        isMuted: newMuted
+      });
+    }
   };
 
   // Real-time Socket.io Room Join
@@ -53,7 +87,24 @@ export default function LiveRoomPage() {
 
     socket.on('connect', () => {
       setConnectionStatus('connected');
-      socket.emit('join-room', { roomId: sessionId, user });
+      socket.emit('join-room', { 
+        roomId: sessionId, 
+        user: user ? { ...user, role: currentRole } : { name: 'Lead Interviewer', role: currentRole }
+      });
+    });
+
+    socket.on('participants-update', (updatedList) => {
+      if (Array.isArray(updatedList) && updatedList.length > 0) {
+        setParticipants(updatedList);
+      }
+    });
+
+    socket.on('permission-changed', ({ canEdit: newEdit, role: newRole }) => {
+      if (newEdit !== undefined) setCanEdit(newEdit);
+      if (newRole) setCurrentRole(newRole);
+      toast(newEdit ? 'Code edit permissions granted' : 'Observer view-only mode active', {
+        icon: newEdit ? '✏️' : '🔒'
+      });
     });
 
     socket.on('disconnect', () => {
@@ -224,16 +275,53 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
 
         {/* Right Controls */}
         <div className="header-right">
+          {/* Active Perspective Switcher for Testing / Demonstrations */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.06)', padding: '3px 8px', borderRadius: '6px' }}>
+            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>My Role:</span>
+            <select
+              value={currentRole}
+              onChange={(e) => {
+                const newR = e.target.value;
+                setCurrentRole(newR);
+                toast.success(`Active perspective set to: ${newR.toUpperCase()}`);
+              }}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: currentRole === 'observer' ? '#f59e0b' : currentRole === 'candidate' ? '#10b981' : '#6366f1',
+                fontWeight: 700,
+                fontSize: '0.72rem',
+                cursor: 'pointer',
+                outline: 'none',
+                textTransform: 'capitalize'
+              }}
+            >
+              <option value="interviewer" style={{ background: '#0f172a', color: '#6366f1' }}>Interviewer (Lead)</option>
+              <option value="candidate" style={{ background: '#0f172a', color: '#10b981' }}>Candidate (Coder)</option>
+              <option value="observer" style={{ background: '#0f172a', color: '#f59e0b' }}>Observer (View Only)</option>
+            </select>
+          </div>
+
           <button 
-            onClick={() => addParticipant({ id: Date.now(), name: `Observer ${participants.length + 1}`, role: 'Observer' })}
+            onClick={() => {
+              const count = participants.length + 1;
+              const isObserver = count % 2 === 1;
+              addParticipant({ 
+                id: `p-${Date.now()}`, 
+                name: isObserver ? `Observer Panelist ${count}` : `Co-Interviewer ${count}`, 
+                role: isObserver ? 'observer' : 'interviewer',
+                canEdit: !isObserver 
+              });
+              toast.success(`Added ${isObserver ? 'Observer (View-Only)' : 'Co-Interviewer'} to room`);
+            }}
             className="btn-icon-text secondary"
             style={{ fontSize: '0.75rem', padding: '4px 8px' }}
           >
-            + Invite Mock
+            + Add Participant
           </button>
           <div className="status-pill">
-            <Users size={14} color="#06B6D4" /> {Math.max(2, participants.length + 2)} Connected
-            <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Multiple Roles)</span>
+            <Users size={14} color="#06B6D4" /> {Math.max(2, participants.length)} Connected
+            <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Multi-Track Grid)</span>
           </div>
           <button 
             onClick={async () => {
@@ -320,7 +408,14 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
           </div>
 
           {/* WebRTC Video Box */}
-          <VideoConference roomToken={null} serverUrl={null} participants={participants} />
+          <VideoConference 
+            roomToken={null} 
+            serverUrl={null} 
+            participants={participants} 
+            onToggleParticipantEdit={handleToggleParticipantEdit}
+            onToggleParticipantMute={handleToggleParticipantMute}
+            currentUserRole={currentRole}
+          />
         </div>
 
         {/* Center Panel: Collaborative Code Editor & Execution Terminal */}
@@ -377,6 +472,7 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
                 roomId={sessionId}
                 language={language}
                 defaultValue={defaultSnippet}
+                readOnly={!canEdit}
                 editorRefCallback={(ed) => {
                   editorRef.current = ed;
                   if (telemetryCleanupRef.current) {

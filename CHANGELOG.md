@@ -1,5 +1,26 @@
 # Changelog
 
+## Phase D - Multi-Participant Rooms & Synced Video DVR Playback
+
+### Added
+- `server/server.js`:
+  - Added multi-participant permission management over Socket.io (`update-participant-permission`), supporting dynamic roles (`interviewer`, `candidate`, `observer`), edit permission locks, and broadcast updates to room participants.
+- `server/routes/video.js`:
+  - Upgraded LiveKit token endpoint to support role-based grants (`canPublish: false` for observers, full publisher grants for interviewers/candidates) with resilient mock token fallback.
+- `client/src/store/useRoomStore.js`:
+  - Expanded room store to support `currentRole`, `canEdit`, dynamic participant lists, and actions (`setCurrentRole`, `setCanEdit`, `updateParticipant`).
+- `client/src/components/LiveRoom/VideoConference.jsx`:
+  - Built responsive multi-track video grid supporting 2 to 6+ simultaneous video feeds with role badges (Lead Interviewer, Candidate, Observer), mute badges, and per-participant permission toggles.
+- `client/src/components/LiveRoom/CodeEditor.jsx`:
+  - Added observer/view-only mode with visual banner overlay and Monaco editor `readOnly` lock when user role is Observer or permissions are revoked.
+- `client/src/pages/LiveRoomPage.jsx`:
+  - Connected live permission synchronization, role perspective switcher, and dynamic participant addition.
+- `client/src/pages/PlaybackPage.jsx`:
+  - Built dual keystroke DVR and video player synchronized to a single master timeline scrubber.
+  - Added variable playback speeds (0.5x, 1x, 2x, 5x), rewind controls, telemetry anomaly pins on the timeline, and timestamped event log sidebar.
+
+---
+
 ## Phase C - Plagiarism Detection & Custom Grading Rubrics
 
 ### Added

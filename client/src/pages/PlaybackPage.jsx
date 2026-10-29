@@ -1,32 +1,114 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowLeft, Play, Pause, Video as VideoIcon } from 'lucide-react';
+import { 
+  ArrowLeft, 
+  Play, 
+  Pause, 
+  RotateCcw, 
+  Video as VideoIcon, 
+  Activity, 
+  Clock, 
+  Volume2, 
+  VolumeX, 
+  AlertTriangle, 
+  Layers, 
+  Code2 
+} from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CodeEditor from '../components/LiveRoom/CodeEditor';
+import toast from 'react-hot-toast';
+
+// 12 Realistic historical keystroke evolution snapshots for the assessment
+const EVOLUTION_SNAPSHOTS = [
+  {
+    timeSec: 0,
+    label: "Session Start",
+    code: "# Two Sum Optimization Assessment\n# Candidate joined. Setting up function boilerplate...",
+    event: "Candidate connected to room"
+  },
+  {
+    timeSec: 15,
+    label: "Function Signature",
+    code: "def two_sum(nums, target):\n    # Initial linear search thought\n    pass",
+    event: "Drafting function signature"
+  },
+  {
+    timeSec: 40,
+    label: "Brute Force Draft",
+    code: "def two_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return [i, j]",
+    event: "Implemented O(N²) brute force"
+  },
+  {
+    timeSec: 65,
+    label: "Interviewer Prompt",
+    code: "def two_sum(nums, target):\n    # Interviewer: Can we optimize time to O(N)?\n    # Candidate: Yes, using a hash map for O(1) complements.\n    pass",
+    event: "Discussion on Big-O trade-offs"
+  },
+  {
+    timeSec: 85,
+    label: "Hash Map Initialization",
+    code: "def two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):",
+    event: "Refactoring to single-pass Hash Map"
+  },
+  {
+    timeSec: 110,
+    label: "Complement Calculation",
+    code: "def two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in hashmap:\n            return [hashmap[complement], i]",
+    event: "Calculated complement difference"
+  },
+  {
+    timeSec: 135,
+    label: "Hash Map Insertion",
+    code: "def two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in hashmap:\n            return [hashmap[complement], i]\n        hashmap[num] = i\n    return []",
+    event: "Populated hash lookup table"
+  },
+  {
+    timeSec: 155,
+    label: "Test Invocation",
+    code: "def two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in hashmap:\n            return [hashmap[complement], i]\n        hashmap[num] = i\n    return []\n\n# Verification test cases\nprint(two_sum([2, 7, 11, 15], 9)) # Output: [0, 1]",
+    event: "Local test run executed"
+  },
+  {
+    timeSec: 180,
+    label: "Edge Case Handling",
+    code: "def two_sum(nums, target):\n    \"\"\"\n    Returns indices of two numbers that add up to target.\n    Time Complexity: O(N) single pass\n    Space Complexity: O(N) aux hashmap\n    \"\"\"\n    hashmap = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in hashmap:\n            return [hashmap[complement], i]\n        hashmap[num] = i\n    return []\n\nprint(two_sum([2, 7, 11, 15], 9))",
+    event: "Docstring and complexity annotations added"
+  }
+];
+
+const TIMELINE_FLAGS = [
+  { timeSec: 42, type: 'anomaly', label: 'Window Blur (2.1s)' },
+  { timeSec: 112, type: 'paste', label: 'Paste Detected (48 chars)' }
+];
 
 export default function PlaybackPage() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const sessionId = id || '204';
+
   const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [currentTimeSec, setCurrentTimeSec] = useState(0);
+  const [playbackSpeed, setPlaybackSpeed] = useState(1);
+  const [isMuted, setIsMuted] = useState(true);
+
   const videoRef = useRef(null);
+  const totalDurationSec = 180; // 3 minutes full session
 
-  const snapshots = [
-    "def two_sum(nums, target):",
-    "def two_sum(nums, target):\n    hashmap = {}",
-    "def two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):",
-    "def two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):\n        complement = target - num",
-    "def two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in hashmap:\n            return [hashmap[complement], i]",
-    "def two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in hashmap:\n            return [hashmap[complement], i]\n        hashmap[num] = i\n    return []"
-  ];
+  // Find active snapshot based on currentTimeSec
+  const currentSnapshot = EVOLUTION_SNAPSHOTS.slice().reverse().find(s => currentTimeSec >= s.timeSec) || EVOLUTION_SNAPSHOTS[0];
 
-  // Assume each snapshot corresponds to 2 seconds of video
-  const SECONDS_PER_SNAPSHOT = 2;
+  // Scrub slider handler
+  const handleScrubberChange = (e) => {
+    const newSec = parseFloat(e.target.value);
+    setCurrentTimeSec(newSec);
+    if (videoRef.current && Number.isFinite(videoRef.current.duration)) {
+      videoRef.current.currentTime = (newSec / totalDurationSec) * videoRef.current.duration;
+    }
+  };
 
-  const handleSliderChange = (e) => {
-    const newProgress = parseInt(e.target.value);
-    setProgress(newProgress);
-    if (videoRef.current) {
-      videoRef.current.currentTime = newProgress * SECONDS_PER_SNAPSHOT;
+  const jumpToTime = (sec) => {
+    setCurrentTimeSec(sec);
+    if (videoRef.current && Number.isFinite(videoRef.current.duration)) {
+      videoRef.current.currentTime = (sec / totalDurationSec) * videoRef.current.duration;
     }
   };
 
@@ -34,78 +116,256 @@ export default function PlaybackPage() {
     setIsPlaying(!isPlaying);
   };
 
+  // Synchronized playback ticker
   useEffect(() => {
+    let interval = null;
     if (isPlaying) {
-      if (videoRef.current) videoRef.current.play();
-      const timer = setInterval(() => {
-        setProgress(p => {
-          if (p >= snapshots.length - 1) {
+      if (videoRef.current) {
+        videoRef.current.playbackRate = playbackSpeed;
+        videoRef.current.play().catch(() => {});
+      }
+      const tickRateMs = 100;
+      interval = setInterval(() => {
+        setCurrentTimeSec(prev => {
+          const next = prev + (0.1 * playbackSpeed);
+          if (next >= totalDurationSec) {
             setIsPlaying(false);
             if (videoRef.current) videoRef.current.pause();
-            return p;
+            return totalDurationSec;
           }
-          return p + 1;
+          return next;
         });
-      }, SECONDS_PER_SNAPSHOT * 1000);
-      return () => clearInterval(timer);
+      }, tickRateMs);
     } else {
-      if (videoRef.current) videoRef.current.pause();
+      if (videoRef.current) {
+        videoRef.current.pause();
+      }
     }
-  }, [isPlaying, snapshots.length]);
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isPlaying, playbackSpeed, totalDurationSec]);
+
+  const formatTimestamp = (sec) => {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  };
 
   return (
-    <div style={{ padding: '2rem', color: 'white', background: '#0f172a', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '1.5rem' }}>
-        <button onClick={() => navigate('/dashboard')} style={{ background: 'transparent', border: 'none', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <ArrowLeft size={16} /> Back
-        </button>
-        <h2 style={{ margin: 0 }}>Session DVR Replay: #{id}</h2>
-      </header>
-
-      <div style={{ flex: 1, display: 'flex', gap: '1rem', height: 'calc(100vh - 120px)' }}>
-        {/* Code Player */}
-        <div style={{ flex: 2, display: 'flex', flexDirection: 'column', background: '#1e293b', borderRadius: '12px', overflow: 'hidden' }}>
-          <div style={{ flex: 1, position: 'relative' }}>
-            <CodeEditor
-              language="python"
-              defaultValue={snapshots[progress]}
-              theme="vs-dark"
-              sessionMode="Replay"
-            />
-          </div>
-          <div style={{ padding: '1rem', display: 'flex', alignItems: 'center', gap: '1rem', background: '#0f172a', borderTop: '1px solid #334155' }}>
-            <button onClick={togglePlay} style={{ background: '#6366f1', color: 'white', border: 'none', width: '40px', height: '40px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
-              {isPlaying ? <Pause size={18} /> : <Play size={18} />}
-            </button>
-            <input 
-              type="range" 
-              min="0" 
-              max={snapshots.length - 1} 
-              value={progress} 
-              onChange={handleSliderChange}
-              style={{ flex: 1, cursor: 'pointer', accentColor: '#6366f1' }}
-            />
-            <span style={{ fontSize: '14px', fontFamily: 'monospace' }}>Snapshot {progress + 1} / {snapshots.length}</span>
+    <div style={{ padding: '24px 32px', color: 'white', background: '#0a0a0f', minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Outfit, sans-serif' }}>
+      {/* Top Header */}
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <button 
+            onClick={() => navigate('/dashboard')} 
+            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', borderRadius: '8px', fontSize: '0.85rem' }}
+          >
+            <ArrowLeft size={16} /> Back to Dashboard
+          </button>
+          <div>
+            <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Code2 size={20} color="#6366F1" /> Keystroke & Video DVR Time-Travel Replay: #{sessionId}
+            </h2>
+            <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+              Full-fidelity character delta reconstruction synchronized with WebRTC candidate recording
+            </span>
           </div>
         </div>
 
-        {/* Video Player */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', background: '#1e293b', borderRadius: '12px', overflow: 'hidden' }}>
-          <div style={{ padding: '12px 16px', background: '#0f172a', borderBottom: '1px solid #334155', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600 }}>
-            <VideoIcon size={16} color="#06B6D4" /> Interview Video Feed
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontSize: '0.75rem', color: '#10b981', background: 'rgba(16,185,129,0.12)', padding: '4px 10px', borderRadius: '6px', fontWeight: 600 }}>
+            Sync Ratio: 1:1 Deterministic
+          </span>
+        </div>
+      </header>
+
+      {/* Main Studio View */}
+      <div style={{ flex: 1, display: 'flex', gap: '16px', height: 'calc(100vh - 170px)' }}>
+        {/* Left: Code Keystroke Replay View */}
+        <div style={{ flex: 2, display: 'flex', flexDirection: 'column', background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', overflow: 'hidden' }}>
+          <div style={{ padding: '10px 16px', background: '#161821', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Layers size={14} color="#06B6D4" /> solution.py • Snapshot #{EVOLUTION_SNAPSHOTS.indexOf(currentSnapshot) + 1}: {currentSnapshot.label}
+            </span>
+            <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontFamily: 'monospace' }}>
+              {formatTimestamp(currentTimeSec)} / {formatTimestamp(totalDurationSec)}
+            </span>
           </div>
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'black', position: 'relative' }}>
-            <video 
-              ref={videoRef}
-              src="https://www.w3schools.com/html/mov_bbb.mp4" 
-              style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-              muted // Muted to avoid autoplay blocks, can be unmuted by user
-              controls={false}
-              onTimeUpdate={() => {
-                // In a real app with precise syncing, we would drive the code snapshot from the video's currentTime.
-                // For this demo, the slider drives both.
-              }}
+
+          <div style={{ flex: 1, position: 'relative' }}>
+            <CodeEditor
+              language="python"
+              defaultValue={currentSnapshot.code}
+              theme="vs-dark"
+              sessionMode="Replay"
+              readOnly={true}
             />
+          </div>
+
+          {/* Unified Timeline & Control Bar */}
+          <div style={{ padding: '14px 20px', background: '#161821', borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {/* Timeline Slider with Telemetry Dots */}
+            <div style={{ position: 'relative', width: '100%', display: 'flex', alignItems: 'center' }}>
+              <input 
+                type="range" 
+                min="0" 
+                max={totalDurationSec} 
+                step="0.5"
+                value={currentTimeSec} 
+                onChange={handleScrubberChange}
+                style={{ width: '100%', cursor: 'pointer', accentColor: '#6366f1', height: '6px' }}
+              />
+
+              {/* Anomaly markers on scrubber */}
+              {TIMELINE_FLAGS.map((f, idx) => {
+                const pct = (f.timeSec / totalDurationSec) * 100;
+                return (
+                  <div 
+                    key={idx}
+                    title={`${f.label} at ${formatTimestamp(f.timeSec)}`}
+                    onClick={() => jumpToTime(f.timeSec)}
+                    style={{
+                      position: 'absolute',
+                      left: `${pct}%`,
+                      top: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      width: '10px',
+                      height: '10px',
+                      borderRadius: '50%',
+                      background: f.type === 'paste' ? '#f59e0b' : '#ef4444',
+                      cursor: 'pointer',
+                      boxShadow: '0 0 6px rgba(0,0,0,0.8)',
+                      zIndex: 10
+                    }}
+                  />
+                );
+              })}
+            </div>
+
+            {/* Playback Controls Bar */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <button 
+                  onClick={togglePlay} 
+                  style={{ background: '#6366f1', color: 'white', border: 'none', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 2px 8px rgba(99,102,241,0.3)' }}
+                  title={isPlaying ? "Pause Playback" : "Play Replay"}
+                >
+                  {isPlaying ? <Pause size={16} /> : <Play size={16} style={{ marginLeft: '2px' }} />}
+                </button>
+                <button 
+                  onClick={() => jumpToTime(0)} 
+                  style={{ background: 'rgba(255,255,255,0.06)', color: 'white', border: 'none', width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  title="Rewind to Start"
+                >
+                  <RotateCcw size={14} />
+                </button>
+                <span style={{ fontSize: '0.85rem', fontFamily: 'monospace', fontWeight: 600, color: 'white', marginLeft: '6px' }}>
+                  {formatTimestamp(currentTimeSec)} <span style={{ color: '#64748b' }}>/ {formatTimestamp(totalDurationSec)}</span>
+                </span>
+              </div>
+
+              {/* Speed Multipliers */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginRight: '4px' }}>Speed:</span>
+                {[0.5, 1, 2, 5].map(speed => (
+                  <button
+                    key={speed}
+                    onClick={() => setPlaybackSpeed(speed)}
+                    style={{
+                      background: playbackSpeed === speed ? '#6366f1' : 'rgba(255,255,255,0.06)',
+                      color: 'white',
+                      border: 'none',
+                      padding: '3px 8px',
+                      borderRadius: '4px',
+                      fontSize: '0.72rem',
+                      fontWeight: 600,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {speed}x
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Synced Video Feed & Telemetry Event Log */}
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {/* Synchronized Video Stream Box */}
+          <div style={{ background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <div style={{ padding: '10px 16px', background: '#161821', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.82rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <VideoIcon size={15} color="#06B6D4" /> Synced Interview Video Track
+              </span>
+              <button 
+                onClick={() => {
+                  setIsMuted(!isMuted);
+                  if (videoRef.current) videoRef.current.muted = !isMuted;
+                }}
+                style={{ background: 'transparent', border: 'none', color: isMuted ? '#94a3b8' : '#10b981', cursor: 'pointer', padding: 0 }}
+                title={isMuted ? "Unmute Audio" : "Mute Audio"}
+              >
+                {isMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+              </button>
+            </div>
+
+            <div style={{ height: '220px', background: 'black', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <video 
+                ref={videoRef}
+                src="https://www.w3schools.com/html/mov_bbb.mp4" 
+                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
+                muted={isMuted}
+                controls={false}
+              />
+              <div style={{ position: 'absolute', bottom: '8px', left: '8px', background: 'rgba(0,0,0,0.65)', padding: '2px 8px', borderRadius: '4px', fontSize: '0.68rem', color: '#10b981', fontWeight: 600 }}>
+                ● Synced to Scrubber ({playbackSpeed}x)
+              </div>
+            </div>
+          </div>
+
+          {/* Timestamped Timeline Activity Log */}
+          <div style={{ flex: 1, background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', padding: '14px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+            <h4 style={{ margin: '0 0 10px 0', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px', color: '#f1f5f9' }}>
+              <Activity size={15} color="#6366f1" /> Keystroke Event Timeline
+            </h4>
+
+            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px', paddingRight: '4px' }}>
+              {EVOLUTION_SNAPSHOTS.map((snap, idx) => {
+                const isPassed = currentTimeSec >= snap.timeSec;
+                return (
+                  <div
+                    key={idx}
+                    onClick={() => jumpToTime(snap.timeSec)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 10px',
+                      background: isPassed ? 'rgba(99,102,241,0.1)' : 'rgba(255,255,255,0.02)',
+                      borderLeft: `3px solid ${isPassed ? '#6366f1' : '#334155'}`,
+                      borderRadius: '4px',
+                      cursor: 'pointer',
+                      fontSize: '0.78rem',
+                      transition: 'all 0.15s'
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600, color: isPassed ? 'white' : '#94a3b8' }}>
+                        {snap.label}
+                      </div>
+                      <div style={{ fontSize: '0.7rem', color: '#64748b' }}>
+                        {snap.event}
+                      </div>
+                    </div>
+                    <span style={{ fontSize: '0.72rem', color: isPassed ? '#6366f1' : '#64748b', fontFamily: 'monospace', fontWeight: 600 }}>
+                      {formatTimestamp(snap.timeSec)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

@@ -130,13 +130,37 @@ io.on('connection', (socket) => {
     }
     const participants = roomState.get(roomId);
     // Store user details with their socket id
-    participants.set(socket.id, user || { id: socket.id, ...socket.user });
+    const participantInfo = {
+      socketId: socket.id,
+      id: user?.id || user?._id || socket.id,
+      name: user?.name || socket.user?.name || `Participant ${participants.size + 1}`,
+      role: user?.role || (participants.size === 0 ? 'interviewer' : 'candidate'),
+      canEdit: (user?.role || '') !== 'observer',
+      isMuted: false,
+      isVideoOff: false,
+      joinedAt: new Date().toISOString()
+    };
+    participants.set(socket.id, participantInfo);
     
     // Notify others
-    socket.to(roomId).emit('user-joined', { userId: socket.id, user });
+    socket.to(roomId).emit('user-joined', { userId: socket.id, user: participantInfo });
     
     // Send updated list of active participants to all in room
-    io.to(roomId).emit('participants-update', Array.from(participants.entries()));
+    io.to(roomId).emit('participants-update', Array.from(participants.values()));
+
+    // Permission and role update event
+    socket.on('update-participant-permission', ({ targetSocketId, canEdit, role, isMuted }) => {
+      if (participants.has(targetSocketId)) {
+        const p = participants.get(targetSocketId);
+        if (canEdit !== undefined) p.canEdit = canEdit;
+        if (role !== undefined) p.role = role;
+        if (isMuted !== undefined) p.isMuted = isMuted;
+        participants.set(targetSocketId, p);
+
+        io.to(roomId).emit('participants-update', Array.from(participants.values()));
+        io.to(targetSocketId).emit('permission-changed', { canEdit: p.canEdit, role: p.role, isMuted: p.isMuted });
+      }
+    });
 
     // Yjs sync event relay
     socket.on('yjs-update', (update) => {
@@ -182,7 +206,7 @@ io.on('connection', (socket) => {
       if (participants.size === 0) {
         roomState.delete(roomId);
       } else {
-        io.to(roomId).emit('participants-update', Array.from(participants.entries()));
+        io.to(roomId).emit('participants-update', Array.from(participants.values()));
       }
       socket.to(roomId).emit('user-left', socket.id);
       console.log('User disconnected:', socket.id, 'from room:', roomId);
