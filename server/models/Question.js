@@ -5,7 +5,9 @@ const QuestionSchema = new mongoose.Schema({
   description: { type: String, required: true },
   difficulty: { type: String, required: true },
   starterCode: { type: String, default: '' },
-  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  organization: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', index: true },
+  isPublic: { type: Boolean, default: true }
 }, { timestamps: true });
 
 module.exports = mongoose.model('Question', QuestionSchema);

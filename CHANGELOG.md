@@ -1,5 +1,32 @@
 # Changelog
 
+## Phase E - Organization Team Management, Google Calendar & Email Notifications
+
+### Added
+- `server/models/Organization.js`:
+  - Extended schema with unique `inviteCode`, member statuses (`pending`, `active`), roles (`admin`, `interviewer`, `candidate`, `viewer`), and joining timestamps.
+- `server/models/Session.js` & `server/models/Question.js`:
+  - Added `organization` foreign key indexing for team-scoped assessment sandboxes and proprietary question banks.
+  - Added `candidateEmail`, `gcalLink`, and `gcalEventId` fields to session persistence.
+- `server/services/orgService.js` & `server/routes/organizations.js`:
+  - Built comprehensive REST endpoints (`/api/organizations`) with Zod schema validation, IP rate-limiting, and dual-token auth protection.
+  - Features: org creation, user workspace listing, email invitation with automated dispatch, member role alteration, member removal, and org-scoped resource retrieval.
+- `server/services/calendarService.js`:
+  - Implemented zero-dependency Google Calendar event link generator with room link injection and RFC 5545 standard iCalendar (`.ics`) generation.
+- `server/utils/email.js`:
+  - Built enterprise email notification utility supporting SMTP / Resend provider environments with rich dev fallback console logging.
+  - Added dedicated dispatch helpers for: Session Invitations, Pre-Interview Reminders (15m), AI Assessment Report Ready notifications, and Organization Member Invitations.
+- `server/tests/phaseE.test.js`:
+  - Added automated test suite covering Google Calendar URL creation, iCalendar compliance, and email dispatchers.
+- `client/src/pages/OrgPage.jsx`:
+  - Upgraded team management portal with organization creation modal, dynamic member roster, role change dropdowns, email invitation form, invite code clipboard copying, and scoped tabs for team sessions and proprietary question banks.
+- `client/src/pages/DashboardPage.jsx`:
+  - Added "Team & Org" navigation tab to the main application navigation header.
+- `client/src/App.jsx`:
+  - Added `/org` base route alongside `/org/:id`.
+
+---
+
 ## Phase D - Multi-Participant Rooms & Synced Video DVR Playback
 
 ### Added

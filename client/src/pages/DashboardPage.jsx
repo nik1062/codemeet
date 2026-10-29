@@ -38,6 +38,7 @@ export default function DashboardPage() {
           <Link to="/sessions/create" className="nav-tab">New Session</Link>
           <Link to="/questions" className="nav-tab">Question Bank</Link>
           <Link to="/analytics" className="nav-tab">Analytics</Link>
+          <Link to="/org" className="nav-tab">Team & Org</Link>
           <Link to="/profile/me" className="nav-tab">Profile</Link>
         </div>
       </div>

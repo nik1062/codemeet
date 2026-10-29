@@ -51,6 +51,7 @@ export default function App() {
         <Route path="/notifications" element={<NotificationsPage />} />
         <Route path="/questions/create" element={<QuestionEditorPage />} />
         <Route path="/analytics" element={<AnalyticsDashboardPage />} />
+        <Route path="/org" element={<OrgPage />} />
         <Route path="/org/:id" element={<OrgPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

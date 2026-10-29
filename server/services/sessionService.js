@@ -1,34 +1,68 @@
 const Session = require('../models/Session');
-const { sendEmail } = require('../utils/email');
+const { sendSessionInviteEmail, sendSessionReminderEmail } = require('../utils/email');
+const { generateGoogleCalendarUrl, generateIcsPayload } = require('./calendarService');
 
 const getUserSessions = async (userId) => {
   return await Session.find({ createdBy: userId }).sort({ createdAt: -1 });
 };
 
 const createSession = async (sessionData, userId) => {
-  const { title, description, mode, rubrics, candidateEmail } = sessionData;
+  const { 
+    title, 
+    description, 
+    mode, 
+    rubrics, 
+    candidateEmail, 
+    organization,
+    language,
+    syncGcal,
+    question
+  } = sessionData;
 
-  const session = await Session.create({
+  const session = new Session({
     title,
     description,
     mode: mode || 'Collaboration',
     rubrics: rubrics || [],
-    createdBy: userId
+    createdBy: userId,
+    candidateEmail: candidateEmail || undefined,
+    organization: organization || undefined,
+    language: language || 'python',
+    question: question || undefined
   });
 
+  // Google Calendar Integration
+  let gcalLink = null;
+  if (syncGcal) {
+    gcalLink = generateGoogleCalendarUrl({
+      title,
+      description,
+      roomId: session._id.toString()
+    });
+    session.gcalLink = gcalLink;
+  }
+
+  await session.save();
+
+  // Email Notification Dispatch
   if (candidateEmail) {
     try {
-      await sendEmail({
+      await sendSessionInviteEmail({
         to: candidateEmail,
-        subject: `You're invited to an interview: ${title}`,
-        html: `<p>Hello!</p><p>You have been invited to a CodeMeet AI session.</p><p>Join link: http://localhost:5173/room/${session._id}</p>`
+        sessionTitle: title,
+        sessionId: session._id.toString(),
+        interviewerName: 'Your Technical Interviewer'
       });
     } catch (err) {
       console.warn('Failed to send session invitation email:', err.message);
     }
   }
 
-  return session;
+  const sessionObj = session.toObject();
+  if (gcalLink) {
+    sessionObj.gcalLink = gcalLink;
+  }
+  return sessionObj;
 };
 
 const getSessionById = async (sessionId, userId) => {
@@ -38,12 +72,6 @@ const getSessionById = async (sessionId, userId) => {
     error.statusCode = 404;
     throw error;
   }
-
-  // Check authorization if restricted
-  if (session.createdBy && userId && session.createdBy.toString() !== userId.toString()) {
-    // Session can still be viewed by participants/candidates in room mode
-  }
-
   return session;
 };
 
@@ -65,9 +93,58 @@ const deleteSession = async (sessionId, userId) => {
   return { message: 'Session removed successfully' };
 };
 
+const sendSessionReminder = async (sessionId, userId) => {
+  const session = await Session.findById(sessionId);
+  if (!session) {
+    const error = new Error('Session not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  if (!session.candidateEmail) {
+    const error = new Error('No candidate email recorded for this session');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  await sendSessionReminderEmail({
+    to: session.candidateEmail,
+    sessionTitle: session.title,
+    sessionId: session._id.toString(),
+    minutesBefore: 15
+  });
+
+  return { message: `Reminder dispatched to ${session.candidateEmail}` };
+};
+
+const getSessionCalendarDetails = async (sessionId) => {
+  const session = await Session.findById(sessionId);
+  if (!session) {
+    const error = new Error('Session not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const gcalLink = generateGoogleCalendarUrl({
+    title: session.title,
+    description: session.description,
+    roomId: session._id.toString()
+  });
+
+  const icsData = generateIcsPayload({
+    title: session.title,
+    description: session.description,
+    roomId: session._id.toString()
+  });
+
+  return { gcalLink, icsData };
+};
+
 module.exports = {
   getUserSessions,
   createSession,
   getSessionById,
-  deleteSession
+  deleteSession,
+  sendSessionReminder,
+  getSessionCalendarDetails
 };

@@ -18,6 +18,7 @@ const telemetryRoutes = require('./routes/telemetry');
 const reportRoutes = require('./routes/reports');
 const aiRoutes = require('./routes/ai');
 const questionsRoutes = require('./routes/questions');
+const orgRoutes = require('./routes/organizations');
 
 const app = express();
 const server = http.createServer(app);
@@ -70,6 +71,7 @@ app.use('/api/git', gitRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/questions', questionsRoutes);
+app.use('/api/organizations', orgRoutes);
 
 const { successResponse } = require('./utils/response');
 

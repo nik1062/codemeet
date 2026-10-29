@@ -4,7 +4,9 @@ const {
   getUserSessions,
   createSession,
   getSessionById,
-  deleteSession
+  deleteSession,
+  sendSessionReminder,
+  getSessionCalendarDetails
 } = require('../services/sessionService');
 const { successResponse, errorResponse } = require('../utils/response');
 
@@ -25,6 +27,26 @@ router.post('/', protect, async (req, res) => {
   try {
     const session = await createSession(req.body, req.user._id);
     return successResponse(res, session, {}, 201);
+  } catch (error) {
+    return errorResponse(res, error.message, error.statusCode || 500);
+  }
+});
+
+// Get calendar invite link & payload for a session
+router.get('/:id/calendar', protect, async (req, res) => {
+  try {
+    const calendar = await getSessionCalendarDetails(req.params.id);
+    return successResponse(res, calendar);
+  } catch (error) {
+    return errorResponse(res, error.message, error.statusCode || 500);
+  }
+});
+
+// Dispatch pre-interview reminder email to candidate
+router.post('/:id/remind', protect, async (req, res) => {
+  try {
+    const result = await sendSessionReminder(req.params.id, req.user._id);
+    return successResponse(res, result);
   } catch (error) {
     return errorResponse(res, error.message, error.statusCode || 500);
   }
