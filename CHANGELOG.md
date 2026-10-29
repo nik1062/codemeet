@@ -1,5 +1,30 @@
 # Changelog
 
+## Phase C - Plagiarism Detection & Custom Grading Rubrics
+
+### Added
+- `server/utils/plagiarism.js`:
+  - Upgraded plagiarism detection engine with cross-database scanning against Question Bank model solutions, past candidate cohort submissions, and canonical reference libraries.
+  - Implemented token-based structural comparison with 3-line chunk windowing to detect and pinpoint line numbers of matching code blocks.
+  - Returns overall similarity score, risk level (`low`, `moderate`, `high`), sources scanned count, and detailed flagged sections with matched snippets.
+- `server/models/Report.js`:
+  - Extended schema to persist `plagiarism` audit payload (overall similarity, risk level, sources count, flagged sections) and `rubricBreakdown` array.
+- `server/services/aiService.js`:
+  - Enhanced `evaluateSessionSubmission` to accept interviewer-defined custom rubrics (`criteria` and `weight`).
+  - Instructs Gemini LLM (and intelligent heuristic fallback) to grade candidate code per rubric criterion with individualized feedback and weighted score calculations.
+- `server/services/reportService.js`:
+  - Connected `generateSessionReport` and `getReportBySessionId` with automatic plagiarism scanning and rubric breakdown generation.
+  - Added on-the-fly enrichment for historical and legacy report records.
+- `server/tests/plagiarism.test.js`:
+  - Added unit test suite verifying empty code handling, canonical solution detection, novel code rating, and backward compatibility.
+- `client/src/pages/ReportPage.jsx`:
+  - Integrated Plagiarism & Code Authenticity Audit card with risk level meter, source count badge, flagged block line ranges, and snippet comparisons.
+  - Added Custom Rubric Breakdown card with per-criterion weight badges, individual score bars, weighted points, and evaluator commentary.
+- `client/src/pages/CreateSessionPage.jsx`:
+  - Added interactive custom rubric creator supporting preset templates (DSA, Frontend SDE-2, Backend, Custom), dynamic criterion addition/removal, real-time 100% weight validation, and question bank challenge attachment.
+
+---
+
 ## Phase 1 - Demo-breaking bugs
 
 ### Changed

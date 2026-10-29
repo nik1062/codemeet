@@ -1,7 +1,8 @@
 const Report = require('../models/Report');
 const Session = require('../models/Session');
+const Question = require('../models/Question');
 const TelemetryEvent = require('../models/TelemetryEvent');
-const { calculateSimilarityScore } = require('../utils/plagiarism');
+const { calculateSimilarityScore, detectPlagiarism } = require('../utils/plagiarism');
 const { evaluateSessionSubmission } = require('./aiService');
 const { evaluateWithConsensus } = require('./consensusGrader');
 const { analyze } = require('../utils/telemetryAnalyzer');
@@ -36,16 +37,57 @@ const generateSessionReport = async ({ sessionId, code, telemetryData }) => {
     return existingReport;
   }
 
-  // 1. Calculate Plagiarism Score
-  const similarityScore = calculateSimilarityScore(code || '');
+  // 1. Fetch Session details to obtain custom rubrics and problem title
+  let session = null;
+  try {
+    session = await Session.findById(sessionId);
+  } catch (err) {
+    console.warn('Could not locate session for rubric lookup:', err.message);
+  }
 
-  // 2. AI Evaluation via AIService (or Consensus Grader if GRADER_CONSENSUS=true)
-  const aiEvaluation = await evaluateWithConsensus({
+  const sessionRubrics = session && session.rubrics && session.rubrics.length > 0 
+    ? session.rubrics 
+    : [
+        { criteria: 'Algorithm Correctness & Completeness', weight: 40 },
+        { criteria: 'Code Cleanliness & Structure', weight: 30 },
+        { criteria: 'Algorithmic Efficiency & Big-O', weight: 30 }
+      ];
+
+  const problemTitle = session?.title || 'Algorithmic Interview Assessment';
+
+  // 2. Perform Deep Plagiarism Detection against references, question bank & other sessions
+  const plagiarismReport = await detectPlagiarism({
     code: code || '',
-    questionTitle: 'Two Sum Algorithm Optimization'
+    sessionId,
+    QuestionModel: Question,
+    ReportModel: Report
   });
 
-  // Optional behavioral signals extraction (behind TELEMETRY_V2=true)
+  // 3. AI Evaluation via AIService (or Consensus Grader if GRADER_CONSENSUS=true)
+  let aiEvaluation;
+  if (process.env.GRADER_CONSENSUS === 'true') {
+    aiEvaluation = await evaluateWithConsensus({
+      code: code || '',
+      questionTitle: problemTitle
+    });
+    // Ensure rubric breakdown is attached if consensus grader returned bare evaluation
+    if (!aiEvaluation.rubricBreakdown) {
+      const rubricEval = await evaluateSessionSubmission({
+        code: code || '',
+        questionTitle: problemTitle,
+        rubrics: sessionRubrics
+      });
+      aiEvaluation.rubricBreakdown = rubricEval.rubricBreakdown;
+    }
+  } else {
+    aiEvaluation = await evaluateSessionSubmission({
+      code: code || '',
+      questionTitle: problemTitle,
+      rubrics: sessionRubrics
+    });
+  }
+
+  // 4. Optional behavioral signals extraction (behind TELEMETRY_V2=true)
   let behaviorSignals = null;
   if (process.env.TELEMETRY_V2 === 'true') {
     try {
@@ -60,26 +102,29 @@ const generateSessionReport = async ({ sessionId, code, telemetryData }) => {
     }
   }
 
-  // 3. Create Report in DB
+  // 5. Create Report in DB
   const reportPayload = {
     sessionId,
     telemetry: telemetryData || [],
     evaluation: {
       score: aiEvaluation.score || 85,
-      feedback: aiEvaluation.feedback || 'Good problem-solving skills.',
+      feedback: aiEvaluation.feedback || 'Good problem-solving trajectory.',
+      rubricBreakdown: aiEvaluation.rubricBreakdown || [],
       metrics: aiEvaluation.metrics || {
         timeComplexity: 'O(N)',
         spaceComplexity: 'O(N)'
       }
     },
+    plagiarism: plagiarismReport,
     data: {
       biometrics: {
         pasteEvents: '0 Anomaly Events',
         cadence: 'Normal Rhythm',
         focusLosses: '0 Focus Losses',
-        similarity: `${similarityScore}% (Standard Pattern)`
+        similarity: `${plagiarismReport.overallSimilarity}% (${plagiarismReport.riskLevel.toUpperCase()} RISK)`
       },
-      codeSubmitted: code
+      codeSubmitted: code,
+      plagiarism: plagiarismReport
     },
     summary: aiEvaluation.summary || 'Candidate demonstrated strong algorithmic problem-solving ability.'
   };
@@ -112,6 +157,31 @@ const getReportBySessionId = async (sessionId) => {
       }
     } catch (err) {
       console.warn('Telemetry V2 on-demand analysis error:', err.message);
+    }
+  }
+
+  // If report lacks plagiarism or rubricBreakdown (legacy document), enrich on-the-fly
+  if (!report.plagiarism || !report.evaluation?.rubricBreakdown || report.evaluation.rubricBreakdown.length === 0) {
+    try {
+      const code = report.data?.codeSubmitted || '';
+      if (!report.plagiarism && code) {
+        report.plagiarism = await detectPlagiarism({
+          code,
+          sessionId,
+          QuestionModel: Question,
+          ReportModel: Report
+        });
+      }
+      if ((!report.evaluation?.rubricBreakdown || report.evaluation.rubricBreakdown.length === 0) && code) {
+        const evalWithRubrics = await evaluateSessionSubmission({
+          code,
+          rubrics: report.sessionId?.rubrics || []
+        });
+        if (!report.evaluation) report.evaluation = {};
+        report.evaluation.rubricBreakdown = evalWithRubrics.rubricBreakdown;
+      }
+    } catch (enrichErr) {
+      console.warn('On-the-fly report enrichment warning:', enrichErr.message);
     }
   }
 

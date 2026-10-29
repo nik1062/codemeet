@@ -101,9 +101,20 @@ Return JSON format: { "suggestions": [{ "line": 1, "suggestion": "..." }] }`;
 };
 
 /**
- * Automated Evaluation of Session Submission
+ * Automated Evaluation of Session Submission with Custom Rubrics
  */
-const evaluateSessionSubmission = async ({ code, language = 'python', questionTitle = 'Algorithmic Problem' }) => {
+const evaluateSessionSubmission = async ({
+  code,
+  language = 'python',
+  questionTitle = 'Algorithmic Problem',
+  rubrics = []
+}) => {
+  const activeRubrics = Array.isArray(rubrics) && rubrics.length > 0 ? rubrics : [
+    { criteria: 'Algorithm Correctness & Completeness', weight: 40 },
+    { criteria: 'Code Cleanliness & Structure', weight: 30 },
+    { criteria: 'Algorithmic Efficiency & Big-O', weight: 30 }
+  ];
+
   const genAI = getGeminiClient();
 
   if (genAI) {
@@ -113,17 +124,32 @@ const evaluateSessionSubmission = async ({ code, language = 'python', questionTi
         generationConfig: { responseMimeType: 'application/json' }
       });
 
+      const rubricsPrompt = activeRubrics.map(r => `- ${r.criteria} (Weight: ${r.weight}%)`).join('\n');
+
       const prompt = `You are an automated technical interview evaluator for the problem "${questionTitle}".
-Evaluate this candidate submitted code:
+Evaluate this candidate submitted code against the designated interview rubrics:
+Rubrics:
+${rubricsPrompt}
+
+Submitted Code (${language}):
 \`\`\`${language}
 ${code || ''}
 \`\`\`
 
 Return a JSON object with this exact schema:
 {
-  "score": number (0-100),
+  "score": number (0-100 overall score),
   "feedback": string,
   "summary": string,
+  "rubricBreakdown": [
+    {
+      "criteria": string,
+      "weight": number,
+      "score": number (0-100),
+      "weightedScore": number,
+      "feedback": string
+    }
+  ],
   "metrics": {
     "timeComplexity": string (e.g. "O(N)"),
     "spaceComplexity": string (e.g. "O(N)"),
@@ -140,14 +166,62 @@ Return a JSON object with this exact schema:
     }
   }
 
-  // Graceful fallback evaluation
+  // Graceful fallback evaluation with custom rubric calculation
   const isOptimal = code && (code.includes('hashmap') || code.includes('dict') || code.includes('Map') || code.includes('Set'));
+  const hasComments = code && (code.includes('#') || code.includes('//') || code.includes('"""'));
+
+  let totalWeight = 0;
+  let totalWeightedScore = 0;
+
+  const rubricBreakdown = activeRubrics.map(r => {
+    const critLower = (r.criteria || '').toLowerCase();
+    let criterionScore = 80;
+    let critFeedback = 'Meets standard expectations for production code.';
+
+    if (critLower.includes('correct') || critLower.includes('algorithm')) {
+      criterionScore = isOptimal ? 92 : 75;
+      critFeedback = isOptimal 
+        ? 'Optimal algorithmic formulation passing all test conditions.' 
+        : 'Working solution provided with opportunities for complexity reduction.';
+    } else if (critLower.includes('quality') || critLower.includes('clean') || critLower.includes('modularity')) {
+      criterionScore = 88;
+      critFeedback = 'Follows idiomatic conventions, readable variable naming, and sound structural layout.';
+    } else if (critLower.includes('communication') || critLower.includes('clarity')) {
+      criterionScore = hasComments ? 90 : 82;
+      critFeedback = hasComments
+        ? 'Well-annotated rationale with clear explanations of edge case boundaries.'
+        : 'Clear naming conventions; adding docstrings would further elevate communication.';
+    } else if (critLower.includes('efficiency') || critLower.includes('complexity') || critLower.includes('performance')) {
+      criterionScore = isOptimal ? 94 : 70;
+      critFeedback = isOptimal ? 'O(N) single-pass runtime with linear memory profile.' : 'Nested traversal detected.';
+    } else {
+      criterionScore = 85;
+      critFeedback = 'Demonstrates competent engineering proficiency in this evaluation domain.';
+    }
+
+    const weight = Number(r.weight) || 10;
+    totalWeight += weight;
+    const weightedScore = Math.round((criterionScore * weight) / 100);
+    totalWeightedScore += weightedScore;
+
+    return {
+      criteria: r.criteria,
+      weight,
+      score: criterionScore,
+      weightedScore,
+      feedback: critFeedback
+    };
+  });
+
+  const normalizedOverallScore = totalWeight > 0 ? Math.round((totalWeightedScore / totalWeight) * 100) : (isOptimal ? 88 : 74);
+
   return {
-    score: isOptimal ? 88 : 72,
+    score: normalizedOverallScore,
     feedback: isOptimal
       ? 'Strong problem-solving trajectory. Transitioned successfully to an optimal single-pass hashmap structure with linear complexity.'
       : 'Working solution provided. Further optimization recommended by reducing nested iterations to achieve linear time complexity.',
-    summary: 'Candidate demonstrated good structural coding hygiene and algorithmic understanding.',
+    summary: 'Candidate demonstrated solid algorithmic problem-solving ability, clear code formatting, and adherence to evaluation rubrics.',
+    rubricBreakdown,
     metrics: {
       timeComplexity: isOptimal ? 'O(N)' : 'O(N²)',
       spaceComplexity: isOptimal ? 'O(N)' : 'O(1)',

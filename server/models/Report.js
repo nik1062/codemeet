@@ -6,10 +6,30 @@ const ReportSchema = new mongoose.Schema({
   evaluation: {
     score: { type: Number },
     feedback: { type: String },
-    metrics: { type: mongoose.Schema.Types.Mixed }
+    metrics: { type: mongoose.Schema.Types.Mixed },
+    rubricBreakdown: [{
+      criteria: { type: String },
+      weight: { type: Number },
+      score: { type: Number },
+      weightedScore: { type: Number },
+      feedback: { type: String }
+    }]
   },
-  behaviorSignals: { type: mongoose.Schema.Types.Mixed }, // Optional Phase 5 behavioral signals
-  graderConsensus: { type: mongoose.Schema.Types.Mixed }, // Optional Phase 6 consensus grading results
+  plagiarism: {
+    overallSimilarity: { type: Number, default: 0 },
+    riskLevel: { type: String, enum: ['low', 'moderate', 'high'], default: 'low' },
+    sourcesChecked: { type: Number, default: 0 },
+    flaggedSections: [{
+      source: { type: String },
+      sourceType: { type: String }, // 'question_bank' | 'cross_session' | 'standard_reference'
+      similarity: { type: Number },
+      candidateLines: { type: String },
+      matchedSnippet: { type: String },
+      explanation: { type: String }
+    }]
+  },
+  behaviorSignals: { type: mongoose.Schema.Types.Mixed }, // Phase 5 behavioral signals
+  graderConsensus: { type: mongoose.Schema.Types.Mixed }, // Phase 6 consensus grading results
   data: { type: mongoose.Schema.Types.Mixed },
   summary: { type: String }
 }, { timestamps: true });
