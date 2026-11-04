@@ -174,9 +174,14 @@ io.on('connection', (socket) => {
       socket.to(roomId).emit('yjs-awareness', update);
     });
 
-    // Telemetry V2 batch event relay & persistence (behind TELEMETRY_V2)
+    // Whiteboard scene sync relay (Excalidraw)
+    socket.on('whiteboard:update', (payload) => {
+      socket.to(roomId).emit('whiteboard:update', payload);
+    });
+
+    // Telemetry V2 batch event relay & persistence (defaults to enabled)
     socket.on('telemetry:batch', async (payload) => {
-      if (process.env.TELEMETRY_V2 !== 'true') return;
+      if (process.env.TELEMETRY_V2 === 'false') return;
       try {
         const { validateTelemetryBatch } = require('./validators/telemetryValidator');
         const TelemetryEvent = require('./models/TelemetryEvent');
