@@ -151,13 +151,14 @@
 }
 
 .side-panel {
-  width: 320px;
+  width: 360px;
   border-right: 1px solid var(--border-subtle);
   background: rgba(15, 16, 21, 0.6);
   backdrop-filter: blur(16px);
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 .side-tabs {
@@ -249,7 +250,7 @@
 }
 
 .webrtc-box {
-  padding: 16px;
+  padding: 10px 12px;
   border-top: 1px solid var(--border-subtle);
   background: rgba(3, 7, 18, 0.8);
 }

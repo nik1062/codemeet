@@ -88,7 +88,7 @@ export default function ConsolePanel({ terminalOutput, testResults, onExplainErr
               )}
             </>
           ) : (
-            <span>Click "Run Code" to execute script inside sandboxed container.</span>
+            <span>Click "Run Code" to execute script in the configured sandbox environment.</span>
           )
         ) : (
           testResults ? (

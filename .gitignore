@@ -35,6 +35,7 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw?
+*.agent/
 
 # Local databases
 *.sqlite
@@ -52,3 +53,9 @@ temp_prompt.txt
 
 # Vite & React specific caches
 .eslintcache
+
+# Agent recovery and progress
+.agent-progress.md
+.agent-backup/
+.agent-trash/
+

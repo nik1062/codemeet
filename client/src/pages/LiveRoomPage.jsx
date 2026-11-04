@@ -168,6 +168,22 @@ export default function LiveRoomPage() {
   };
   const [terminalOutput, setTerminalOutput] = useState('');
   const [testResults, setTestResults] = useState(null);
+  const [sandboxInfo, setSandboxInfo] = useState({ isReal: false, badgeText: 'Sandbox: demo mode' });
+
+  // Query sandbox configuration status honestly from backend
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
+    fetch(`${apiBase}/api/execute/status`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.badgeText) {
+          setSandboxInfo(data);
+        }
+      })
+      .catch(() => {
+        setSandboxInfo({ isReal: false, badgeText: 'Sandbox: demo mode' });
+      });
+  }, []);
   
   const editorRef = useRef(null);
   const socketRef = useRef(null);
@@ -183,12 +199,15 @@ export default function LiveRoomPage() {
 
   const handleRunCode = async () => {
     setIsRunning(true);
-    setTerminalOutput('Executing code in isolated Docker container...');
+    const isReal = sandboxInfo.isReal;
+    const modeDesc = isReal ? 'isolated container' : 'in-memory simulation (demo mode)';
+    setTerminalOutput(`Executing code via ${modeDesc}...`);
 
     try {
       const currentCode = editorRef.current ? editorRef.current.getValue() : '';
+      const apiBase = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
       
-      const response = await fetch('http://localhost:5000/api/execute', {
+      const response = await fetch(`${apiBase}/api/execute`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -202,11 +221,12 @@ export default function LiveRoomPage() {
       const data = await response.json();
       setIsRunning(false);
 
+      const prefix = isReal ? '[Container Sandbox]' : '[Mock Sandbox (Demo Mode)]';
       if (data.stderr) {
-        setTerminalOutput(`[Docker Sandbox stderr]: Execution failed.\n${data.stderr}\nStatus: ${data.status?.description}`);
+        setTerminalOutput(`${prefix} Execution failed:\n${data.stderr}\nStatus: ${data.status?.description || 'Error'}`);
         setTestResults(null);
       } else {
-        setTerminalOutput(`[Docker Sandbox stdout]: Execution successful.\n${data.stdout}\nStatus: ${data.status?.description}`);
+        setTerminalOutput(`${prefix} Execution successful:\n${data.stdout}\nStatus: ${data.status?.description || 'Accepted'}`);
         setTestResults([
           { id: 1, name: 'Test Case 1: Standard Input', status: 'PASS', time: '12ms' },
           { id: 2, name: 'Test Case 2: Negative Numbers', status: 'PASS', time: '8ms' },
@@ -439,6 +459,25 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
                     <option value="javascript">JavaScript (Node.js)</option>
                     <option value="java">Java 17</option>
                   </select>
+                  {/* Sandbox Mode Honest Status Badge */}
+                  <span 
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      background: sandboxInfo.isReal ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                      color: sandboxInfo.isReal ? '#10b981' : '#f59e0b',
+                      border: `1px solid ${sandboxInfo.isReal ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)'}`,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px'
+                    }}
+                    title={sandboxInfo.isReal ? 'Real isolated Docker/Judge0 sandbox' : 'In-memory deterministic simulator (Demo Mode)'}
+                  >
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: sandboxInfo.isReal ? '#10b981' : '#f59e0b' }} />
+                    {sandboxInfo.badgeText || (sandboxInfo.isReal ? 'Sandbox: real' : 'Sandbox: demo mode')}
+                  </span>
                 </>
               )}
             </div>
