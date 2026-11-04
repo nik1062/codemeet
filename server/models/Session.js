@@ -7,6 +7,8 @@ const SessionSchema = new mongoose.Schema({
   organization: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', index: true },
   candidateEmail: { type: String },
   status: { type: String, default: 'active', enum: ['active', 'completed', 'archived'] },
+  isDeleted: { type: Boolean, default: false, index: true },
+  deletedAt: { type: Date },
   mode: { type: String, default: 'Collaboration', enum: ['Collaboration', 'Interview'] },
   rubrics: [{
     criteria: { type: String, required: true },

@@ -1,0 +1,20 @@
+{
+  "id": "fixture-typed-after-copy-01",
+  "label": "typed-after-copy",
+  "description": "Candidate pastes full 350-character algorithm template, then types small variable modifications on lines 2 and 4.",
+  "events": [
+    { "type": "visibility", "timestamp": 1700000000000, "state": "hidden" },
+    { "type": "visibility", "timestamp": 1700000003000, "state": "visible" },
+    { "type": "paste", "timestamp": 1700000003800, "length": 350 },
+    { "type": "content_change", "timestamp": 1700000003810, "insertLength": 350, "deleteLength": 0, "line": 1, "isLineBoundary": true },
+    { "type": "key", "action": "down", "category": "backspace", "timestamp": 1700000006200 },
+    { "type": "content_change", "timestamp": 1700000006210, "insertLength": 0, "deleteLength": 1, "line": 2, "isLineBoundary": false },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000006450 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000006620 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000006800 },
+    { "type": "content_change", "timestamp": 1700000006810, "insertLength": 3, "deleteLength": 0, "line": 2, "isLineBoundary": false },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000008500 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000008680 },
+    { "type": "content_change", "timestamp": 1700000008690, "insertLength": 2, "deleteLength": 0, "line": 4, "isLineBoundary": false }
+  ]
+}

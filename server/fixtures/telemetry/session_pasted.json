@@ -1,0 +1,13 @@
+{
+  "id": "fixture-pasted-01",
+  "label": "pasted",
+  "description": "Candidate pastes entire solution (480 characters) generated externally in a single insertion, with zero revisions or corrections.",
+  "events": [
+    { "type": "visibility", "timestamp": 1700000000000, "state": "hidden" },
+    { "type": "visibility", "timestamp": 1700000004500, "state": "visible" },
+    { "type": "paste", "timestamp": 1700000005200, "length": 480 },
+    { "type": "content_change", "timestamp": 1700000005210, "insertLength": 480, "deleteLength": 0, "line": 1, "isLineBoundary": true },
+    { "type": "key", "action": "down", "category": "other", "timestamp": 1700000007000 },
+    { "type": "key", "action": "up", "category": "other", "timestamp": 1700000007080 }
+  ]
+}

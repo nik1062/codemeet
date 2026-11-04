@@ -1,0 +1,33 @@
+{
+  "id": "fixture-typed-02",
+  "label": "typed",
+  "description": "Multi-line organic developer session with continuous typing bursts, boundary deliberation pauses, and multiple variable revisions.",
+  "events": [
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000000000 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000000140 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000000280 },
+    { "type": "key", "action": "down", "category": "whitespace", "timestamp": 1700000000450 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000000620 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000000780 },
+    { "type": "key", "action": "down", "category": "other", "timestamp": 1700000000950 },
+    { "type": "key", "action": "down", "category": "enter", "timestamp": 1700000001400 },
+    { "type": "content_change", "timestamp": 1700000001410, "insertLength": 1, "deleteLength": 0, "line": 1, "isLineBoundary": true },
+    { "type": "key", "action": "down", "category": "whitespace", "timestamp": 1700000002800 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000002950 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000003110 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000003290 },
+    { "type": "key", "action": "down", "category": "whitespace", "timestamp": 1700000003460 },
+    { "type": "key", "action": "down", "category": "other", "timestamp": 1700000003630 },
+    { "type": "key", "action": "down", "category": "backspace", "timestamp": 1700000003880 },
+    { "type": "content_change", "timestamp": 1700000003890, "insertLength": 0, "deleteLength": 1, "line": 2, "isLineBoundary": false },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000004120 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000004280 },
+    { "type": "key", "action": "down", "category": "enter", "timestamp": 1700000004950 },
+    { "type": "content_change", "timestamp": 1700000004960, "insertLength": 1, "deleteLength": 0, "line": 2, "isLineBoundary": true },
+    { "type": "content_change", "timestamp": 1700000006200, "insertLength": 4, "deleteLength": 0, "line": 1, "isLineBoundary": false },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000006400 },
+    { "type": "key", "action": "down", "category": "letter", "timestamp": 1700000006570 },
+    { "type": "key", "action": "down", "category": "backspace", "timestamp": 1700000006800 },
+    { "type": "content_change", "timestamp": 1700000006810, "insertLength": 0, "deleteLength": 1, "line": 1, "isLineBoundary": false }
+  ]
+}
