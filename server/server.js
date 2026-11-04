@@ -203,6 +203,17 @@ io.on('connection', (socket) => {
           },
           { upsert: true, new: true }
         );
+
+        // Broadcast real-time review signals to interviewers in the room
+        const largePaste = events.find(e => e.type === 'paste' && (e.length || 0) >= 150);
+        if (largePaste) {
+          socket.to(roomId).emit('telemetry:signal', {
+            type: 'paste_burst',
+            length: largePaste.length,
+            timestamp: largePaste.timestamp,
+            message: `Large paste burst of ${largePaste.length} characters detected`
+          });
+        }
       } catch (err) {
         console.error('Socket telemetry ingestion error:', err.message);
       }

@@ -131,6 +131,20 @@ export default function LiveRoomPage() {
       toast('Candidate has submitted their solution for evaluation!', { icon: '📝', duration: 5000 });
     });
 
+    socket.on('telemetry:signal', (signal) => {
+      if (currentRole !== 'candidate') {
+        toast(`Review Signal: ${signal.message}`, {
+          icon: '🛡️',
+          duration: 5000,
+          style: {
+            border: '1px solid #f59e0b',
+            background: '#1e293b',
+            color: '#f8fafc'
+          }
+        });
+      }
+    });
+
     socket.on('disconnect', () => {
       setConnectionStatus('disconnected');
     });
