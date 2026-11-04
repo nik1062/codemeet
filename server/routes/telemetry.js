@@ -16,7 +16,7 @@ const telemetryLimiter = rateLimit({
 // POST /api/sessions/:id/telemetry/v2
 // Research-grade behavioral telemetry ingestion (Zod validated, privacy-first)
 router.post('/:id/telemetry/v2', protect, telemetryLimiter, async (req, res) => {
-  if (process.env.TELEMETRY_V2 !== 'true') {
+  if (process.env.TELEMETRY_V2 === 'false') {
     return res.status(200).json({ message: 'TELEMETRY_V2 disabled', saved: false });
   }
 
