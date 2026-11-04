@@ -87,19 +87,21 @@ const generateSessionReport = async ({ sessionId, code, telemetryData }) => {
     });
   }
 
-  // 4. Optional behavioral signals extraction (behind TELEMETRY_V2=true)
+  // 4. Behavioral signals extraction and explainable risk reasons
   let behaviorSignals = null;
-  if (process.env.TELEMETRY_V2 === 'true') {
-    try {
-      const telemetryDoc = await TelemetryEvent.findOne({ sessionId });
-      if (telemetryDoc && Array.isArray(telemetryDoc.events) && telemetryDoc.events.length > 0) {
-        behaviorSignals = analyze(telemetryDoc.events);
-      } else if (Array.isArray(telemetryData) && telemetryData.length > 0) {
-        behaviorSignals = analyze(telemetryData);
-      }
-    } catch (err) {
-      console.warn('Telemetry V2 analysis failed gracefully:', err.message);
+  try {
+    const telemetryDoc = await TelemetryEvent.findOne({ sessionId });
+    if (telemetryDoc && Array.isArray(telemetryDoc.events) && telemetryDoc.events.length > 0) {
+      behaviorSignals = analyze(telemetryDoc.events);
+    } else if (Array.isArray(telemetryData) && telemetryData.length > 0) {
+      behaviorSignals = analyze(telemetryData);
+    } else {
+      // Clean baseline analysis when no raw events are logged
+      behaviorSignals = analyze([]);
     }
+  } catch (err) {
+    console.warn('Telemetry analysis error, falling back to clean baseline:', err.message);
+    behaviorSignals = analyze([]);
   }
 
   // 5. Create Report in DB
@@ -116,11 +118,15 @@ const generateSessionReport = async ({ sessionId, code, telemetryData }) => {
       }
     },
     plagiarism: plagiarismReport,
+    behaviorSignals,
     data: {
       biometrics: {
-        pasteEvents: '0 Anomaly Events',
-        cadence: 'Normal Rhythm',
-        focusLosses: '0 Focus Losses',
+        riskScore: behaviorSignals?.riskScore ?? 5,
+        riskLevel: behaviorSignals?.riskLevel ?? 'low',
+        reasons: behaviorSignals?.reasons ?? [],
+        pasteEvents: `${behaviorSignals?.metrics?.pastes?.count || 0} Paste Events`,
+        cadence: behaviorSignals?.metrics?.interKeyInterval?.medianMs ? `${behaviorSignals.metrics.interKeyInterval.medianMs}ms IKI` : 'Normal Rhythm',
+        focusLosses: `${behaviorSignals?.metrics?.tabSwitches?.count || 0} Focus Losses`,
         similarity: `${plagiarismReport.overallSimilarity}% (${plagiarismReport.riskLevel.toUpperCase()} RISK)`
       },
       codeSubmitted: code,

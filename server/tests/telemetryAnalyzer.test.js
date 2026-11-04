@@ -108,4 +108,53 @@ test('Behavioral Telemetry Analyzer (Pure Function)', async (t) => {
     assert.ok(tabFlag);
     assert.ok(tabFlag.reason.includes('6 tab or window switch events detected'));
   });
+
+  await t.test('generates explainable reason and elevated risk for large paste burst', () => {
+    const pasteTime = 1700000000000;
+    const events = [
+      { type: 'paste', timestamp: pasteTime, length: 350 },
+      { type: 'content_change', timestamp: pasteTime + 2, insertLength: 350, deleteLength: 0, line: 1 }
+    ];
+
+    const result = analyze(events);
+    assert.ok(result.riskScore > 25, 'Expected elevated risk score for paste burst');
+    assert.strictEqual(result.disclaimer, 'Advisory only, final decision is human.');
+    
+    const pasteReason = result.reasons.find(r => r.type === 'large_paste_burst');
+    assert.ok(pasteReason, 'Expected large_paste_burst reason');
+    assert.strictEqual(pasteReason.severity, 'high');
+    assert.strictEqual(pasteReason.timestamp, pasteTime);
+    assert.ok(pasteReason.explanation.includes('350 characters inserted in a single action'));
+  });
+
+  await t.test('generates explainable reason for repeated focus/tab loss', () => {
+    const events = [];
+    for (let i = 0; i < 7; i++) {
+      events.push({ type: 'visibility', timestamp: 1700000000000 + (i * 1000), state: 'hidden' });
+    }
+
+    const result = analyze(events);
+    const tabReason = result.reasons.find(r => r.type === 'tab_focus_loss');
+    assert.ok(tabReason, 'Expected tab_focus_loss reason');
+    assert.ok(tabReason.explanation.includes('7 tab or window switch events detected'));
+  });
+
+  await t.test('generates clean baseline score and zero anomaly reasons for normal human typing', () => {
+    const baseTime = 1700000000000;
+    const events = [];
+
+    let curr = baseTime;
+    for (let i = 0; i < 60; i++) {
+      const isBackspace = i % 10 === 0;
+      const category = isBackspace ? 'backspace' : 'letter';
+      events.push({ type: 'key', action: 'down', category, timestamp: curr });
+      curr += 140 + ((i * 23) % 90); // realistic variance between 140ms and 230ms
+    }
+
+    const result = analyze(events);
+    assert.ok(result.riskScore <= 25, `Expected low risk score for normal typing, got ${result.riskScore}`);
+    assert.strictEqual(result.riskLevel, 'low');
+    assert.strictEqual(result.reasons.length, 0, 'Expected 0 anomaly reasons for normal human typing');
+    assert.strictEqual(result.disclaimer, 'Advisory only, final decision is human.');
+  });
 });

@@ -1,5 +1,5 @@
 /**
- * CodeMeet AI - Pure Behavioral Telemetry Analyzer (Version 1)
+ * CodeMeet AI - Pure Behavioral Telemetry Analyzer (Version 1 & 2)
  * 
  * Based on research:
  * - Kundu et al. (IEEE IJCB 2024): Keystroke Dynamics Against Academic Dishonesty in the Age of LLMs.
@@ -8,6 +8,7 @@
  * 1. Pure function with no side effects. Does not mutate inputs or touch room/editor/grade.
  * 2. Privacy-first: analyzes timing, categories, lengths, and lines only.
  * 3. Human-assistive signals only: wording strictly states "signal for review", never "cheating" or "AI detected".
+ * 4. Advisory only disclaimer: final decision remains with human interviewers.
  */
 
 const DEFAULT_THRESHOLDS = {
@@ -19,6 +20,8 @@ const DEFAULT_THRESHOLDS = {
   lowCorrectionRatio: 0.015,     // Under 1.5% backspace ratio across significant typing (>80 keys)
   minKeysForCorrectionCheck: 80
 };
+
+const ADVISORY_DISCLAIMER = "Advisory only, final decision is human.";
 
 /**
  * Calculates median and percentiles from an array of numbers.
@@ -45,7 +48,7 @@ function formatTime(timestamp) {
  * Pure analyzer function.
  * @param {Array<Object>} rawEvents - Array of validated telemetry events.
  * @param {Object} [customThresholds] - Optional threshold overrides.
- * @returns {Object} { analyzerVersion: 1, metrics, flags }
+ * @returns {Object} { analyzerVersion: 1, metrics, flags, riskScore, riskLevel, reasons, disclaimer }
  */
 function analyze(rawEvents = [], customThresholds = {}) {
   const thresholds = { ...DEFAULT_THRESHOLDS, ...customThresholds };
@@ -161,68 +164,170 @@ function analyze(rawEvents = [], customThresholds = {}) {
   // 5. Tab / Window Visibility Changes
   const visibilityEvents = events.filter(e => e.type === 'visibility' && e.state === 'hidden');
   const tabSwitchCount = visibilityEvents.length;
+  const firstTabSwitchTimestamp = visibilityEvents.length > 0 ? visibilityEvents[0].timestamp : null;
 
-  // 6. Generate Rule-Based Flags with Plain-Language Quantified Reasons
+  // 6. Generate Rule-Based Flags and Structured Explainable Reasons
   const flags = [];
+  const reasons = [];
 
-  // Rule A: Large single paste
+  // Reason 1: Large single paste burst
   if (largestSinglePaste >= thresholds.largePasteChars) {
     const timeStr = formatTime(largestPasteTimestamp);
+    const explanation = `Large paste burst: ${largestSinglePaste} characters inserted in a single action at ${timeStr} (threshold: >${thresholds.largePasteChars} chars).`;
+    
     flags.push({
       id: 'SIGNAL_LARGE_PASTE',
       severity: 'warning',
       timestamp: largestPasteTimestamp,
       reason: `Signal for review: ${largestSinglePaste} characters inserted in one paste at ${timeStr} (threshold: >${thresholds.largePasteChars} characters).`
     });
-  }
 
-  // Rule B: Unusually fast or uniform typing cadence across substantial input
-  if (totalKeyCount >= thresholds.minKeystrokesForCadence && medianIki > 0 && medianIki < thresholds.unusuallyFastIkiMs) {
-    flags.push({
-      id: 'SIGNAL_RAPID_CADENCE',
-      severity: 'warning',
-      reason: `Signal for review: Typing cadence is unusually rapid with median IKI of ${medianIki}ms across ${totalKeyCount} keystrokes (threshold: <${thresholds.unusuallyFastIkiMs}ms).`
+    reasons.push({
+      type: 'large_paste_burst',
+      severity: largestSinglePaste >= 300 ? 'high' : 'warning',
+      timestamp: largestPasteTimestamp,
+      explanation
     });
   }
 
-  // Rule C: High burst length without organic pauses
+  // Reason 2: Rapid automated cadence / sudden typing rhythm change
+  if (totalKeyCount >= thresholds.minKeystrokesForCadence && medianIki > 0 && medianIki < thresholds.unusuallyFastIkiMs) {
+    const severity = medianIki < 20 ? 'high' : 'warning';
+    const explanation = `Sudden typing-rhythm change: Typing cadence is unusually rapid with median IKI of ${medianIki}ms across ${totalKeyCount} keystrokes (threshold: <${thresholds.unusuallyFastIkiMs}ms).`;
+
+    flags.push({
+      id: 'SIGNAL_RAPID_CADENCE',
+      severity,
+      reason: `Signal for review: ${explanation}`
+    });
+
+    reasons.push({
+      type: 'typing_rhythm_anomaly',
+      severity,
+      timestamp: keydownEvents[0]?.timestamp || null,
+      explanation
+    });
+  }
+
+  // Reason 3: Unusually uniform inter-key timing (robotic or script emulation)
+  if (totalKeyCount >= thresholds.minKeystrokesForCadence && medianIki > 0 && p90Iki > 0) {
+    const ratio = p90Iki / Math.max(1, medianIki);
+    if (ratio < 1.15 && ikis.length >= thresholds.minKeystrokesForCadence) {
+      const explanation = `Unusually uniform inter-key timing: Median IKI is ${medianIki}ms and P90 is ${p90Iki}ms (dispersion ratio: ${ratio.toFixed(2)}), exhibiting mechanical consistency.`;
+      
+      reasons.push({
+        type: 'uniform_inter_key_timing',
+        severity: 'warning',
+        timestamp: keydownEvents[0]?.timestamp || null,
+        explanation
+      });
+    }
+  }
+
+  // Reason 4: High burst length without organic pauses
   if (maxBurstLength >= thresholds.burstLengthMax) {
+    const explanation = `Sustained typing burst: Continuous input of ${maxBurstLength} keystrokes observed without normal thinking pauses (threshold: >${thresholds.burstLengthMax} keys).`;
+
     flags.push({
       id: 'SIGNAL_SUSTAINED_BURST',
       severity: 'info',
-      reason: `Signal for review: Sustained continuous typing burst of ${maxBurstLength} keystrokes observed without pausing (threshold: >${thresholds.burstLengthMax} keys).`
+      reason: `Signal for review: ${explanation}`
+    });
+
+    reasons.push({
+      type: 'sustained_burst',
+      severity: 'info',
+      timestamp: null,
+      explanation
     });
   }
 
-  // Rule D: Near-zero correction ratio on substantial code entry
+  // Reason 5: Near-zero correction ratio on substantial code entry
   if (totalKeyCount >= thresholds.minKeysForCorrectionCheck && backspaceRatio < thresholds.lowCorrectionRatio) {
+    const explanation = `Minimal revision activity: Backspace ratio of ${(backspaceRatio * 100).toFixed(1)}% across ${totalKeyCount} keystrokes.`;
+
     flags.push({
       id: 'SIGNAL_LOW_CORRECTIONS',
       severity: 'info',
-      reason: `Signal for review: Minimal revision activity with backspace ratio of ${(backspaceRatio * 100).toFixed(1)}% across ${totalKeyCount} keystrokes.`
+      reason: `Signal for review: ${explanation}`
+    });
+
+    reasons.push({
+      type: 'low_corrections',
+      severity: 'info',
+      timestamp: null,
+      explanation
     });
   }
 
-  // Rule E: Frequent tab / window unfocus
+  // Reason 6: Frequent tab / window unfocus
   if (tabSwitchCount >= thresholds.excessiveTabSwitches) {
+    const severity = tabSwitchCount >= 10 ? 'high' : 'warning';
+    const explanation = `Repeated tab/focus loss: ${tabSwitchCount} tab or window switch events detected during the session (threshold: >=${thresholds.excessiveTabSwitches}).`;
+
     flags.push({
       id: 'SIGNAL_TAB_SWITCHES',
       severity: 'info',
-      reason: `Signal for review: ${tabSwitchCount} tab or window switch events detected during the session (threshold: >=${thresholds.excessiveTabSwitches}).`
+      reason: `Signal for review: ${explanation}`
+    });
+
+    reasons.push({
+      type: 'tab_focus_loss',
+      severity,
+      timestamp: firstTabSwitchTimestamp,
+      explanation
     });
   }
 
-  // Rule F: Large paste followed by virtually no subsequent edits
+  // Reason 7: Large paste followed by virtually no subsequent edits
   if (largestSinglePaste >= thresholds.largePasteChars && earlierLineJumps === 0 && backspaceCount < 3) {
+    const explanation = `Unmodified insertion: Large code insertion of ${largestSinglePaste} characters with near-zero subsequent revisions (0 line jumps, ${backspaceCount} backspaces).`;
+
     flags.push({
       id: 'SIGNAL_UNMODIFIED_INSERTION',
       severity: 'warning',
-      reason: `Signal for review: Large code insertion of ${largestSinglePaste} characters with near-zero subsequent revisions (0 line jumps, ${backspaceCount} backspaces).`
+      reason: `Signal for review: ${explanation}`
+    });
+
+    reasons.push({
+      type: 'unmodified_code_insertion',
+      severity: 'warning',
+      timestamp: largestPasteTimestamp,
+      explanation
     });
   }
 
+  // 7. Calculate calibrated risk score (0-100) based on explainable reasons
+  let calculatedScore = 5; // Clean baseline
+  if (reasons.length > 0) {
+    reasons.forEach(r => {
+      if (r.type === 'large_paste_burst') {
+        calculatedScore += r.severity === 'high' ? 45 : 30;
+      } else if (r.type === 'typing_rhythm_anomaly') {
+        calculatedScore += r.severity === 'high' ? 35 : 25;
+      } else if (r.type === 'uniform_inter_key_timing') {
+        calculatedScore += 20;
+      } else if (r.type === 'tab_focus_loss') {
+        calculatedScore += r.severity === 'high' ? 25 : 15;
+      } else if (r.type === 'unmodified_code_insertion') {
+        calculatedScore += 15;
+      } else if (r.type === 'sustained_burst') {
+        calculatedScore += 10;
+      } else if (r.type === 'low_corrections') {
+        calculatedScore += 10;
+      }
+    });
+  }
+
+  const finalScore = Math.min(100, Math.max(0, calculatedScore));
+  const riskLevel = finalScore <= 25 ? 'low' : finalScore <= 60 ? 'moderate' : 'high';
+
   return {
     analyzerVersion: 1,
+    riskScore: finalScore,
+    riskLevel,
+    reasons,
+    disclaimer: ADVISORY_DISCLAIMER,
     metrics: {
       interKeyInterval: {
         medianMs: medianIki,
@@ -263,5 +368,6 @@ function analyze(rawEvents = [], customThresholds = {}) {
 
 module.exports = {
   analyze,
-  DEFAULT_THRESHOLDS
+  DEFAULT_THRESHOLDS,
+  ADVISORY_DISCLAIMER
 };
