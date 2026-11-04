@@ -30,6 +30,16 @@ const ReportSchema = new mongoose.Schema({
   },
   behaviorSignals: { type: mongoose.Schema.Types.Mixed }, // Phase 5 behavioral signals
   graderConsensus: { type: mongoose.Schema.Types.Mixed }, // Phase 6 consensus grading results
+  notes: {
+    approach: { type: String },
+    communication: { type: String }
+  },
+  keyTimelineMoments: [{
+    time: { type: String },
+    title: { type: String },
+    description: { type: String },
+    type: { type: String }
+  }],
   data: { type: mongoose.Schema.Types.Mixed },
   summary: { type: String }
 }, { timestamps: true });

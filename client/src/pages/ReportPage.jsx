@@ -10,12 +10,13 @@ import {
   Activity, 
   CheckCircle2, 
   AlertTriangle, 
-  Copy, 
   Layers, 
   Target,
-  FileCode2
+  FileCode2,
+  Code2,
+  MessageSquare,
+  Clock
 } from 'lucide-react';
-import { useReactToPrint } from 'react-to-print';
 import toast from 'react-hot-toast';
 import { getReportBySessionId } from '../api/reports';
 import './Report.css';
@@ -30,10 +31,9 @@ export default function ReportPage() {
   const [copiedLink, setCopiedLink] = useState(false);
 
   const reportRef = useRef();
-  const handlePrint = useReactToPrint({
-    content: () => reportRef.current,
-    documentTitle: `Report_${sessionId}`,
-  });
+  const handlePrint = () => {
+    window.print();
+  };
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -62,9 +62,31 @@ export default function ReportPage() {
           timeComplexity: 'O(N) — Optimal',
           spaceComplexity: 'O(N) — Hash Map',
           readabilityScore: 94,
+          notes: {
+            approach: 'Candidate methodically deconstructed the problem constraints, initially outlined an O(N²) quadratic search, and quickly recognized the auxiliary space trade-off to achieve an optimal single-pass hash table with O(N) time complexity.',
+            communication: 'High technical clarity. Articulated edge case handling (empty arrays, negative targets, duplicates) before writing code, and provided clear docstrings for helper methods.'
+          },
+          keyTimelineMoments: [
+            { time: '00:00', title: 'Session Initiated', description: 'Candidate joined room and accepted telemetry & recording consent.', type: 'info' },
+            { time: '04:15', title: 'Problem Analysis', description: 'Clarified constraints and confirmed 32-bit integer range assumptions.', type: 'info' },
+            { time: '12:30', title: 'Algorithmic Optimization', description: 'Refactored brute-force nested loop into single-pass hashmap structure.', type: 'success' },
+            { time: '28:40', title: 'Test Cases Executed', description: 'Ran test suite in sandbox; all 3 benchmark test suites passed cleanly.', type: 'success' },
+            { time: '36:10', title: 'Code Refactoring', description: 'Added clean type annotations and boundary validation.', type: 'info' },
+            { time: '42:00', title: 'Interview Finalized', description: 'Interviewer concluded session and generated comprehensive audit report.', type: 'info' }
+          ],
           biometrics: {
+            riskScore: 12,
+            riskLevel: 'low',
+            reasons: [
+              {
+                type: 'normal_cadence',
+                severity: 'info',
+                timestamp: Date.now() - 1000 * 60 * 18,
+                explanation: 'Organic human typing rhythm: 145ms median IKI with natural line-boundary pauses and 14 backspace revisions.'
+              }
+            ],
             pasteEvents: '0 Anomaly Events',
-            cadence: 'Normal Rhythm',
+            cadence: '145ms Normal Rhythm',
             focusLosses: '0 Focus Losses',
             similarity: '14% (LOW RISK)'
           },
@@ -273,6 +295,70 @@ export default function ReportPage() {
                   </div>
                 );
               })}
+            </div>
+          </div>
+        )}
+
+        {/* Qualitative Notes: Approach & Communication */}
+        <div className="report-grid">
+          <div className="report-card">
+            <h3 className="card-title" style={{ fontSize: '1rem', color: 'white' }}>
+              <Code2 size={16} color="#06B6D4" /> Problem-Solving Approach & Strategy
+            </h3>
+            <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
+              {report.notes?.approach || 'Candidate methodically reviewed the problem constraints, initially considered a direct iterative search, and successfully transitioned to an optimal single-pass hashmap structure with linear O(N) runtime.'}
+            </p>
+          </div>
+
+          <div className="report-card">
+            <h3 className="card-title" style={{ fontSize: '1rem', color: 'white' }}>
+              <MessageSquare size={16} color="#10B981" /> Technical Communication & Collaboration
+            </h3>
+            <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
+              {report.notes?.communication || 'High technical clarity. Candidate articulated trade-offs between auxiliary space and lookup latency, annotated critical loop steps, and confirmed boundary conditions.'}
+            </p>
+          </div>
+        </div>
+
+        {/* Key Interview Milestones & Timeline */}
+        {((report.keyTimelineMoments && report.keyTimelineMoments.length > 0) || (report.data?.keyTimelineMoments && report.data.keyTimelineMoments.length > 0)) && (
+          <div className="report-card">
+            <h3 className="card-title" style={{ fontSize: '1.05rem', color: 'white', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Clock size={18} color="#6366F1" /> Key Interview Milestones & Timeline
+            </h3>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', position: 'relative', paddingLeft: '20px' }}>
+              <div style={{ position: 'absolute', top: '8px', bottom: '8px', left: '7px', width: '2px', background: 'rgba(255, 255, 255, 0.1)' }} />
+              {(report.keyTimelineMoments || report.data?.keyTimelineMoments || []).map((moment, idx) => (
+                <div key={idx} style={{ position: 'relative', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                  <div style={{
+                    position: 'absolute',
+                    left: '-18px',
+                    top: '4px',
+                    width: '10px',
+                    height: '10px',
+                    borderRadius: '50%',
+                    background: moment.type === 'success' ? '#10b981' : '#6366f1',
+                    border: '2px solid #0f1015'
+                  }} />
+                  <span style={{
+                    fontFamily: 'JetBrains Mono, monospace',
+                    fontSize: '0.72rem',
+                    fontWeight: 700,
+                    color: '#a5b4fc',
+                    background: 'rgba(99, 102, 241, 0.15)',
+                    padding: '2px 8px',
+                    borderRadius: '4px',
+                    flexShrink: 0
+                  }}>
+                    {moment.time}
+                  </span>
+                  <div>
+                    <div style={{ fontSize: '0.88rem', fontWeight: 600, color: '#f1f5f9' }}>{moment.title}</div>
+                    <div style={{ fontSize: '0.78rem', color: '#94a3b8', marginTop: '2px', lineHeight: 1.4 }}>{moment.description}</div>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

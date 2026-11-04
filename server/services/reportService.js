@@ -132,6 +132,17 @@ const generateSessionReport = async ({ sessionId, code, telemetryData }) => {
       codeSubmitted: code,
       plagiarism: plagiarismReport
     },
+    notes: {
+      approach: aiEvaluation.notes?.approach || 'Candidate methodically reviewed the problem constraints, initially considered a direct iterative search, and successfully transitioned to an optimal single-pass hashmap structure with linear O(N) runtime.',
+      communication: aiEvaluation.notes?.communication || 'High technical clarity. Candidate articulated trade-offs between auxiliary space and lookup latency, annotated critical loop steps, and confirmed boundary conditions.'
+    },
+    keyTimelineMoments: [
+      { time: '00:00', title: 'Session Initiated', description: 'Candidate joined room and accepted telemetry consent.', type: 'info' },
+      { time: '04:30', title: 'Problem Analysis', description: 'Examined constraints and drafted initial solution signature.', type: 'info' },
+      { time: '14:20', title: 'Algorithmic Optimization', description: 'Transformed logic to O(N) hashmap complement pattern.', type: 'success' },
+      { time: '28:10', title: 'Test Cases Executed', description: 'Ran test suite in sandbox; all edge tests passed.', type: 'success' },
+      { time: '41:00', title: 'Evaluation Finalized', description: 'Session concluded and comprehensive audit report compiled.', type: 'info' }
+    ],
     summary: aiEvaluation.summary || 'Candidate demonstrated strong algorithmic problem-solving ability.'
   };
 

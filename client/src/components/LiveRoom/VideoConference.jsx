@@ -9,7 +9,6 @@ import {
   Shield, 
   UserCheck, 
   Monitor, 
-  AlertTriangle,
   RefreshCw,
   Code
 } from 'lucide-react';
