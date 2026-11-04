@@ -6,12 +6,13 @@ import {
   RotateCcw, 
   Video as VideoIcon, 
   Activity, 
-  Clock, 
   Volume2, 
   VolumeX, 
-  AlertTriangle, 
   Layers, 
-  Code2 
+  Code2,
+  Pin,
+  Trash2,
+  Plus
 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
 import CodeEditor from '../components/LiveRoom/CodeEditor';
@@ -92,6 +93,48 @@ export default function PlaybackPage() {
 
   const videoRef = useRef(null);
   const totalDurationSec = 180; // 3 minutes full session
+
+  const [activeSidebarTab, setActiveSidebarTab] = useState('events'); // 'events' | 'notes'
+  const [interviewerNotes, setInterviewerNotes] = useState(() => {
+    try {
+      const saved = localStorage.getItem(`codemeet_notes_${sessionId}`);
+      return saved ? JSON.parse(saved) : [
+        { id: 'n-1', timeSec: 40, text: 'Candidate demonstrated O(N²) brute force before optimizing.', author: 'Lead Interviewer', timestamp: Date.now() - 3600000 },
+        { id: 'n-2', timeSec: 110, text: 'Clean complement computation in single-pass hashmap.', author: 'Lead Interviewer', timestamp: Date.now() - 1800000 }
+      ];
+    } catch {
+      return [];
+    }
+  });
+  const [newNoteText, setNewNoteText] = useState('');
+
+  const handleAddNote = (e) => {
+    e?.preventDefault();
+    if (!newNoteText.trim()) return;
+    const newNote = {
+      id: `note-${Date.now()}`,
+      timeSec: Math.round(currentTimeSec),
+      text: newNoteText.trim(),
+      author: 'Lead Interviewer',
+      timestamp: Date.now()
+    };
+    const updated = [...interviewerNotes, newNote].sort((a, b) => a.timeSec - b.timeSec);
+    setInterviewerNotes(updated);
+    try {
+      localStorage.setItem(`codemeet_notes_${sessionId}`, JSON.stringify(updated));
+    } catch {}
+    setNewNoteText('');
+    toast.success(`Note pinned at ${formatTimestamp(newNote.timeSec)}`);
+  };
+
+  const handleDeleteNote = (id) => {
+    const updated = interviewerNotes.filter(n => n.id !== id);
+    setInterviewerNotes(updated);
+    try {
+      localStorage.setItem(`codemeet_notes_${sessionId}`, JSON.stringify(updated));
+    } catch {}
+    toast.success('Note removed from timeline');
+  };
 
   // Find active snapshot based on currentTimeSec
   const currentSnapshot = EVOLUTION_SNAPSHOTS.slice().reverse().find(s => currentTimeSec >= s.timeSec) || EVOLUTION_SNAPSHOTS[0];
@@ -241,6 +284,32 @@ export default function PlaybackPage() {
                   />
                 );
               })}
+
+              {/* Interviewer Note Pins on Scrubber */}
+              {interviewerNotes.map((note) => {
+                const pct = (note.timeSec / totalDurationSec) * 100;
+                return (
+                  <div 
+                    key={note.id}
+                    title={`📌 [Note @ ${formatTimestamp(note.timeSec)}]: ${note.text}`}
+                    onClick={() => jumpToTime(note.timeSec)}
+                    style={{
+                      position: 'absolute',
+                      left: `${pct}%`,
+                      top: '50%',
+                      transform: 'translate(-50%, -50%)',
+                      width: '12px',
+                      height: '12px',
+                      borderRadius: '50%',
+                      background: '#06B6D4',
+                      border: '2px solid white',
+                      cursor: 'pointer',
+                      boxShadow: '0 0 8px rgba(6,182,212,0.9)',
+                      zIndex: 12
+                    }}
+                  />
+                );
+              })}
             </div>
 
             {/* Playback Controls Bar */}
@@ -325,47 +394,192 @@ export default function PlaybackPage() {
             </div>
           </div>
 
-          {/* Timestamped Timeline Activity Log */}
+          {/* Timestamped Timeline Activity Log & Interviewer Pinned Notes */}
           <div style={{ flex: 1, background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', padding: '14px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            <h4 style={{ margin: '0 0 10px 0', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px', color: '#f1f5f9' }}>
-              <Activity size={15} color="#6366f1" /> Keystroke Event Timeline
-            </h4>
+            {/* Sidebar View Tabs */}
+            <div style={{ display: 'flex', background: 'rgba(255,255,255,0.04)', borderRadius: '8px', padding: '3px', marginBottom: '12px' }}>
+              <button 
+                onClick={() => setActiveSidebarTab('events')}
+                style={{
+                  flex: 1,
+                  background: activeSidebarTab === 'events' ? '#6366f1' : 'transparent',
+                  color: 'white',
+                  border: 'none',
+                  padding: '6px 10px',
+                  borderRadius: '6px',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '5px'
+                }}
+              >
+                <Activity size={13} /> Events ({EVOLUTION_SNAPSHOTS.length})
+              </button>
+              <button 
+                onClick={() => setActiveSidebarTab('notes')}
+                style={{
+                  flex: 1,
+                  background: activeSidebarTab === 'notes' ? '#06b6d4' : 'transparent',
+                  color: 'white',
+                  border: 'none',
+                  padding: '6px 10px',
+                  borderRadius: '6px',
+                  fontSize: '0.75rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '5px'
+                }}
+              >
+                <Pin size={13} /> Pinned Notes ({interviewerNotes.length})
+              </button>
+            </div>
 
-            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px', paddingRight: '4px' }}>
-              {EVOLUTION_SNAPSHOTS.map((snap, idx) => {
-                const isPassed = currentTimeSec >= snap.timeSec;
-                return (
-                  <div
-                    key={idx}
-                    onClick={() => jumpToTime(snap.timeSec)}
+            {activeSidebarTab === 'events' ? (
+              <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px', paddingRight: '4px' }}>
+                {EVOLUTION_SNAPSHOTS.map((snap, idx) => {
+                  const isPassed = currentTimeSec >= snap.timeSec;
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => jumpToTime(snap.timeSec)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: '8px 10px',
+                        background: isPassed ? 'rgba(99,102,241,0.1)' : 'rgba(255,255,255,0.02)',
+                        borderLeft: `3px solid ${isPassed ? '#6366f1' : '#334155'}`,
+                        borderRadius: '4px',
+                        cursor: 'pointer',
+                        fontSize: '0.78rem',
+                        transition: 'all 0.15s'
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontWeight: 600, color: isPassed ? 'white' : '#94a3b8' }}>
+                          {snap.label}
+                        </div>
+                        <div style={{ fontSize: '0.7rem', color: '#64748b' }}>
+                          {snap.event}
+                        </div>
+                      </div>
+                      <span style={{ fontSize: '0.72rem', color: isPassed ? '#6366f1' : '#64748b', fontFamily: 'monospace', fontWeight: 600 }}>
+                        {formatTimestamp(snap.timeSec)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+                {/* Form to Pin Note at Current Timestamp */}
+                <form onSubmit={handleAddNote} style={{ display: 'flex', gap: '6px', marginBottom: '12px' }}>
+                  <input 
+                    type="text"
+                    value={newNoteText}
+                    onChange={(e) => setNewNoteText(e.target.value)}
+                    placeholder={`Note at ${formatTimestamp(currentTimeSec)}...`}
                     style={{
+                      flex: 1,
+                      background: 'rgba(255,255,255,0.06)',
+                      border: '1px solid rgba(255,255,255,0.12)',
+                      borderRadius: '6px',
+                      padding: '6px 10px',
+                      color: 'white',
+                      fontSize: '0.78rem',
+                      outline: 'none'
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    style={{
+                      background: '#06b6d4',
+                      border: 'none',
+                      borderRadius: '6px',
+                      color: 'white',
+                      padding: '6px 12px',
+                      fontSize: '0.75rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '8px 10px',
-                      background: isPassed ? 'rgba(99,102,241,0.1)' : 'rgba(255,255,255,0.02)',
-                      borderLeft: `3px solid ${isPassed ? '#6366f1' : '#334155'}`,
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                      fontSize: '0.78rem',
-                      transition: 'all 0.15s'
+                      gap: '4px'
                     }}
                   >
-                    <div>
-                      <div style={{ fontWeight: 600, color: isPassed ? 'white' : '#94a3b8' }}>
-                        {snap.label}
+                    <Plus size={14} /> Pin
+                  </button>
+                </form>
+
+                {/* Notes List */}
+                <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px', paddingRight: '4px' }}>
+                  {interviewerNotes.map((note) => (
+                    <div 
+                      key={note.id}
+                      style={{
+                        background: 'rgba(6, 182, 212, 0.08)',
+                        borderLeft: '3px solid #06b6d4',
+                        borderRadius: '6px',
+                        padding: '8px 10px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '4px'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <button
+                          onClick={() => jumpToTime(note.timeSec)}
+                          style={{
+                            background: 'rgba(6, 182, 212, 0.15)',
+                            border: 'none',
+                            color: '#38bdf8',
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            fontFamily: 'monospace',
+                            borderRadius: '4px',
+                            padding: '2px 6px',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '3px'
+                          }}
+                          title="Jump player to note timestamp"
+                        >
+                          <Pin size={10} /> {formatTimestamp(note.timeSec)}
+                        </button>
+                        <button
+                          onClick={() => handleDeleteNote(note.id)}
+                          style={{
+                            background: 'transparent',
+                            border: 'none',
+                            color: '#ef4444',
+                            cursor: 'pointer',
+                            padding: '2px',
+                            opacity: 0.7
+                          }}
+                          title="Delete note"
+                        >
+                          <Trash2 size={12} />
+                        </button>
                       </div>
-                      <div style={{ fontSize: '0.7rem', color: '#64748b' }}>
-                        {snap.event}
-                      </div>
+                      <span style={{ fontSize: '0.78rem', color: '#e2e8f0', lineHeight: 1.4 }}>
+                        {note.text}
+                      </span>
                     </div>
-                    <span style={{ fontSize: '0.72rem', color: isPassed ? '#6366f1' : '#64748b', fontFamily: 'monospace', fontWeight: 600 }}>
-                      {formatTimestamp(snap.timeSec)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+                  ))}
+                  {interviewerNotes.length === 0 && (
+                    <div style={{ textAlign: 'center', color: '#64748b', fontSize: '0.75rem', marginTop: '20px' }}>
+                      No interviewer notes pinned yet. Pause or scrub to any second to pin an observation.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

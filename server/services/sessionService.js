@@ -3,7 +3,7 @@ const { sendSessionInviteEmail, sendSessionReminderEmail } = require('../utils/e
 const { generateGoogleCalendarUrl, generateIcsPayload } = require('./calendarService');
 
 const getUserSessions = async (userId) => {
-  return await Session.find({ createdBy: userId }).sort({ createdAt: -1 });
+  return await Session.find({ createdBy: userId, isDeleted: { $ne: true } }).sort({ createdAt: -1 });
 };
 
 const createSession = async (sessionData, userId) => {
@@ -89,8 +89,17 @@ const deleteSession = async (sessionId, userId) => {
     throw error;
   }
 
-  await Session.findByIdAndDelete(sessionId);
-  return { message: 'Session removed successfully' };
+  // Recoverable soft-delete per privacy & safety policy
+  session.isDeleted = true;
+  session.status = 'archived';
+  session.deletedAt = new Date();
+  await session.save();
+
+  return { 
+    message: 'Session data soft-deleted and archived successfully', 
+    isDeleted: true,
+    sessionId: session._id 
+  };
 };
 
 const sendSessionReminder = async (sessionId, userId) => {

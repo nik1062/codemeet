@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Code2, Play, ShieldCheck, Clock, Users, ArrowLeft, Sparkles, Activity, Settings, GitBranch, Mic } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import toast from 'react-hot-toast';
@@ -39,6 +39,15 @@ export default function LiveRoomPage() {
   const sessionMode = isInterviewMode ? 'Interview' : 'Practice';
   const [aiErrorToExplain, setAiErrorToExplain] = useState('');
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(false);
+  const [hasConsented, setHasConsented] = useState(() => {
+    return localStorage.getItem(`codemeet_consent_${sessionId}`) === 'true';
+  });
+
+  const handleAcceptConsent = () => {
+    localStorage.setItem(`codemeet_consent_${sessionId}`, 'true');
+    setHasConsented(true);
+    toast.success('Consent accepted. Connecting to live session...');
+  };
 
   const handleExplainError = (errorMsg) => {
     if (isInterviewMode) return;
@@ -575,6 +584,97 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
         </div>
       )}
       
+      {/* Candidate Pre-Join Consent Modal */}
+      {!hasConsented && (
+        <div 
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(3, 7, 18, 0.88)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '20px'
+          }}
+        >
+          <div 
+            style={{
+              background: '#0f1015',
+              border: '1px solid rgba(99, 102, 241, 0.35)',
+              borderRadius: '16px',
+              padding: '28px',
+              maxWidth: '560px',
+              width: '100%',
+              boxShadow: '0 16px 48px rgba(0,0,0,0.7)',
+              color: 'white'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+              <div style={{ background: 'rgba(99, 102, 241, 0.15)', padding: '8px', borderRadius: '8px' }}>
+                <ShieldCheck size={24} color="#6366f1" />
+              </div>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>Candidate Assessment Consent</h2>
+                <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Session #{sessionId} • Technical Integrity & Privacy Policy</span>
+              </div>
+            </div>
+
+            <p style={{ fontSize: '0.85rem', color: '#cbd5e1', lineHeight: 1.6, marginBottom: '16px' }}>
+              Before proceeding to the live collaborative coding studio, please review and accept the session observation parameters:
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '22px' }}>
+              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <span style={{ fontSize: '1rem' }}>📹</span>
+                <div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Camera & Microphone Streaming</div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Real-time peer-to-peer audio/video for interviewer communication. You may toggle device state at any time.</div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <span style={{ fontSize: '1rem' }}>🛡️</span>
+                <div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Privacy-First Behavioral Telemetry</div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Non-invasive keystroke timing, cadence, paste metrics, and window focus tracking (IEEE IJCB 2024). <strong>We never record typed characters or passwords.</strong></div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <span style={{ fontSize: '1rem' }}>⏪</span>
+                <div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Keystroke DVR Replay</div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Timestamped code delta playback enables interviewers to review algorithmic problem-solving steps.</div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontStyle: 'italic', marginBottom: '20px', borderLeft: '2px solid #6366f1', paddingLeft: '8px' }}>
+              Advisory Notice: All automated behavioral telemetry signals are strictly human-assistive. Final assessment decisions are made by human interviewers.
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+              <button 
+                onClick={() => navigate('/dashboard')}
+                className="btn-icon-text secondary"
+                style={{ padding: '8px 18px' }}
+              >
+                Decline & Leave
+              </button>
+              <button 
+                onClick={handleAcceptConsent}
+                className="btn-run"
+                style={{ padding: '8px 22px', fontSize: '0.85rem' }}
+              >
+                I Understand & Accept (Join Session)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Floating Toggle for AI Sidebar if in Practice Mode */}
       {sessionMode !== 'Interview' && !isAiSidebarOpen && (
         <button 
