@@ -3,9 +3,18 @@ import Editor from '@monaco-editor/react';
 import * as Y from 'yjs';
 import { WebsocketProvider } from 'y-websocket';
 import { MonacoBinding } from 'y-monaco';
-// import { initVimMode } from 'monaco-vim';
+import { Eye } from 'lucide-react';
 
-export default function CodeEditor({ roomId = 'demo', language, defaultValue, editorRefCallback, theme = 'vs-dark', vimMode = false, sessionMode }) {
+export default function CodeEditor({ 
+  roomId = 'demo', 
+  language, 
+  defaultValue, 
+  editorRefCallback, 
+  theme = 'vs-dark', 
+  vimMode = false, 
+  sessionMode,
+  readOnly = false 
+}) {
   const editorRef = useRef(null);
   const providerRef = useRef(null);
   const bindingRef = useRef(null);
@@ -29,8 +38,11 @@ export default function CodeEditor({ roomId = 'demo', language, defaultValue, ed
   useEffect(() => {
     if (!editorRef.current) return;
     
+    // Update readOnly status dynamically on editor instance
+    editorRef.current.updateOptions({ readOnly: !!readOnly });
+
     // If in Practice mode, add AI code-review suggestions
-    if (sessionMode !== 'Interview') {
+    if (sessionMode !== 'Interview' && !readOnly) {
       decorationsRef.current = editorRef.current.deltaDecorations(decorationsRef.current, [
         {
           range: new window.monaco.Range(8, 1, 8, 1),
@@ -45,27 +57,29 @@ export default function CodeEditor({ roomId = 'demo', language, defaultValue, ed
         }
       ]);
     } else {
-      // Clear decorations if moving to Interview mode
       decorationsRef.current = editorRef.current.deltaDecorations(decorationsRef.current, []);
     }
-  }, [sessionMode]);
+  }, [sessionMode, readOnly]);
 
   const handleEditorDidMount = (editor, monaco) => {
     editorRef.current = editor;
     if (editorRefCallback) editorRefCallback(editor);
     
-    // Format on save (Item 8)
+    // Format on save
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
-      editor.getAction('editor.action.formatDocument').run();
+      if (!readOnly) {
+        editor.getAction('editor.action.formatDocument')?.run();
+      }
     });
     
     // Initialize Yjs
     const ydoc = new Y.Doc();
     ydocRef.current = ydoc;
 
-    // Connect to websocket (stub endpoint for now)
+    // Connect to websocket (y-websocket shared provider)
+    const wsUrl = import.meta.env.VITE_WS_URL || 'ws://localhost:1234';
     const provider = new WebsocketProvider(
-      'ws://localhost:1234',
+      wsUrl,
       `codemeet-room-${roomId}`,
       ydoc
     );
@@ -82,7 +96,6 @@ export default function CodeEditor({ roomId = 'demo', language, defaultValue, ed
     );
     bindingRef.current = binding;
     
-    // Initialize Vim mode if enabled
     updateVimMode(editor, vimMode);
   };
 
@@ -90,13 +103,6 @@ export default function CodeEditor({ roomId = 'demo', language, defaultValue, ed
     if (vimModeRef.current) {
       vimModeRef.current.dispose();
       vimModeRef.current = null;
-    }
-    
-    if (isVimEnabled && editor) {
-      const statusBarNode = document.getElementById('vim-statusbar');
-      if (statusBarNode) {
-        // vimModeRef.current = initVimMode(editor, statusBarNode);
-      }
     }
   };
 
@@ -116,8 +122,30 @@ export default function CodeEditor({ roomId = 'demo', language, defaultValue, ed
   }, []);
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ flex: 1, position: 'relative' }}>
+    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      {readOnly && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 20,
+          background: 'rgba(245, 158, 11, 0.95)',
+          color: '#0f172a',
+          padding: '6px 16px',
+          fontSize: '0.78rem',
+          fontWeight: 700,
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.3)'
+        }}>
+          <Eye size={15} />
+          <span>OBSERVER MODE (VIEW ONLY): Your cursor and edits are disabled by the interview panel.</span>
+        </div>
+      )}
+
+      <div style={{ flex: 1, position: 'relative', marginTop: readOnly ? '32px' : '0' }}>
         <Editor
           height="100%"
           theme={theme}
@@ -126,6 +154,7 @@ export default function CodeEditor({ roomId = 'demo', language, defaultValue, ed
           beforeMount={handleEditorWillMount}
           onMount={handleEditorDidMount}
           options={{
+            readOnly: !!readOnly,
             fontSize: 14,
             fontFamily: 'JetBrains Mono, monospace',
             minimap: { enabled: true },

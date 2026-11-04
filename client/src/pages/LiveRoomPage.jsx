@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Code2, Play, ShieldCheck, Clock, Users, ArrowLeft, Sparkles, Activity, Settings, GitBranch, Mic } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import toast from 'react-hot-toast';
@@ -10,6 +10,7 @@ import ConsolePanel from '../components/LiveRoom/ConsolePanel';
 import EditorSettingsModal from '../components/LiveRoom/EditorSettingsModal';
 import AIChatSidebar from '../components/LiveRoom/AIChatSidebar';
 import { attachBehaviorTracker } from '../utils/behaviorTracker';
+import { attachBehaviorTrackerV2 } from '../utils/behaviorTrackerV2';
 import useRoomStore from '../store/useRoomStore';
 import './LiveRoom.css';
 
@@ -20,16 +21,59 @@ export default function LiveRoomPage() {
   const [language, setLanguage] = useState('python');
   
   // Zustand Store
-  const { isInterviewMode, setInterviewMode, participants, connectionStatus, setConnectionStatus, addParticipant } = useRoomStore();
+  const { 
+    isInterviewMode, 
+    setInterviewMode, 
+    currentRole, 
+    setCurrentRole, 
+    canEdit, 
+    setCanEdit, 
+    participants, 
+    setParticipants, 
+    connectionStatus, 
+    setConnectionStatus, 
+    addParticipant, 
+    updateParticipant 
+  } = useRoomStore();
   
   const sessionMode = isInterviewMode ? 'Interview' : 'Practice';
   const [aiErrorToExplain, setAiErrorToExplain] = useState('');
   const [isAiSidebarOpen, setIsAiSidebarOpen] = useState(false);
+  const [hasConsented, setHasConsented] = useState(() => {
+    return localStorage.getItem(`codemeet_consent_${sessionId}`) === 'true';
+  });
+
+  const handleAcceptConsent = () => {
+    localStorage.setItem(`codemeet_consent_${sessionId}`, 'true');
+    setHasConsented(true);
+    toast.success('Consent accepted. Connecting to live session...');
+  };
 
   const handleExplainError = (errorMsg) => {
     if (isInterviewMode) return;
     setAiErrorToExplain(errorMsg);
     setIsAiSidebarOpen(true);
+  };
+
+  const handleToggleParticipantEdit = (targetId, newCanEdit) => {
+    updateParticipant(targetId, { canEdit: newCanEdit });
+    if (socketRef.current) {
+      socketRef.current.emit('update-participant-permission', {
+        targetSocketId: targetId,
+        canEdit: newCanEdit
+      });
+    }
+    toast.success(newCanEdit ? 'Granted code edit permissions' : 'Observer locked to View-Only mode');
+  };
+
+  const handleToggleParticipantMute = (targetId, newMuted) => {
+    updateParticipant(targetId, { isMuted: newMuted });
+    if (socketRef.current) {
+      socketRef.current.emit('update-participant-permission', {
+        targetSocketId: targetId,
+        isMuted: newMuted
+      });
+    }
   };
 
   // Real-time Socket.io Room Join
@@ -48,10 +92,28 @@ export default function LiveRoomPage() {
       auth: { token: token || '' },
       transports: ['websocket', 'polling']
     });
+    socketRef.current = socket;
 
     socket.on('connect', () => {
       setConnectionStatus('connected');
-      socket.emit('join-room', { roomId: sessionId, user });
+      socket.emit('join-room', { 
+        roomId: sessionId, 
+        user: user ? { ...user, role: currentRole } : { name: 'Lead Interviewer', role: currentRole }
+      });
+    });
+
+    socket.on('participants-update', (updatedList) => {
+      if (Array.isArray(updatedList) && updatedList.length > 0) {
+        setParticipants(updatedList);
+      }
+    });
+
+    socket.on('permission-changed', ({ canEdit: newEdit, role: newRole }) => {
+      if (newEdit !== undefined) setCanEdit(newEdit);
+      if (newRole) setCurrentRole(newRole);
+      toast(newEdit ? 'Code edit permissions granted' : 'Observer view-only mode active', {
+        icon: newEdit ? '✏️' : '🔒'
+      });
     });
 
     socket.on('disconnect', () => {
@@ -64,6 +126,7 @@ export default function LiveRoomPage() {
 
     return () => {
       socket.disconnect();
+      socketRef.current = null;
     };
   }, [sessionId, setConnectionStatus]);
   
@@ -114,17 +177,46 @@ export default function LiveRoomPage() {
   };
   const [terminalOutput, setTerminalOutput] = useState('');
   const [testResults, setTestResults] = useState(null);
+  const [sandboxInfo, setSandboxInfo] = useState({ isReal: false, badgeText: 'Sandbox: demo mode' });
+
+  // Query sandbox configuration status honestly from backend
+  useEffect(() => {
+    const apiBase = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
+    fetch(`${apiBase}/api/execute/status`)
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.badgeText) {
+          setSandboxInfo(data);
+        }
+      })
+      .catch(() => {
+        setSandboxInfo({ isReal: false, badgeText: 'Sandbox: demo mode' });
+      });
+  }, []);
   
   const editorRef = useRef(null);
+  const socketRef = useRef(null);
+  const telemetryCleanupRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (telemetryCleanupRef.current) {
+        telemetryCleanupRef.current();
+      }
+    };
+  }, []);
 
   const handleRunCode = async () => {
     setIsRunning(true);
-    setTerminalOutput('Executing code in isolated Docker container...');
+    const isReal = sandboxInfo.isReal;
+    const modeDesc = isReal ? 'isolated container' : 'in-memory simulation (demo mode)';
+    setTerminalOutput(`Executing code via ${modeDesc}...`);
 
     try {
       const currentCode = editorRef.current ? editorRef.current.getValue() : '';
+      const apiBase = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
       
-      const response = await fetch('http://localhost:5000/api/execute', {
+      const response = await fetch(`${apiBase}/api/execute`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -138,11 +230,12 @@ export default function LiveRoomPage() {
       const data = await response.json();
       setIsRunning(false);
 
+      const prefix = isReal ? '[Container Sandbox]' : '[Mock Sandbox (Demo Mode)]';
       if (data.stderr) {
-        setTerminalOutput(`[Docker Sandbox stderr]: Execution failed.\n${data.stderr}\nStatus: ${data.status?.description}`);
+        setTerminalOutput(`${prefix} Execution failed:\n${data.stderr}\nStatus: ${data.status?.description || 'Error'}`);
         setTestResults(null);
       } else {
-        setTerminalOutput(`[Docker Sandbox stdout]: Execution successful.\n${data.stdout}\nStatus: ${data.status?.description}`);
+        setTerminalOutput(`${prefix} Execution successful:\n${data.stdout}\nStatus: ${data.status?.description || 'Accepted'}`);
         setTestResults([
           { id: 1, name: 'Test Case 1: Standard Input', status: 'PASS', time: '12ms' },
           { id: 2, name: 'Test Case 2: Negative Numbers', status: 'PASS', time: '8ms' },
@@ -211,16 +304,53 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
 
         {/* Right Controls */}
         <div className="header-right">
+          {/* Active Perspective Switcher for Testing / Demonstrations */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.06)', padding: '3px 8px', borderRadius: '6px' }}>
+            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>My Role:</span>
+            <select
+              value={currentRole}
+              onChange={(e) => {
+                const newR = e.target.value;
+                setCurrentRole(newR);
+                toast.success(`Active perspective set to: ${newR.toUpperCase()}`);
+              }}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: currentRole === 'observer' ? '#f59e0b' : currentRole === 'candidate' ? '#10b981' : '#6366f1',
+                fontWeight: 700,
+                fontSize: '0.72rem',
+                cursor: 'pointer',
+                outline: 'none',
+                textTransform: 'capitalize'
+              }}
+            >
+              <option value="interviewer" style={{ background: '#0f172a', color: '#6366f1' }}>Interviewer (Lead)</option>
+              <option value="candidate" style={{ background: '#0f172a', color: '#10b981' }}>Candidate (Coder)</option>
+              <option value="observer" style={{ background: '#0f172a', color: '#f59e0b' }}>Observer (View Only)</option>
+            </select>
+          </div>
+
           <button 
-            onClick={() => addParticipant({ id: Date.now(), name: `Observer ${participants.length + 1}`, role: 'Observer' })}
+            onClick={() => {
+              const count = participants.length + 1;
+              const isObserver = count % 2 === 1;
+              addParticipant({ 
+                id: `p-${Date.now()}`, 
+                name: isObserver ? `Observer Panelist ${count}` : `Co-Interviewer ${count}`, 
+                role: isObserver ? 'observer' : 'interviewer',
+                canEdit: !isObserver 
+              });
+              toast.success(`Added ${isObserver ? 'Observer (View-Only)' : 'Co-Interviewer'} to room`);
+            }}
             className="btn-icon-text secondary"
             style={{ fontSize: '0.75rem', padding: '4px 8px' }}
           >
-            + Invite Mock
+            + Add Participant
           </button>
           <div className="status-pill">
-            <Users size={14} color="#06B6D4" /> {Math.max(2, participants.length + 2)} Connected
-            <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Multiple Roles)</span>
+            <Users size={14} color="#06B6D4" /> {Math.max(2, participants.length)} Connected
+            <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Multi-Track Grid)</span>
           </div>
           <button 
             onClick={async () => {
@@ -307,7 +437,14 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
           </div>
 
           {/* WebRTC Video Box */}
-          <VideoConference roomToken={null} serverUrl={null} participants={participants} />
+          <VideoConference 
+            roomToken={null} 
+            serverUrl={null} 
+            participants={participants} 
+            onToggleParticipantEdit={handleToggleParticipantEdit}
+            onToggleParticipantMute={handleToggleParticipantMute}
+            currentUserRole={currentRole}
+          />
         </div>
 
         {/* Center Panel: Collaborative Code Editor & Execution Terminal */}
@@ -331,6 +468,25 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
                     <option value="javascript">JavaScript (Node.js)</option>
                     <option value="java">Java 17</option>
                   </select>
+                  {/* Sandbox Mode Honest Status Badge */}
+                  <span 
+                    style={{
+                      fontSize: '0.68rem',
+                      fontWeight: 700,
+                      padding: '2px 8px',
+                      borderRadius: '4px',
+                      background: sandboxInfo.isReal ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
+                      color: sandboxInfo.isReal ? '#10b981' : '#f59e0b',
+                      border: `1px solid ${sandboxInfo.isReal ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)'}`,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '5px'
+                    }}
+                    title={sandboxInfo.isReal ? 'Real isolated Docker/Judge0 sandbox' : 'In-memory deterministic simulator (Demo Mode)'}
+                  >
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: sandboxInfo.isReal ? '#10b981' : '#f59e0b' }} />
+                    {sandboxInfo.badgeText || (sandboxInfo.isReal ? 'Sandbox: real' : 'Sandbox: demo mode')}
+                  </span>
                 </>
               )}
             </div>
@@ -364,9 +520,17 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
                 roomId={sessionId}
                 language={language}
                 defaultValue={defaultSnippet}
+                readOnly={!canEdit}
                 editorRefCallback={(ed) => {
                   editorRef.current = ed;
-                  attachBehaviorTracker(ed, sessionId);
+                  if (telemetryCleanupRef.current) {
+                    telemetryCleanupRef.current();
+                  }
+                  if (import.meta.env.VITE_TELEMETRY_V2 === 'true') {
+                    telemetryCleanupRef.current = attachBehaviorTrackerV2(ed, sessionId, () => socketRef.current);
+                  } else {
+                    telemetryCleanupRef.current = attachBehaviorTracker(ed, sessionId);
+                  }
                 }}
                 theme={theme}
                 vimMode={vimMode}
@@ -420,6 +584,97 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
         </div>
       )}
       
+      {/* Candidate Pre-Join Consent Modal */}
+      {!hasConsented && (
+        <div 
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(3, 7, 18, 0.88)',
+            backdropFilter: 'blur(8px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 9999,
+            padding: '20px'
+          }}
+        >
+          <div 
+            style={{
+              background: '#0f1015',
+              border: '1px solid rgba(99, 102, 241, 0.35)',
+              borderRadius: '16px',
+              padding: '28px',
+              maxWidth: '560px',
+              width: '100%',
+              boxShadow: '0 16px 48px rgba(0,0,0,0.7)',
+              color: 'white'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
+              <div style={{ background: 'rgba(99, 102, 241, 0.15)', padding: '8px', borderRadius: '8px' }}>
+                <ShieldCheck size={24} color="#6366f1" />
+              </div>
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>Candidate Assessment Consent</h2>
+                <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Session #{sessionId} • Technical Integrity & Privacy Policy</span>
+              </div>
+            </div>
+
+            <p style={{ fontSize: '0.85rem', color: '#cbd5e1', lineHeight: 1.6, marginBottom: '16px' }}>
+              Before proceeding to the live collaborative coding studio, please review and accept the session observation parameters:
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '22px' }}>
+              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <span style={{ fontSize: '1rem' }}>📹</span>
+                <div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Camera & Microphone Streaming</div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Real-time peer-to-peer audio/video for interviewer communication. You may toggle device state at any time.</div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <span style={{ fontSize: '1rem' }}>🛡️</span>
+                <div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Privacy-First Behavioral Telemetry</div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Non-invasive keystroke timing, cadence, paste metrics, and window focus tracking (IEEE IJCB 2024). <strong>We never record typed characters or passwords.</strong></div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <span style={{ fontSize: '1rem' }}>⏪</span>
+                <div>
+                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Keystroke DVR Replay</div>
+                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Timestamped code delta playback enables interviewers to review algorithmic problem-solving steps.</div>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontStyle: 'italic', marginBottom: '20px', borderLeft: '2px solid #6366f1', paddingLeft: '8px' }}>
+              Advisory Notice: All automated behavioral telemetry signals are strictly human-assistive. Final assessment decisions are made by human interviewers.
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px' }}>
+              <button 
+                onClick={() => navigate('/dashboard')}
+                className="btn-icon-text secondary"
+                style={{ padding: '8px 18px' }}
+              >
+                Decline & Leave
+              </button>
+              <button 
+                onClick={handleAcceptConsent}
+                className="btn-run"
+                style={{ padding: '8px 22px', fontSize: '0.85rem' }}
+              >
+                I Understand & Accept (Join Session)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Floating Toggle for AI Sidebar if in Practice Mode */}
       {sessionMode !== 'Interview' && !isAiSidebarOpen && (
         <button 

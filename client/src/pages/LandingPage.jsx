@@ -1,493 +1,719 @@
 import React, { useState, useEffect, useRef } from 'react';
-import './LandingPage.css';
 import { Link } from 'react-router-dom';
-
-// 3D Tilt Wrapper Component
-const TiltCard = ({ children, className }) => {
-  const cardRef = useRef(null);
-  const [style, setStyle] = useState({});
-
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
-    const rotateX = ((y - centerY) / centerY) * -10; // max 10 deg
-    const rotateY = ((x - centerX) / centerX) * 10;
-    
-    setStyle({
-      transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`,
-      transition: 'none'
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setStyle({
-      transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)',
-      transition: 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)'
-    });
-  };
-
-  return (
-    <div 
-      ref={cardRef} 
-      className={className} 
-      onMouseMove={handleMouseMove} 
-      onMouseLeave={handleMouseLeave}
-      style={{...style, willChange: 'transform', transformStyle: 'preserve-3d'}}
-    >
-      {children}
-    </div>
-  );
-};
+import { 
+  Code2, 
+  Activity, 
+  ShieldCheck, 
+  FileText, 
+  Play, 
+  Layers, 
+  Video, 
+  Edit3, 
+  Clock, 
+  Database, 
+  Cpu, 
+  CheckCircle2, 
+  AlertTriangle, 
+  Menu, 
+  X, 
+  ArrowRight, 
+  RotateCcw,
+  Sparkles
+} from 'lucide-react';
+import toast from 'react-hot-toast';
+import './LandingPage.css';
 
 export default function LandingPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeRole, setActiveRole] = useState('candidate');
-  const [sandboxCode, setSandboxCode] = useState('function greet() {\n  return "Hire me!";\n}');
-  const [sandboxOutput, setSandboxOutput] = useState('');
-  const [activeFaq, setActiveFaq] = useState(null);
 
+  // Interactive Anti-Cheat Demo State
+  const [demoText, setDemoText] = useState(
+`// Paste any snippet into this candidate scratchpad to test live telemetry
+function solveTwoSum(nums, target) {
+  // Try pasting a block of code from anywhere...
+}`
+  );
+  const [demoIntegrityScore, setDemoIntegrityScore] = useState(100);
+  const [demoPasteLogs, setDemoPasteLogs] = useState([]);
+  const [demoKeystrokes, setDemoKeystrokes] = useState(74);
+
+  // SVG Pipeline Animation Refs
   const pipelineRef = useRef(null);
-  const nodeStackRef = useRef(null);
-  const nodeXRef = useRef(null);
-  const nodeShieldRef = useRef(null);
+  const nodeEditorRef = useRef(null);
+  const nodeTelemetryRef = useRef(null);
+  const nodeReportRef = useRef(null);
   const beamGlowRef = useRef(null);
   const beamCoreRef = useRef(null);
-  const splashRef = useRef(null);
   const gradientRef = useRef(null);
 
-  const toggleMobileMenu = () => setMobileMenuOpen(!mobileMenuOpen);
-
-  const runSandbox = () => {
-    setSandboxOutput('Running...');
-    setTimeout(() => {
-      setSandboxOutput('> Code Executed Successfully.\n> Output: "Hire me!"\n> AI Anti-Cheat: 0 anomalies detected.');
-    }, 800);
-  };
-
-  const toggleFaq = (index) => {
-    setActiveFaq(activeFaq === index ? null : index);
-  };
-
-  // Scroll Reveal Hook
+  // Pipeline Beam Animation via requestAnimationFrame
   useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('revealed');
-        }
-      });
-    }, { threshold: 0.1, rootMargin: "0px 0px -50px 0px" });
+    // Respect prefers-reduced-motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
 
-    document.querySelectorAll('.reveal-up').forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
-  }, []);
-
-  // Menu lock
-  useEffect(() => {
-    if (mobileMenuOpen) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = 'auto';
-    return () => { document.body.style.overflow = 'auto'; };
-  }, [mobileMenuOpen]);
-
-  // Beam animation loop
-  useEffect(() => {
     let animFrame;
-    let lastStateChange = performance.now();
-    let state = 'p1';
+    let startTime = performance.now();
 
     const updatePath = () => {
-      if (!pipelineRef.current || !nodeStackRef.current || !nodeXRef.current || !nodeShieldRef.current) return;
+      if (!pipelineRef.current || !nodeEditorRef.current || !nodeTelemetryRef.current || !nodeReportRef.current) return;
       const pRect = pipelineRef.current.getBoundingClientRect();
-      const sRect = nodeStackRef.current.getBoundingClientRect();
-      const xRect = nodeXRef.current.getBoundingClientRect();
-      const shRect = nodeShieldRef.current.getBoundingClientRect();
-      const startX = sRect.left + sRect.width / 2 - pRect.left;
-      const startY = sRect.top + sRect.height / 2 - pRect.top;
-      const midX = xRect.left + xRect.width / 2 - pRect.left;
-      const midY = xRect.top + xRect.height / 2 - pRect.top;
-      const endX = shRect.left + shRect.width / 2 - pRect.left;
-      const endY = shRect.top + shRect.height / 2 - pRect.top;
-      const d = `M ${startX},${startY} L ${midX},${midY} L ${endX},${endY}`;
-      if (beamGlowRef.current) beamGlowRef.current.setAttribute('d', d);
-      if (beamCoreRef.current) beamCoreRef.current.setAttribute('d', d);
+      const n1 = nodeEditorRef.current.getBoundingClientRect();
+      const n2 = nodeTelemetryRef.current.getBoundingClientRect();
+      const n3 = nodeReportRef.current.getBoundingClientRect();
+
+      const x1 = n1.left + n1.width / 2 - pRect.left;
+      const y1 = n1.top + n1.height / 2 - pRect.top;
+      const x2 = n2.left + n2.width / 2 - pRect.left;
+      const y2 = n2.top + n2.height / 2 - pRect.top;
+      const x3 = n3.left + n3.width / 2 - pRect.left;
+      const y3 = n3.top + n3.height / 2 - pRect.top;
+
+      const pathData = `M ${x1},${y1} L ${x2},${y2} L ${x3},${y3}`;
+      if (beamGlowRef.current) beamGlowRef.current.setAttribute('d', pathData);
+      if (beamCoreRef.current) beamCoreRef.current.setAttribute('d', pathData);
     };
 
     updatePath();
     window.addEventListener('resize', updatePath);
 
-    const loop = (time) => {
-      const elapsed = time - lastStateChange;
-      let percentage = 0;
+    const animateBeam = (now) => {
+      const elapsed = (now - startTime) % 2400; // 2.4s cycle
+      const progress = elapsed / 2400; // 0 to 1
 
-      if (state === 'p1') {
-        percentage = (elapsed / 800) * 0.5;
-        if (percentage < 0.4) nodeStackRef.current?.classList.add('active');
-        else nodeStackRef.current?.classList.remove('active');
-        if (elapsed >= 800) {
-          state = 'splash'; lastStateChange = time;
-          if (beamGlowRef.current) beamGlowRef.current.style.opacity = '0';
-          if (beamCoreRef.current) beamCoreRef.current.style.opacity = '0';
-          splashRef.current?.classList.add('animate');
-        }
-      } else if (state === 'splash') {
-        if (elapsed >= 800) {
-          state = 'p2'; lastStateChange = time;
-          splashRef.current?.classList.remove('animate');
-          if (beamGlowRef.current) beamGlowRef.current.style.opacity = '0.6';
-          if (beamCoreRef.current) beamCoreRef.current.style.opacity = '1';
-        }
-      } else if (state === 'p2') {
-        percentage = 0.5 + (elapsed / 800) * 0.5;
-        if (percentage > 0.6) nodeShieldRef.current?.classList.add('active');
-        else nodeShieldRef.current?.classList.remove('active');
-        if (elapsed >= 800) {
-          state = 'idle'; lastStateChange = time;
-          nodeShieldRef.current?.classList.remove('active');
-          if (beamGlowRef.current) beamGlowRef.current.style.opacity = '0';
-          if (beamCoreRef.current) beamCoreRef.current.style.opacity = '0';
-        }
-      } else if (state === 'idle') {
-        if (elapsed >= 1000) {
-          state = 'p1'; lastStateChange = time;
-          if (beamGlowRef.current) beamGlowRef.current.style.opacity = '0.6';
-          if (beamCoreRef.current) beamCoreRef.current.style.opacity = '1';
-        }
+      if (gradientRef.current) {
+        const center = progress * 100;
+        gradientRef.current.setAttribute('x1', `${Math.max(0, center - 15)}%`);
+        gradientRef.current.setAttribute('x2', `${Math.min(100, center + 15)}%`);
       }
 
-      if (gradientRef.current && (state === 'p1' || state === 'p2')) {
-        const center = percentage * 100;
-        gradientRef.current.setAttribute('x1', `${center - 5}%`);
-        gradientRef.current.setAttribute('x2', `${center + 5}%`);
-        gradientRef.current.setAttribute('y1', '0%');
-        gradientRef.current.setAttribute('y2', '0%');
+      // Highlight active node depending on beam position
+      if (progress < 0.33) {
+        nodeEditorRef.current?.classList.add('active');
+        nodeTelemetryRef.current?.classList.remove('active');
+        nodeReportRef.current?.classList.remove('active');
+      } else if (progress < 0.66) {
+        nodeEditorRef.current?.classList.remove('active');
+        nodeTelemetryRef.current?.classList.add('active');
+        nodeReportRef.current?.classList.remove('active');
+      } else {
+        nodeEditorRef.current?.classList.remove('active');
+        nodeTelemetryRef.current?.classList.remove('active');
+        nodeReportRef.current?.classList.add('active');
       }
-      animFrame = requestAnimationFrame(loop);
+
+      animFrame = requestAnimationFrame(animateBeam);
     };
 
-    animFrame = requestAnimationFrame(loop);
-    return () => { window.removeEventListener('resize', updatePath); cancelAnimationFrame(animFrame); };
+    animFrame = requestAnimationFrame(animateBeam);
+
+    return () => {
+      window.removeEventListener('resize', updatePath);
+      cancelAnimationFrame(animFrame);
+    };
   }, []);
 
-  const faqs = [
-    { q: "How does the Behavioral Anti-Cheat work?", a: "Our proprietary engine passively monitors keystrokes, paste-burst events, and browser tab switches. It analyzes this telemetry to build a behavioral profile and flags anomalies without requiring invasive spyware or screen-recording plugins." },
-    { q: "What programming languages are supported?", a: "The Live Code Editor supports over 20+ languages including Python, JavaScript, TypeScript, Java, C++, Go, and Rust. All languages come with full syntax highlighting and standard library sandboxed execution." },
-    { q: "Can I use this for candidate practice sessions?", a: "Yes! CodeMeet AI has a dedicated Candidate Prep mode where developers can practice against an AI Mock Interviewer that provides real-time feedback and hints." },
-    { q: "Is the video conferencing built-in?", a: "Absolutely. CodeMeet uses a custom WebRTC integration to provide sub-100ms latency video and audio directly within the coding environment, ensuring you never need to use external tools like Zoom or Teams." }
-  ];
+  // Handle Demo Paste
+  const handleDemoPaste = (e) => {
+    const pastedText = e.clipboardData ? e.clipboardData.getData('text') : '';
+    const charCount = pastedText.length;
+    const lines = pastedText.split('\n').length;
+
+    if (charCount > 5) {
+      const penalty = Math.min(35, Math.max(10, Math.round(charCount / 4)));
+      setDemoIntegrityScore(prev => Math.max(25, prev - penalty));
+      
+      const newLog = {
+        id: Date.now(),
+        chars: charCount,
+        lines,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      };
+      setDemoPasteLogs(prev => [newLog, ...prev.slice(0, 4)]);
+      toast.error(`Paste detected: ${charCount} chars (+${lines} lines). Integrity score updated.`);
+    }
+  };
+
+  const resetDemo = () => {
+    setDemoIntegrityScore(100);
+    setDemoPasteLogs([]);
+    setDemoKeystrokes(74);
+    setDemoText(
+`// Paste any snippet into this candidate scratchpad to test live telemetry
+function solveTwoSum(nums, target) {
+  // Try pasting a block of code from anywhere...
+}`
+    );
+    toast.success('Anti-cheat demo sandbox reset to 100%');
+  };
 
   return (
-    <div className="xero-landing">
-      {/* NAVBAR */}
-      <nav className="nav-container reveal-up">
-        <span className="nav-logo">CodeMeet AI</span>
-        <div className={`nav-menu ${mobileMenuOpen ? 'active' : ''}`}>
-          <ul className="nav-links">
-            <li><a href="#features">Platform</a></li>
-            <li><a href="#solutions">Solutions</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-          </ul>
-          <div className="nav-actions">
-            <Link to="/login" className="btn-login">Login</Link>
-            <Link to="/signup" className="btn-signup">Sign Up</Link>
+    <div className="landing-wrapper">
+      {/* ========================================================
+          1. NAVBAR
+      ======================================================== */}
+      <header className="landing-nav" role="banner">
+        <Link to="/" className="nav-brand-group" aria-label="CodeMeet AI Home">
+          <div className="brand-badge">
+            <Code2 size={18} />
+          </div>
+          <span>CodeMeet AI</span>
+        </Link>
+
+        <nav className="nav-links-desktop" aria-label="Primary Navigation">
+          <a href="#preview" className="nav-link-item">Live Room</a>
+          <a href="#problems" className="nav-link-item">Why CodeMeet</a>
+          <a href="#features" className="nav-link-item">Features</a>
+          <a href="#demo" className="nav-link-item">Anti-Cheat Demo</a>
+          <a href="#how-it-works" className="nav-link-item">How It Works</a>
+          <a href="#tech" className="nav-link-item">Architecture</a>
+        </nav>
+
+        <div className="nav-actions-group">
+          <Link to="/login" className="nav-pill-login">Sign In</Link>
+          <Link to="/signup" className="nav-pill-signup">Get Started</Link>
+        </div>
+
+        <button 
+          className="mobile-hamburger-btn" 
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
+          aria-expanded={mobileMenuOpen}
+        >
+          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </header>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="mobile-nav-drawer" role="navigation" aria-label="Mobile Navigation">
+          <a href="#preview" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Live Room</a>
+          <a href="#problems" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Why CodeMeet</a>
+          <a href="#features" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Features</a>
+          <a href="#demo" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Anti-Cheat Demo</a>
+          <a href="#how-it-works" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>How It Works</a>
+          <a href="#tech" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Architecture</a>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+            <Link to="/login" className="nav-pill-login" style={{ flex: 1, textAlign: 'center' }}>Sign In</Link>
+            <Link to="/signup" className="nav-pill-signup" style={{ flex: 1, textAlign: 'center' }}>Get Started</Link>
           </div>
         </div>
-        <button className={`menu-toggle ${mobileMenuOpen ? 'active' : ''}`} onClick={toggleMobileMenu}>
-          <span></span><span></span>
-        </button>
-      </nav>
+      )}
 
-      {/* HERO SECTION */}
-      <section className="hero-card reveal-up">
-        <div className="hero-grid"></div>
-        <div className="icon-pipeline" ref={pipelineRef}>
-          <svg className="beam-svg">
+      {/* ========================================================
+          2. HERO SECTION
+      ======================================================== */}
+      <section className="hero-section" id="hero">
+        <div className="hero-ambient-grid" aria-hidden="true" />
+        <div className="hero-gradient-arc" aria-hidden="true" />
+
+        <div className="hero-pill-badge">
+          <Sparkles size={14} color="#6366F1" />
+          <span>Real-Time Concurrency + Passive Behavioral Telemetry</span>
+        </div>
+
+        <h1 className="hero-headline">
+          Interviews you can <span>actually trust</span>
+        </h1>
+
+        <p className="hero-subtext">
+          Enterprise technical assessment environment pairing sub-50ms CRDT code synchronization and LiveKit WebRTC video with deterministic keystroke DVR replay and automated AI rubric evaluation.
+        </p>
+
+        <div className="hero-cta-group">
+          <Link to="/sessions/create" className="btn-hero-primary">
+            Create a Session
+            <ArrowRight size={16} />
+          </Link>
+          <Link to="/room/demo" className="btn-hero-secondary">
+            <Play size={15} />
+            View Demo Room
+          </Link>
+        </div>
+
+        {/* Animated Pipeline (Editor → Telemetry → Report) */}
+        <div className="pipeline-container" ref={pipelineRef} aria-label="Assessment Pipeline Architecture">
+          <svg className="pipeline-svg-canvas" aria-hidden="true">
             <defs>
-              <filter id="glow">
-                <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
-                <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
               <linearGradient id="beam-gradient" gradientUnits="userSpaceOnUse" ref={gradientRef}>
-                <stop offset="0%" stopColor="#b04090" stopOpacity="0" />
-                <stop offset="20%" stopColor="#b04090" stopOpacity="0.8" />
-                <stop offset="50%" stopColor="#fff" stopOpacity="1" />
-                <stop offset="80%" stopColor="#c8a0e0" stopOpacity="0.8" />
-                <stop offset="100%" stopColor="#c8a0e0" stopOpacity="0" />
+                <stop offset="0%" stopColor="#6366F1" stopOpacity="0" />
+                <stop offset="50%" stopColor="#06B6D4" stopOpacity="1" />
+                <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
               </linearGradient>
+              <filter id="beam-glow">
+                <feGaussianBlur stdDeviation="3" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
-            <path ref={beamGlowRef} stroke="url(#beam-gradient)" strokeWidth="2" filter="url(#glow)" opacity="0.6" fill="none" />
-            <path ref={beamCoreRef} stroke="url(#beam-gradient)" strokeWidth="0.8" fill="none" />
+            <path ref={beamGlowRef} stroke="url(#beam-gradient)" strokeWidth="3" filter="url(#beam-glow)" fill="none" opacity="0.8" />
+            <path ref={beamCoreRef} stroke="#FFFFFF" strokeWidth="1" fill="none" opacity="0.9" />
           </svg>
 
-          <div className="icon-node node-light-right" id="node-stack" ref={nodeStackRef}>
-            <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-          </div>
-          <div className="pipeline-line"></div>
-          <div className="center-wrapper">
-            <div className="splash" ref={splashRef}></div>
-            <div className="icon-node-center" id="node-x" ref={nodeXRef}>
-              <svg viewBox="0 0 40 40"><path d="M 12,8 L 18,8 L 28,32 L 22,32 Z M 28,8 L 22,8 L 12,32 L 18,32 Z" /></svg>
+          <div className="pipeline-node" ref={nodeEditorRef}>
+            <div className="pipeline-node-icon">
+              <Code2 size={22} color="#6366F1" />
             </div>
+            <span className="pipeline-node-label">CRDT Editor</span>
           </div>
-          <div className="pipeline-line right"></div>
-          <div className="icon-node node-light-left" id="node-shield" ref={nodeShieldRef}>
-            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
-          </div>
-        </div>
 
-        <div className="hero-content">
-          <h1 className="hero-heading">
-            The intelligent way to
-            <strong>evaluate developers</strong>
-          </h1>
-          <p className="hero-sub">
-            Fully managed technical interviews with real-time CRDT code syncing, behavioral anti-cheat, and AI-powered executive reports.
-          </p>
-          <Link to="/signup" className="btn-cta">Start Free Trial</Link>
+          <div className="pipeline-node" ref={nodeTelemetryRef}>
+            <div className="pipeline-node-icon">
+              <Activity size={22} color="#06B6D4" />
+            </div>
+            <span className="pipeline-node-label">Telemetry Sentinel</span>
+          </div>
+
+          <div className="pipeline-node" ref={nodeReportRef}>
+            <div className="pipeline-node-icon">
+              <ShieldCheck size={22} color="#10B981" />
+            </div>
+            <span className="pipeline-node-label">Integrity Report</span>
+          </div>
         </div>
       </section>
 
-      {/* BRANDS ROW */}
-      <div className="brands reveal-up">
-        <div className="brand-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" /><path fill="var(--bg)" d="M8 9h8v2H8zm0 4h6v2H8z" /></svg>Expedia</div>
-        <div className="brand-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4" /><circle cx="5" cy="16" r="3.5" /><circle cx="19" cy="16" r="3.5" /></svg>asana</div>
-        <div className="brand-item"><svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none"><polyline points="4 8 20 8" /><polyline points="8 12 16 12" /><polyline points="4 16 20 16" /></svg>zenefits</div>
-        <div className="brand-item"><svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none"><circle cx="15.5" cy="8.5" r="2.5" fill="currentColor" stroke="none" /><circle cx="8.5" cy="8.5" r="2" /><path d="M10 9l4 0" /></svg>HubSp<span className="hubspot-dot"></span>t</div>
-        <div className="brand-item"><svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" fill="none"><circle cx="12" cy="12" r="9" /><path d="M12 3v18 M3 12h18 M6 6l12 12 M6 18L18 6" /></svg>loom</div>
-      </div>
-
-      {/* 1. INTERACTIVE SANDBOX SECTION */}
-      <section className="interactive-sandbox reveal-up" id="features">
-        <div className="section-header">
-          <h2>Code in the fastest environment</h2>
-          <p>Our sub-100ms Monaco editor syncs faster than human perception. Try it out right now.</p>
-        </div>
-        <div className="sandbox-wrapper">
-          <TiltCard className="sandbox-mac">
-            <div className="mac-header">
-              <span className="dot red"></span><span className="dot yellow"></span><span className="dot green"></span>
-              <div className="mac-title">live-room.js - CodeMeet AI</div>
-            </div>
-            <div className="mac-body">
-              <div className="line-numbers">1<br/>2<br/>3<br/>4</div>
-              <textarea 
-                className="code-input" 
-                value={sandboxCode}
-                onChange={(e) => setSandboxCode(e.target.value)}
-                spellCheck="false"
-              />
-            </div>
-            <div className="mac-footer">
-              <button onClick={runSandbox} className="btn-run">▶ Run Code</button>
-            </div>
-            {sandboxOutput && (
-              <div className="sandbox-console">
-                <pre>{sandboxOutput}</pre>
+      {/* ========================================================
+          3. PRODUCT PREVIEW (LIVE ROOM MOCK)
+      ======================================================== */}
+      <section className="preview-section" id="preview">
+        <div className="preview-browser-frame">
+          {/* Header Toolbar */}
+          <div className="preview-top-toolbar">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ef4444' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#f59e0b' }} />
+                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981' }} />
               </div>
-            )}
-          </TiltCard>
+              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>
+                Session #204 — SDE-2 Algorithms
+              </span>
+              <span style={{ fontSize: '0.7rem', color: '#10b981', background: 'rgba(16,185,129,0.12)', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                Interview Mode
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontSize: '0.78rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Clock size={14} color="#6366f1" /> 42:15 remaining
+              </span>
+              <span style={{ fontSize: '0.72rem', color: '#06b6d4', background: 'rgba(6,182,212,0.1)', padding: '3px 8px', borderRadius: '4px', fontWeight: 600 }}>
+                ● Connected (WS)
+              </span>
+            </div>
+          </div>
+
+          {/* Studio Body */}
+          <div className="preview-studio-body">
+            {/* Left Dock: Video & Telemetry */}
+            <div className="preview-left-dock">
+              {/* Interviewer Tile */}
+              <div className="preview-video-tile">
+                <span style={{ fontSize: '0.72rem', color: '#f8fafc', fontWeight: 600 }}>Sarah (Lead Interviewer)</span>
+                <span style={{ position: 'absolute', bottom: '6px', left: '6px', fontSize: '0.62rem', background: 'rgba(99,102,241,0.2)', color: '#6366f1', padding: '1px 5px', borderRadius: '3px', fontWeight: 700 }}>
+                  Host
+                </span>
+              </div>
+
+              {/* Candidate Tile */}
+              <div className="preview-video-tile">
+                <span style={{ fontSize: '0.72rem', color: '#f8fafc', fontWeight: 600 }}>Alex (Candidate)</span>
+                <span style={{ position: 'absolute', bottom: '6px', left: '6px', fontSize: '0.62rem', background: 'rgba(16,185,129,0.2)', color: '#10b981', padding: '1px 5px', borderRadius: '3px', fontWeight: 700 }}>
+                  Coder
+                </span>
+              </div>
+
+              {/* Telemetry Indicator */}
+              <div style={{ background: '#111422', borderRadius: '8px', padding: '10px 12px', border: '1px solid rgba(255,255,255,0.06)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Cadence</span>
+                  <span style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: 600 }}>310 CPM</span>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Integrity Score</span>
+                  <span style={{ fontSize: '0.75rem', color: '#6366f1', fontWeight: 700 }}>96%</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Main Editor View */}
+            <div className="preview-editor-view">
+              <div className="preview-editor-header">
+                <span>solution.py</span>
+                <span>Python 3.10 • UTF-8</span>
+              </div>
+
+              <pre className="preview-code-content">
+{`def two_sum(nums: list[int], target: int) -> list[int]:
+    hashmap = {} # O(1) average lookup
+    for i, num in enumerate(nums):
+        complement = target - num
+        if complement in hashmap:
+            return [hashmap[complement], i]
+        hashmap[num] = i
+    return []
+
+# Unit test execution
+print(two_sum([2, 7, 11, 15], 9)) # Expected: [0, 1]`}
+              </pre>
+
+              <div className="preview-terminal-dock">
+                <span style={{ color: '#10b981', fontWeight: 600 }}>[Sandbox stdout]</span> Execution successful. Tests passed: 3/3 (12ms)
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* 2. DUAL ROLE TOGGLE */}
-      <section className="toggle-section reveal-up" id="solutions">
-        <div className="section-header">
-          <h2>One platform. Dual power.</h2>
-          <p>Built for engineering leaders to hire, and for candidates to shine.</p>
+      {/* ========================================================
+          4. PROBLEM SECTION (3 CARDS)
+      ======================================================== */}
+      <section className="problem-section" id="problems">
+        <div className="section-title-wrap">
+          <div className="section-eyebrow">The Hiring Dilemma</div>
+          <h2 className="section-heading-h2">Why technical recruitment is broken</h2>
+          <p className="section-sub-desc">
+            Post-ChatGPT technical evaluation requires authentic cognitive visibility, not static pass/fail quizzes.
+          </p>
         </div>
-        <div className="role-switcher">
-          <div className="switcher-bg" style={{ left: activeRole === 'candidate' ? '4px' : 'calc(50% - 4px)' }}></div>
-          <button 
-            className={activeRole === 'candidate' ? 'active candidate' : ''} 
-            onClick={() => setActiveRole('candidate')}>
-            For Candidates
-          </button>
-          <button 
-            className={activeRole === 'interviewer' ? 'active interviewer' : ''} 
-            onClick={() => setActiveRole('interviewer')}>
-            For Interviewers
-          </button>
+
+        <div className="problem-cards-grid">
+          <div className="problem-card">
+            <div className="problem-icon-wrap">
+              <Layers size={22} />
+            </div>
+            <h3>Tool Fragmentation</h3>
+            <p>
+              Interviewers juggle Zoom for video, CoderPad for code, Miro for whiteboarding, and spreadsheets for scoring. Context switching introduces fatigue and fragmented assessment records.
+            </p>
+          </div>
+
+          <div className="problem-card">
+            <div className="problem-icon-wrap">
+              <AlertTriangle size={22} />
+            </div>
+            <h3>AI-Assisted Malpractice</h3>
+            <p>
+              Candidates can prompt LLMs on secondary screens and paste full working solutions in seconds. Traditional platforms only evaluate static code outcomes, missing unauthorized generation.
+            </p>
+          </div>
+
+          <div className="problem-card">
+            <div className="problem-icon-wrap">
+              <FileText size={22} />
+            </div>
+            <h3>Subjective & Unauditable</h3>
+            <p>
+              Manual scorecards vary wildly across interviewers due to personal bias and interviewer fatigue. Once an interview ends, hiring committees lack any granular record of how code actually formulated.
+            </p>
+          </div>
         </div>
-        <div className={`role-content ${activeRole}`}>
-          {activeRole === 'candidate' ? (
-            <div className="role-grid">
-              <TiltCard className="r-card">
-                <h3>Practice Studio</h3>
-                <p>Run mock interviews against an AI agent that speaks, hints, and evaluates you just like a real human.</p>
-              </TiltCard>
-              <TiltCard className="r-card">
-                <h3>Resume Gap Matcher</h3>
-                <p>Upload your resume alongside a job description to instantly find keyword gaps and create a study plan.</p>
-              </TiltCard>
+      </section>
+
+      {/* ========================================================
+          5. FEATURE BENTO GRID (6 CARDS)
+      ======================================================== */}
+      <section className="bento-section" id="features">
+        <div className="section-title-wrap">
+          <div className="section-eyebrow">Enterprise Core</div>
+          <h2 className="section-heading-h2">Engineered from first principles</h2>
+          <p className="section-sub-desc">
+            Every layer of CodeMeet AI was constructed to guarantee concurrency, security, and objective assessment.
+          </p>
+        </div>
+
+        <div className="bento-grid">
+          {/* Card 1 */}
+          <div className="bento-card">
+            <div className="bento-icon-badge">
+              <Code2 size={22} />
+            </div>
+            <h3>Real-Time CRDT Sync</h3>
+            <p>
+              Monaco Editor bound to Yjs Conflict-free Replicated Data Types. Every character operation carries Lamport timestamps, mathematically guaranteeing convergence with sub-50ms latency.
+            </p>
+          </div>
+
+          {/* Card 2 */}
+          <div className="bento-card">
+            <div className="bento-icon-badge">
+              <Video size={22} />
+            </div>
+            <h3>LiveKit WebRTC Video</h3>
+            <p>
+              Native multi-track video and audio calling powered by LiveKit Selective Forwarding Units (SFU). Keeps client upload bandwidth flat regardless of room participant count.
+            </p>
+          </div>
+
+          {/* Card 3 */}
+          <div className="bento-card">
+            <div className="bento-icon-badge">
+              <Edit3 size={22} />
+            </div>
+            <h3>System Design Whiteboard</h3>
+            <p>
+              Synchronized vector diagramming canvas via Excalidraw. Sketch distributed microservices, database schemas, and load-balancer topologies alongside the code editor.
+            </p>
+          </div>
+
+          {/* Card 4 */}
+          <div className="bento-card">
+            <div className="bento-icon-badge">
+              <Activity size={22} />
+            </div>
+            <h3>Anti-Cheat Telemetry</h3>
+            <p>
+              Passive interaction analysis (Kundu et al., IEEE IJCB 2024). Monitors typing cadence velocity anomalies (&gt;800 CPM), paste payload bursts, and window blur switches with zero invasive spyware.
+            </p>
+          </div>
+
+          {/* Card 5 */}
+          <div className="bento-card">
+            <div className="bento-icon-badge">
+              <Clock size={22} />
+            </div>
+            <h3>Keystroke DVR Replay</h3>
+            <p>
+              Character delta time-travel engine. Compresses a 1-hour interview into ~80 KB of JSON deltas, allowing timeline scrubbing at 0.5x to 5x synchronized with candidate video.
+            </p>
+          </div>
+
+          {/* Card 6 */}
+          <div className="bento-card">
+            <div className="bento-icon-badge">
+              <ShieldCheck size={22} />
+            </div>
+            <h3>AI Rubrics & Plagiarism</h3>
+            <p>
+              Automated evaluation against custom weighted interviewer rubrics (Correctness, Modularity, Big-O) alongside 3-line structural sliding window plagiarism scanning.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          6. INTERACTIVE ANTI-CHEAT DEMO
+      ======================================================== */}
+      <section className="anticheat-demo-section" id="demo">
+        <div className="section-title-wrap">
+          <div className="section-eyebrow">Interactive Telemetry Sandbox</div>
+          <h2 className="section-heading-h2">Test the anti-cheat engine live</h2>
+          <p className="section-sub-desc">
+            Copy code from another tab and paste it into the sandbox below. Watch the passive sentinel detect the payload and adjust the integrity score in real time.
+          </p>
+        </div>
+
+        <div className="demo-sandbox-card">
+          {/* Metrics bar */}
+          <div className="demo-metrics-bar">
+            <div className="demo-metric-box">
+              <div className="demo-metric-title">Integrity Score</div>
+              <div className="demo-metric-value" style={{ color: demoIntegrityScore >= 80 ? '#10b981' : demoIntegrityScore >= 60 ? '#f59e0b' : '#ef4444' }}>
+                {demoIntegrityScore}%
+              </div>
+            </div>
+
+            <div className="demo-metric-box">
+              <div className="demo-metric-title">Paste Events Flagged</div>
+              <div className="demo-metric-value" style={{ color: demoPasteLogs.length > 0 ? '#f59e0b' : '#10b981' }}>
+                {demoPasteLogs.length} Events
+              </div>
+            </div>
+
+            <div className="demo-metric-box">
+              <div className="demo-metric-title">Interaction Keystrokes</div>
+              <div className="demo-metric-value" style={{ color: '#06b6d4' }}>
+                {demoKeystrokes} Keys
+              </div>
+            </div>
+          </div>
+
+          {/* Live Alert Banner */}
+          {demoPasteLogs.length > 0 ? (
+            <div className="demo-alert-banner warning">
+              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <AlertTriangle size={15} />
+                <span><strong>Assistive Flag:</strong> Paste detected: {demoPasteLogs[0].chars} chars (+{demoPasteLogs[0].lines} lines) at {demoPasteLogs[0].time}</span>
+              </span>
+              <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Telemetry V2</span>
             </div>
           ) : (
-            <div className="role-grid">
-              <TiltCard className="r-card">
-                <h3>Biometric Anti-Cheat</h3>
-                <p>Passive tracking of paste-bursts, tab-switches, and typing cadence. Keep interviews fair without invasive spyware.</p>
-              </TiltCard>
-              <TiltCard className="r-card">
-                <h3>AI Executive Reports</h3>
-                <p>Get a beautiful 1-page summary evaluating time complexity, code cleanliness, and problem-solving speed.</p>
-              </TiltCard>
+            <div className="demo-alert-banner clean">
+              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <CheckCircle2 size={15} />
+                <span>Normal typing cadence active. No unauthorized burst injections detected.</span>
+              </span>
+              <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Clean Signal</span>
             </div>
           )}
-        </div>
-      </section>
 
-      {/* 3. HOW IT WORKS PIPELINE */}
-      <section className="timeline-section reveal-up">
-        <div className="section-header">
-          <h2>From invite to hire in 3 steps</h2>
-        </div>
-        <div className="timeline-container">
-          <div className="t-step">
-            <div className="t-icon">1</div>
-            <div className="t-text">
-              <h3>Generate Session</h3>
-              <p>Create a unique interview room link in 2 seconds.</p>
-            </div>
+          {/* Textarea */}
+          <div className="demo-textarea-container">
+            <textarea
+              className="demo-code-textarea"
+              value={demoText}
+              onChange={(e) => {
+                setDemoText(e.target.value);
+                setDemoKeystrokes(k => k + 1);
+              }}
+              onPaste={handleDemoPaste}
+              spellCheck="false"
+              aria-label="Interactive Candidate Code Scratchpad"
+            />
           </div>
-          <div className="t-line"></div>
-          <div className="t-step">
-            <div className="t-icon">2</div>
-            <div className="t-text">
-              <h3>Collaborate & Code</h3>
-              <p>Jump into a WebRTC video call with real-time code sync.</p>
-            </div>
-          </div>
-          <div className="t-line"></div>
-          <div className="t-step">
-            <div className="t-icon">3</div>
-            <div className="t-text">
-              <h3>Review AI Report</h3>
-              <p>Make data-driven hiring decisions instantly after the session ends.</p>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 4. TESTIMONIAL MARQUEE & GLOBAL MAP */}
-      <section className="marquee-section reveal-up">
-        {/* Global Map Background Element */}
-        <div className="global-map-bg"></div>
-        <div className="marquee-wrapper">
-          <div className="marquee-content">
-            <div className="t-card">"CodeMeet AI's anti-cheat caught things we've been missing for years." <br/>— <span>Sarah, VP of Eng</span></div>
-            <div className="t-card">"The sub-100ms editor sync actually feels like pair programming locally." <br/>— <span>David, Staff Engineer</span></div>
-            <div className="t-card">"We cut our technical screening time by 40% using the AI Executive Reports." <br/>— <span>Elena, Tech Recruiter</span></div>
-            <div className="t-card">"Best platform for running system design mock interviews with peers." <br/>— <span>Alex, SDE-2</span></div>
-            <div className="t-card">"CodeMeet AI's anti-cheat caught things we've been missing for years." <br/>— <span>Sarah, VP of Eng</span></div>
-            <div className="t-card">"The sub-100ms editor sync actually feels like pair programming locally." <br/>— <span>David, Staff Engineer</span></div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. PRICING TIERS */}
-      <section className="pricing-section reveal-up" id="pricing">
-        <div className="section-header">
-          <h2>Simple, transparent pricing</h2>
-          <p>Start for free. Upgrade when you're ready to scale your team.</p>
-        </div>
-        <div className="pricing-grid">
-          <TiltCard className="p-card">
-            <div className="p-badge">Candidate</div>
-            <h3>Community</h3>
-            <div className="price">$0<span>/mo</span></div>
-            <ul>
-              <li>✓ Basic Practice Studio</li>
-              <li>✓ Resume Gap Matcher</li>
-              <li>✓ P2P Mock Interviews</li>
-              <li>✗ Advanced Anti-Cheat</li>
-            </ul>
-            <Link to="/signup" className="btn-secondary w-full">Join Free</Link>
-          </TiltCard>
-          
-          <TiltCard className="p-card pro-card">
-            <div className="p-badge highlight">Most Popular</div>
-            <h3>Pro Recruiter</h3>
-            <div className="price">$49<span>/mo</span></div>
-            <ul>
-              <li>✓ Everything in Free</li>
-              <li>✓ Sub-100ms Live Editor</li>
-              <li>✓ Biometric Anti-Cheat</li>
-              <li>✓ 100 AI Reports/mo</li>
-            </ul>
-            <Link to="/signup" className="btn-cta w-full" style={{textAlign: 'center'}}>Start 14-Day Trial</Link>
-          </TiltCard>
-          
-          <TiltCard className="p-card">
-            <div className="p-badge">Enterprise</div>
-            <h3>Organization</h3>
-            <div className="price">Custom</div>
-            <ul>
-              <li>✓ Unlimited Sessions</li>
-              <li>✓ ATS Integrations</li>
-              <li>✓ Custom Question Banks</li>
-              <li>✓ Dedicated Support Agent</li>
-            </ul>
-            <a href="#" className="btn-secondary w-full" style={{textAlign: 'center', display: 'block'}}>Contact Sales</a>
-          </TiltCard>
-        </div>
-      </section>
-
-      {/* 6. FAQ ACCORDION */}
-      <section className="faq-section reveal-up">
-        <div className="section-header">
-          <h2>Frequently Asked Questions</h2>
-          <p>Everything you need to know about the product and billing.</p>
-        </div>
-        <div className="faq-container">
-          {faqs.map((faq, index) => (
-            <div 
-              key={index} 
-              className={`faq-item ${activeFaq === index ? 'active' : ''}`}
-              onClick={() => toggleFaq(index)}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
+            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+              *Assistive Telemetry Signal — Does not constitute an automated final verdict.
+            </span>
+            <button 
+              onClick={resetDemo} 
+              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', padding: '6px 14px', borderRadius: '6px', fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
             >
-              <div className="faq-question">
-                {faq.q}
-                <span className="faq-icon">{activeFaq === index ? '−' : '+'}</span>
-              </div>
-              <div className="faq-answer">
-                <p>{faq.a}</p>
-              </div>
-            </div>
-          ))}
+              <RotateCcw size={13} /> Reset Sandbox
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="footer reveal-up">
-        <div className="footer-content">
-          <div className="footer-brand">
-            <span className="nav-logo">CodeMeet AI</span>
-            <p>The standard for technical evaluation.</p>
+      {/* ========================================================
+          7. HOW IT WORKS (4 STEPS)
+      ======================================================== */}
+      <section className="how-section" id="how-it-works">
+        <div className="section-title-wrap">
+          <div className="section-eyebrow">Interview Lifecycle</div>
+          <h2 className="section-heading-h2">From schedule to scorecard in 4 steps</h2>
+          <p className="section-sub-desc">
+            A frictionless single-page flow designed for high-velocity engineering recruitment.
+          </p>
+        </div>
+
+        <div className="how-steps-row">
+          <div className="how-step-card">
+            <div className="step-num-badge">01</div>
+            <h3>Create Session</h3>
+            <p>Select role templates (DSA, Frontend, Backend) and configure weighted evaluation rubrics in seconds.</p>
           </div>
-          <div className="footer-links">
-            <div className="link-col">
-              <h4>Product</h4>
-              <a href="#">IDE Engine</a>
-              <a href="#">Anti-Cheat</a>
-              <a href="#">Pricing</a>
+
+          <div className="how-step-card">
+            <div className="step-num-badge">02</div>
+            <h3>Zero-Install Join</h3>
+            <p>Candidate and interviewers join via browser link with dual-token authentication and LiveKit WebRTC video.</p>
+          </div>
+
+          <div className="how-step-card">
+            <div className="step-num-badge">03</div>
+            <h3>Collaborative Code</h3>
+            <p>Pair-program in Monaco editor with sub-50ms CRDT sync, sandboxed code execution, and Excalidraw whiteboards.</p>
+          </div>
+
+          <div className="how-step-card">
+            <div className="step-num-badge">04</div>
+            <h3>Report & Replay</h3>
+            <p>Receive AI rubric scorecards, token-based plagiarism analysis, and keystroke-by-keystroke DVR time-travel replay.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          8. TECH STACK ROW
+      ======================================================== */}
+      <section className="techstack-section" id="tech">
+        <div className="section-title-wrap">
+          <div className="section-eyebrow">Engineering Under the Hood</div>
+          <h2 className="section-heading-h2">Built on modern distributed infrastructure</h2>
+          <p className="section-sub-desc">
+            Zero proprietary lock-in. Powered by proven open-source concurrency and multimedia libraries.
+          </p>
+        </div>
+
+        <div className="tech-chips-grid">
+          <div className="tech-chip">
+            <Cpu size={14} color="#6366f1" />
+            <span>Yjs (CRDT Concurrency)</span>
+          </div>
+          <div className="tech-chip">
+            <Video size={14} color="#06B6D4" />
+            <span>LiveKit (WebRTC SFU)</span>
+          </div>
+          <div className="tech-chip">
+            <Code2 size={14} color="#3b82f6" />
+            <span>Monaco Editor (VS Code Engine)</span>
+          </div>
+          <div className="tech-chip">
+            <Edit3 size={14} color="#10b981" />
+            <span>Excalidraw (Vector Canvas)</span>
+          </div>
+          <div className="tech-chip">
+            <Database size={14} color="#f59e0b" />
+            <span>MongoDB Atlas</span>
+          </div>
+          <div className="tech-chip">
+            <ShieldCheck size={14} color="#ef4444" />
+            <span>Zod Schema Validation</span>
+          </div>
+          <div className="tech-chip">
+            <Layers size={14} color="#8b5cf6" />
+            <span>Socket.io Real-Time Signaling</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================
+          9. FINAL CTA & FOOTER
+      ======================================================== */}
+      <section className="final-cta-section">
+        <div className="final-cta-box">
+          <h2>Ready to elevate your engineering hiring?</h2>
+          <p>
+            Conduct tamper-evident technical interviews with collaborative real-time code synchronization and automated AI evaluation.
+          </p>
+          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <Link to="/sessions/create" className="btn-hero-primary">
+              Create a Session
+              <ArrowRight size={16} />
+            </Link>
+            <Link to="/login" className="btn-hero-secondary">
+              Sign In to Workspace
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <footer className="landing-footer" role="contentinfo">
+        <div className="footer-top">
+          <div className="footer-meta">
+            <div className="nav-brand-group">
+              <div className="brand-badge">
+                <Code2 size={16} />
+              </div>
+              <span>CodeMeet AI</span>
             </div>
-            <div className="link-col">
-              <h4>Resources</h4>
-              <a href="#">Documentation</a>
-              <a href="#">Blog</a>
-              <a href="#">System Status</a>
+            <p>Enterprise collaborative interview and assessment platform with anti-cheat telemetry and keystroke DVR replay.</p>
+          </div>
+
+          <div className="footer-links-row">
+            <div className="footer-col">
+              <h4>Platform</h4>
+              <Link to="/sessions/create">Create Session</Link>
+              <Link to="/room/demo">Demo Room</Link>
+              <Link to="/questions">Question Bank</Link>
             </div>
-            <div className="link-col">
-              <h4>Legal</h4>
-              <a href="#">Privacy Policy</a>
-              <a href="#">Terms of Service</a>
+            <div className="footer-col">
+              <h4>Organization</h4>
+              <Link to="/org">Team Management</Link>
+              <Link to="/analytics">Analytics Dashboard</Link>
+              <Link to="/login">Workspace Login</Link>
             </div>
           </div>
         </div>
+
         <div className="footer-bottom">
-          &copy; 2026 CodeMeet AI. All rights reserved.
+          <span>&copy; 2026 CodeMeet AI. All rights reserved. Final Year Project Capstone.</span>
+          <span>Linear Obsidian Slate • JetBrains Mono</span>
         </div>
       </footer>
     </div>

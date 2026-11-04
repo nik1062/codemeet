@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { getSessions } from '../api/sessions';
+import { getSessions, deleteSession } from '../api/sessions';
 import './Dashboard.css';
 
 export default function DashboardPage() {
@@ -10,6 +10,23 @@ export default function DashboardPage() {
   const [sessions, setSessions] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterDate, setFilterDate] = useState('');
+  const [sessionToDelete, setSessionToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const confirmDeleteSession = async () => {
+    if (!sessionToDelete) return;
+    try {
+      setIsDeleting(true);
+      await deleteSession(sessionToDelete._id);
+      setSessions(prev => prev.filter(s => s._id !== sessionToDelete._id));
+      toast.success('Session archived and soft-deleted successfully');
+      setSessionToDelete(null);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Failed to delete session');
+    } finally {
+      setIsDeleting(false);
+    }
+  };
 
   const toggleTheme = () => {
     document.documentElement.classList.toggle('light');
@@ -38,6 +55,7 @@ export default function DashboardPage() {
           <Link to="/sessions/create" className="nav-tab">New Session</Link>
           <Link to="/questions" className="nav-tab">Question Bank</Link>
           <Link to="/analytics" className="nav-tab">Analytics</Link>
+          <Link to="/org" className="nav-tab">Team & Org</Link>
           <Link to="/profile/me" className="nav-tab">Profile</Link>
         </div>
       </div>
@@ -189,6 +207,14 @@ export default function DashboardPage() {
                     toast.success('Link copied to clipboard!');
                   }}>Copy Link</button>
                   <Link to={`/room/${session._id}`} className="btn-primary">Start Now</Link>
+                  <button 
+                    className="btn-secondary" 
+                    style={{ color: '#ef4444', borderColor: 'rgba(239, 68, 68, 0.3)' }}
+                    onClick={() => setSessionToDelete(session)}
+                    title="Soft-delete session data"
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             ))}
@@ -277,6 +303,64 @@ export default function DashboardPage() {
         {roleParam === 'admin' && renderAdminView()}
         {roleParam === 'candidate' && renderCandidateView()}
       </main>
+
+      {/* Soft-Delete Session Confirmation Modal */}
+      {sessionToDelete && (
+        <div 
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0, 0, 0, 0.75)',
+            backdropFilter: 'blur(6px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100,
+            padding: '16px'
+          }}
+          onClick={() => setSessionToDelete(null)}
+        >
+          <div 
+            style={{
+              background: '#0f1015',
+              border: '1px solid rgba(239, 68, 68, 0.35)',
+              borderRadius: '12px',
+              padding: '24px',
+              maxWidth: '460px',
+              width: '100%',
+              boxShadow: '0 8px 32px rgba(0,0,0,0.6)'
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', color: '#f87171' }}>
+              Confirm Session Data Soft-Delete
+            </h3>
+            <p style={{ fontSize: '0.85rem', color: '#cbd5e1', lineHeight: 1.5, marginBottom: '14px' }}>
+              Are you sure you want to delete session <strong>"{sessionToDelete.title}"</strong>?
+            </p>
+            <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '6px', padding: '10px 12px', marginBottom: '18px', fontSize: '0.75rem', color: '#fca5a5' }}>
+              🛡️ <strong>Safety Policy Notice:</strong> This operation performs a recoverable soft-delete. The session will be archived and hidden from your active dashboard.
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button 
+                className="btn-secondary"
+                onClick={() => setSessionToDelete(null)}
+                disabled={isDeleting}
+              >
+                Cancel
+              </button>
+              <button 
+                className="btn-primary"
+                style={{ background: '#ef4444', borderColor: '#dc2626' }}
+                onClick={confirmDeleteSession}
+                disabled={isDeleting}
+              >
+                {isDeleting ? 'Archiving...' : 'Yes, Soft-Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
