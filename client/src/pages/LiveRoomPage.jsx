@@ -257,11 +257,13 @@ export default function LiveRoomPage() {
     try {
       const currentCode = editorRef.current ? editorRef.current.getValue() : '';
       const apiBase = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
+      const token = localStorage.getItem('accessToken');
       
       const response = await fetch(`${apiBase}/api/execute`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {})
         },
         body: JSON.stringify({
           source_code: currentCode,
