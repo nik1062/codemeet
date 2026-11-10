@@ -105,6 +105,15 @@ export default function LiveRoomPage() {
     socket.on('participants-update', (updatedList) => {
       if (Array.isArray(updatedList) && updatedList.length > 0) {
         setParticipants(updatedList);
+        const myInfo = updatedList.find(p => p.socketId === socket.id || p.id === user?._id || p.id === user?.id);
+        if (myInfo) {
+          if (myInfo.role && myInfo.role !== currentRole) {
+            setCurrentRole(myInfo.role);
+          }
+          if (myInfo.canEdit !== undefined && myInfo.canEdit !== canEdit) {
+            setCanEdit(myInfo.canEdit);
+          }
+        }
       }
     });
 
@@ -114,6 +123,14 @@ export default function LiveRoomPage() {
       toast(newEdit ? 'Code edit permissions granted' : 'Observer view-only mode active', {
         icon: newEdit ? '✏️' : '🔒'
       });
+    });
+
+    socket.on('room-error', (err) => {
+      toast.error(err?.message || 'Room error encountered');
+    });
+
+    socket.on('permission-error', (err) => {
+      toast.error(err?.message || 'Permission denied');
     });
 
     socket.on('whiteboard:update', (payload) => {
@@ -149,8 +166,9 @@ export default function LiveRoomPage() {
       setConnectionStatus('disconnected');
     });
 
-    socket.on('connect_error', () => {
+    socket.on('connect_error', (err) => {
       setConnectionStatus('disconnected');
+      toast.error(err?.message || 'Failed to authenticate socket connection');
     });
 
     return () => {
