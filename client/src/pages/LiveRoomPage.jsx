@@ -181,6 +181,38 @@ export default function LiveRoomPage() {
   const [theme, setTheme] = useState('vs-dark');
   const [vimMode, setVimMode] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+
+  // LiveKit WebRTC Video Token State
+  const [videoToken, setVideoToken] = useState(null);
+  const [videoServerUrl, setVideoServerUrl] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    const fetchVideoToken = async () => {
+      if (!sessionId || sessionId === 'demo') return;
+      try {
+        const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+        const token = localStorage.getItem('accessToken');
+        if (!token) return;
+
+        const res = await fetch(`${apiBase}/video/token?room=${sessionId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted && data.token) {
+            setVideoToken(data.token);
+            setVideoServerUrl(data.serverUrl);
+          }
+        }
+      } catch (err) {
+        console.warn('LiveKit video token acquisition deferred to fallback:', err.message);
+      }
+    };
+
+    fetchVideoToken();
+    return () => { isMounted = false; };
+  }, [sessionId]);
   
   // Git Diff State
   const [isDiffModalOpen, setIsDiffModalOpen] = useState(false);
@@ -532,8 +564,8 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
 
           {/* WebRTC Video Box */}
           <VideoConference 
-            roomToken={null} 
-            serverUrl={null} 
+            roomToken={videoToken} 
+            serverUrl={videoServerUrl} 
             participants={participants} 
             onToggleParticipantEdit={handleToggleParticipantEdit}
             onToggleParticipantMute={handleToggleParticipantMute}
