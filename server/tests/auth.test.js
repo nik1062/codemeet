@@ -3,10 +3,12 @@ const assert = require('node:assert/strict');
 const request = require('supertest');
 const express = require('express');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const { connectTestDb, clearTestDb, disconnectTestDb } = require('./testHelper');
 const { protect } = require('../middleware/authMiddleware');
 const authRoutes = require('../routes/auth');
 const User = require('../models/User');
+const { migrateUserRoles } = require('../../scripts/migrate-user-roles');
 
 const TEST_SECRET = 'a_very_secure_test_jwt_secret_of_at_least_32_characters';
 const TEST_REFRESH_SECRET = 'a_very_secure_test_jwt_refresh_secret_at_least_32';
@@ -113,6 +115,58 @@ test('Auth System — Characterization & Hardening Suite', async (t) => {
       .set('Authorization', 'Bearer invalid.tampered.token');
 
     assert.equal(res.status, 401);
+  });
+
+  await t.test('9. Role Security: registration defaults to candidate even if interviewer role requested without invite token', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Spoofed Interviewer',
+        email: 'spoofed@codemeet.ai',
+        password: 'Password123!',
+        role: 'interviewer'
+      });
+
+    assert.equal(res.status, 201);
+    const user = res.body.data?.user || res.body.user;
+    assert.equal(user.role, 'candidate');
+  });
+
+  await t.test('10. Role Security: registration accepts interviewer role when valid admin invite token is provided', async () => {
+    process.env.ADMIN_INVITE_TOKEN = 'secret_admin_invite_token_2026';
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({
+        name: 'Authorized Interviewer',
+        email: 'auth_interviewer@codemeet.ai',
+        password: 'Password123!',
+        role: 'interviewer',
+        adminInviteToken: 'secret_admin_invite_token_2026'
+      });
+
+    assert.equal(res.status, 201);
+    const user = res.body.data?.user || res.body.user;
+    assert.equal(user.role, 'interviewer');
+  });
+
+  await t.test('11. Idempotent Migration: migrateUserRoles updates legacy users and is idempotent', async () => {
+    const legacyUserId = new mongoose.Types.ObjectId();
+    await User.collection.insertOne({
+      _id: legacyUserId,
+      name: 'Legacy User',
+      email: 'legacy@codemeet.ai',
+      password: 'HashedPassword123'
+    });
+
+    const result1 = await migrateUserRoles();
+    assert.ok(result1.updatedCount >= 1);
+
+    const migratedUser = await User.findById(legacyUserId);
+    assert.equal(migratedUser.role, 'candidate');
+
+    // Run a second time to verify idempotence
+    const result2 = await migrateUserRoles();
+    assert.equal(result2.updatedCount, 0);
   });
 
   await clearTestDb();

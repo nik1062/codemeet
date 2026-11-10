@@ -40,6 +40,7 @@ async function seedDatabase() {
       name: 'Sarah Miller (Lead Interviewer)',
       email: 'interviewer@codemeet.ai',
       password: 'Password123!',
+      role: 'interviewer',
       bio: 'Staff Infrastructure Engineer and Assessment Lead at CodeMeet AI.'
     });
 
@@ -47,6 +48,7 @@ async function seedDatabase() {
       name: 'Alex Johnson (Candidate)',
       email: 'candidate@codemeet.ai',
       password: 'Password123!',
+      role: 'candidate',
       bio: 'Software engineer specializing in distributed systems and React frontend engineering.'
     });
 
@@ -54,6 +56,7 @@ async function seedDatabase() {
       name: 'Jordan Taylor (Suspected Cheating Demo)',
       email: 'jordan@codemeet.ai',
       password: 'Password123!',
+      role: 'candidate',
       bio: 'Demonstration account configured with telemetry anomalies and paste burst signals.'
     });
 
@@ -61,6 +64,7 @@ async function seedDatabase() {
       name: 'Platform Administrator',
       email: 'admin@codemeet.ai',
       password: 'Password123!',
+      role: 'super_admin',
       bio: 'Organization and platform compliance administrator.'
     });
 

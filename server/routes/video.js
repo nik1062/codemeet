@@ -29,10 +29,10 @@ router.get('/token', protect, async (req, res) => {
 
     if (isCreator || isSuperAdmin) {
       role = 'interviewer';
-    } else if (isCandidateEmail || req.user.role === 'candidate') {
+    } else if (isCandidateEmail) {
       role = 'candidate';
-    } else if (req.user.role === 'interviewer') {
-      role = 'interviewer';
+    } else if (session.mode === 'Collaboration') {
+      role = req.user.role === 'interviewer' ? 'interviewer' : 'candidate';
     } else {
       role = 'observer';
     }

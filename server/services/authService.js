@@ -7,7 +7,7 @@ const generateTokens = (userId) => {
   return { accessToken, refreshToken };
 };
 
-const registerUser = async ({ name, email, password }) => {
+const registerUser = async ({ name, email, password, role, adminInviteToken }) => {
   const existingUser = await User.findOne({ email });
   if (existingUser) {
     const error = new Error('User already exists');
@@ -15,14 +15,24 @@ const registerUser = async ({ name, email, password }) => {
     throw error;
   }
 
-  const user = await User.create({ name, email, password });
+  // Determine role: accept requested role ONLY if valid admin invite token is provided
+  let assignedRole = 'candidate';
+  const expectedAdminSecret = process.env.ADMIN_INVITE_TOKEN || process.env.ADMIN_SECRET;
+  if (role && expectedAdminSecret && adminInviteToken === expectedAdminSecret) {
+    if (['interviewer', 'candidate', 'super_admin'].includes(role)) {
+      assignedRole = role;
+    }
+  }
+
+  const user = await User.create({ name, email, password, role: assignedRole });
   const tokens = generateTokens(user._id);
 
   return {
     user: {
       _id: user._id,
       name: user.name,
-      email: user.email
+      email: user.email,
+      role: user.role
     },
     ...tokens
   };
@@ -42,7 +52,8 @@ const loginUser = async ({ email, password }) => {
     user: {
       _id: user._id,
       name: user.name,
-      email: user.email
+      email: user.email,
+      role: user.role
     },
     ...tokens
   };

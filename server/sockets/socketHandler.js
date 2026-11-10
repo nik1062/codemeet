@@ -100,11 +100,11 @@ function setupSockets(io) {
         if (isCreator || isSuperAdmin) {
           resolvedRole = 'interviewer';
           canEdit = true;
-        } else if (isCandidateEmail || socket.user.role === 'candidate') {
+        } else if (isCandidateEmail) {
           resolvedRole = 'candidate';
           canEdit = true;
-        } else if (socket.user.role === 'interviewer') {
-          resolvedRole = 'interviewer';
+        } else if (session.mode === 'Collaboration') {
+          resolvedRole = socket.user.role === 'interviewer' ? 'interviewer' : 'candidate';
           canEdit = true;
         } else {
           resolvedRole = 'observer';

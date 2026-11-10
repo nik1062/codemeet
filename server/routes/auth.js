@@ -6,13 +6,15 @@ const { successResponse, errorResponse } = require('../utils/response');
 const router = express.Router();
 
 const registerSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters long')
+  name: z.string().trim().min(1, 'Name is required').max(100),
+  email: z.string().trim().email('Invalid email address'),
+  password: z.string().min(6, 'Password must be at least 6 characters long'),
+  role: z.enum(['interviewer', 'candidate', 'super_admin']).optional(),
+  adminInviteToken: z.string().optional()
 });
 
 const loginSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.string().trim().email('Invalid email address'),
   password: z.string().min(1, 'Password is required')
 });
 
@@ -24,7 +26,8 @@ router.post('/register', async (req, res) => {
     return successResponse(res, result, {}, 201);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return errorResponse(res, error.errors[0].message, 400);
+      const issues = error.issues || error.errors || [];
+      return errorResponse(res, issues[0]?.message || 'Validation error', 400);
     }
     return errorResponse(res, error.message, error.statusCode || 500);
   }
@@ -38,7 +41,8 @@ router.post('/login', async (req, res) => {
     return successResponse(res, result, {}, 200);
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return errorResponse(res, error.errors[0].message, 400);
+      const issues = error.issues || error.errors || [];
+      return errorResponse(res, issues[0]?.message || 'Validation error', 400);
     }
     return errorResponse(res, error.message, error.statusCode || 401);
   }
