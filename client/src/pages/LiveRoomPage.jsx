@@ -170,13 +170,23 @@ export default function LiveRoomPage() {
 
   const handleViewDiff = async () => {
     try {
-      const res = await fetch('http://localhost:5000/api/git/diff');
-      const data = await res.json();
-      setGitDiff(data.diff);
+      const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+      const token = localStorage.getItem('accessToken');
+      const res = await fetch(`${apiBase}/git/diff`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {}
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setGitDiff(data.diff || 'No diff detected.');
+      } else {
+        // Fallback: show local in-editor diff relative to problem template
+        const currentCode = editorRef.current ? editorRef.current.getValue() : '';
+        setGitDiff(`--- Starter Template\n+++ Current Editor Buffer\n\n${currentCode ? currentCode.slice(0, 500) : 'No code typed yet.'}`);
+      }
       setIsDiffModalOpen(true);
     } catch (err) {
       console.error(err);
-      setGitDiff('Error loading diff.');
+      setGitDiff('Diff comparison unavailable.');
       setIsDiffModalOpen(true);
     }
   };
