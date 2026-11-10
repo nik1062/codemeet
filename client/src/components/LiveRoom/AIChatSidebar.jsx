@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Send, Bot, Loader2 } from 'lucide-react';
 import { sendAIChatMessage } from '../../api/ai';
 
-export default function AIChatSidebar({ editorRef, externalError }) {
+export default function AIChatSidebar({ editorRef, externalError, sessionId }) {
   const [messages, setMessages] = useState([{
     id: 1,
     sender: 'ai',
@@ -31,7 +31,7 @@ export default function AIChatSidebar({ editorRef, externalError }) {
       const res = await sendAIChatMessage({
         prompt: `Explain this error in detail and suggest how to fix it: ${errorMsg}`,
         code: codeContext,
-        sessionId: 'demo'
+        sessionId: sessionId || 'demo'
       });
       const aiResponse = {
         id: Date.now() + 1,
@@ -67,7 +67,7 @@ export default function AIChatSidebar({ editorRef, externalError }) {
       const res = await sendAIChatMessage({
         prompt: currentInput,
         code: codeContext,
-        sessionId: 'demo'
+        sessionId: sessionId || 'demo'
       });
       const aiResponse = {
         id: Date.now() + 1,

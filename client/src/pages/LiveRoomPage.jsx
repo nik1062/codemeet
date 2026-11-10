@@ -694,7 +694,7 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
         {/* Right Panel: AI Copilot Sidebar */}
         {sessionMode !== 'Interview' && isAiSidebarOpen && (
            <div style={{ width: '300px', flexShrink: 0, zIndex: 10 }}>
-             <AIChatSidebar editorRef={editorRef} externalError={aiErrorToExplain} />
+             <AIChatSidebar editorRef={editorRef} externalError={aiErrorToExplain} sessionId={sessionId} />
            </div>
         )}
       </div>

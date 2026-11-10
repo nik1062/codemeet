@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const Session = require('../models/Session');
 const { protect } = require('../middleware/authMiddleware');
 const { chatWithAI, reviewCode } = require('../services/aiService');
@@ -14,14 +15,18 @@ const checkAiAvailability = async (req, res, next) => {
       return errorResponse(res, 'sessionId is required', 400);
     }
 
-    // Allow mock/demo sessions
-    if (sessionId === 'demo' || sessionId === '204') {
+    // Allow mock/demo sessions ONLY if DEMO_MODE=true is explicitly enabled in env
+    if (process.env.DEMO_MODE === 'true' && (sessionId === 'demo' || sessionId === '204')) {
       return next();
     }
 
+    if (!mongoose.Types.ObjectId.isValid(sessionId)) {
+      return errorResponse(res, 'Valid session ObjectId is required', 400);
+    }
+
     const session = await Session.findById(sessionId);
-    if (!session) {
-      return errorResponse(res, 'Session not found', 404);
+    if (!session || session.isDeleted) {
+      return errorResponse(res, 'Session not found or has been deleted', 404);
     }
 
     if (session.mode === 'Interview') {
