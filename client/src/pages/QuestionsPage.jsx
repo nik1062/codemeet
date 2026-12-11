@@ -1,42 +1,122 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, Send } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Send, Plus } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
+import AppNavbar from '../components/Layout/AppNavbar';
+import apiClient from '../api/client';
 
 export default function QuestionsPage() {
   const [questions, setQuestions] = useState([]);
-  const navigate = useNavigate();
+  const [sessions, setSessions] = useState([]);
+  const [targetRoomId, setTargetRoomId] = useState('');
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/questions')
-      .then(res => res.json())
-      .then(data => setQuestions(data))
-      .catch(err => console.error(err));
+    apiClient
+      .get('/questions')
+      .then((res) => {
+        const list = res.data || res;
+        setQuestions(Array.isArray(list) ? list : []);
+      })
+      .catch((err) => console.error(err));
+
+    apiClient
+      .get('/sessions')
+      .then((res) => {
+        const list = res.data || res;
+        if (Array.isArray(list) && list.length > 0) {
+          setSessions(list);
+          setTargetRoomId(list[0]._id);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handlePushQuestion = (q) => {
-    toast.success(`Pushed "${q.title}" to live session!`);
+    if (!targetRoomId) {
+      toast.success(`Selected "${q.title}" — create a session first to push live.`);
+      return;
+    }
+
+    const token = localStorage.getItem('accessToken');
+    const socketUrl = import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+    const socket = io(socketUrl, { auth: { token } });
+
+    socket.on('connect', () => {
+      socket.emit('push-question', { roomId: targetRoomId, question: q });
+      toast.success(`Pushed "${q.title}" to live session!`);
+      setTimeout(() => socket.disconnect(), 400);
+    });
+
+    socket.on('connect_error', () => {
+      toast.error('Could not connect to live room socket');
+      socket.disconnect();
+    });
   };
 
   return (
-    <div style={{ padding: '2rem', color: 'white', background: '#0f172a', minHeight: '100vh' }}>
-      <button onClick={() => navigate('/dashboard')} style={{ background: 'transparent', border: 'none', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2rem' }}>
-        <ArrowLeft size={16} /> Back to Dashboard
-      </button>
-      <h2>Question Bank</h2>
-      <div style={{ display: 'grid', gap: '1rem', marginTop: '2rem' }}>
-        {questions.map(q => (
-          <div key={q.id} style={{ background: '#1e293b', padding: '1rem', borderRadius: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <h3 style={{ margin: '0 0 0.5rem 0' }}>{q.title}</h3>
-              <span style={{ fontSize: '0.8rem', color: q.difficulty === 'Hard' ? '#ef4444' : q.difficulty === 'Medium' ? '#f59e0b' : '#10b981', marginRight: '1rem' }}>{q.difficulty}</span>
-              <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>{q.category}</span>
-            </div>
-            <button onClick={() => handlePushQuestion(q)} style={{ background: '#6366f1', color: 'white', border: 'none', padding: '0.5rem 1rem', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Send size={14} /> Push to Room
-            </button>
+    <div className="min-h-screen bg-signal-white text-ink-black">
+      <AppNavbar />
+      <div className="max-w-page mx-auto p-8">
+        <div className="flex items-center justify-between flex-wrap gap-4 mb-8">
+          <div>
+            <span className="mono-meta-label block">Assessment Repository</span>
+            <h1 className="font-display text-4xl font-extrabold tracking-[-0.03em] text-onyx mt-1">Question Bank</h1>
+            <p className="text-slate-text text-sm mt-1">Select a problem statement to push directly into an active interview room.</p>
           </div>
-        ))}
+          <div className="flex items-center gap-3 flex-wrap">
+            {sessions.length > 0 && (
+              <select
+                value={targetRoomId}
+                onChange={(e) => setTargetRoomId(e.target.value)}
+                aria-label="Target Active Session"
+                className="bg-mist border border-bone rounded-pill px-4 py-2 text-sm font-semibold text-ink-black outline-none"
+              >
+                {sessions.map((s) => (
+                  <option key={s._id} value={s._id}>
+                    Room: {s.title}
+                  </option>
+                ))}
+              </select>
+            )}
+            <Link to="/questions/create" className="btn-primary">
+              <Plus size={16} /> Create Question
+            </Link>
+          </div>
+        </div>
+
+        <div className="grid gap-3">
+          {questions.length === 0 ? (
+            <div className="cu-card-mist text-center py-12 text-slate-text">
+              No questions found in the bank yet.
+            </div>
+          ) : (
+            questions.map((q) => (
+              <div key={q.id || q._id} className="cu-card-mist flex justify-between items-center gap-4 flex-wrap py-5 px-6">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-onyx mb-2">{q.title}</h3>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`status-pill ${
+                        q.difficulty === 'Hard'
+                          ? 'status-pill-violet'
+                          : q.difficulty === 'Medium'
+                          ? 'status-pill-progress'
+                          : 'status-pill-done'
+                      }`}
+                    >
+                      {q.difficulty}
+                    </span>
+                    <span className="status-pill status-pill-neutral">{q.category || 'Algorithms'}</span>
+                  </div>
+                </div>
+                <button onClick={() => handlePushQuestion(q)} className="btn-primary">
+                  <Send size={14} /> Push to Room
+                </button>
+              </div>
+            ))
+          )}
+        </div>
       </div>
     </div>
   );

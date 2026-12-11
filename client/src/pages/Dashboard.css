@@ -1,18 +1,19 @@
-/* Dashboard.css */
+/* Dashboard.css — ClickUp™ White Marble Dashboard System */
 .dashboard-page {
-  background-color: var(--bg);
+  background-color: var(--color-signal-white);
   min-height: 100vh;
-  font-family: 'Outfit', sans-serif;
-  color: var(--text);
+  font-family: var(--font-inter);
+  color: var(--color-ink-black);
   display: flex;
   flex-direction: column;
 }
 
 .dashboard-nav {
   height: 64px;
-  border-bottom: 1px solid var(--border);
-  background: rgba(10, 10, 15, 0.8);
+  border-bottom: 1px solid var(--color-bone);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -22,78 +23,92 @@
   z-index: 50;
 }
 
+@media (max-width: 768px) {
+  .dashboard-nav {
+    padding: 0 16px;
+  }
+}
+
 .nav-left {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 24px;
 }
 
 .nav-brand {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: white;
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-onyx);
   text-decoration: none;
 }
 
 .nav-tabs {
   display: flex;
-  gap: 8px;
+  gap: 4px;
+  flex-wrap: wrap;
 }
 
 .nav-tab {
-  padding: 8px 16px;
-  border-radius: 8px;
-  color: var(--text-muted);
+  padding: 5px 12px;
+  border-radius: 9999px;
+  color: var(--color-carbon);
   text-decoration: none;
-  font-size: 0.85rem;
+  font-size: 14px;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .nav-tab:hover {
-  color: var(--text);
-  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-ink-black);
+  background: rgba(0, 0, 0, 0.04);
 }
 
 .nav-tab.active {
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-ink-black);
+  background: var(--color-mist);
+  font-weight: 600;
+  border: 1px solid var(--color-bone);
 }
 
 .nav-right {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .role-badge {
-  font-size: 0.75rem;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(176, 48, 136, 0.3);
-  background: rgba(176, 48, 136, 0.1);
-  color: var(--accent-pink);
-  font-family: monospace;
-  font-weight: 600;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(102, 71, 240, 0.25);
+  background: rgba(102, 71, 240, 0.1);
+  color: var(--color-brand-violet);
+  font-family: var(--font-sometype-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .user-avatar {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent-pink), var(--accent));
+  border-radius: 9999px;
+  background: var(--color-ink-black);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.8rem;
-  font-weight: bold;
-  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-signal-white);
+  border: 2px solid var(--color-signal-white);
 }
 
 .dashboard-main {
   flex: 1;
   padding: 40px 32px;
-  max-width: 1400px;
+  max-width: var(--page-max-width);
   margin: 0 auto;
   width: 100%;
   display: flex;
@@ -101,98 +116,120 @@
   gap: 32px;
 }
 
+@media (max-width: 768px) {
+  .dashboard-main {
+    padding: 24px 16px;
+  }
+}
+
 .dash-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .dash-header h1 {
-  font-size: 2rem;
-  font-weight: 600;
-  margin: 0 0 8px 0;
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--color-onyx);
+  margin: 0 0 6px 0;
 }
 
 .dash-header p {
-  color: var(--text-muted);
+  color: var(--color-slate);
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 15px;
   max-width: 600px;
 }
 
-.btn-primary {
-  background: white;
-  color: #0a0a0f;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.9rem;
+.dashboard-page .btn-primary {
+  background: var(--color-ink-black);
+  color: var(--color-signal-white);
+  padding: 12px 24px;
+  border-radius: 9999px;
+  font-family: var(--font-plus-jakarta-sans);
+  font-weight: 700;
+  font-size: 14px;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   border: none;
   cursor: pointer;
-  transition: opacity 0.2s;
 }
 
-.btn-primary:hover {
-  opacity: 0.9;
+.dashboard-page .btn-primary:hover {
+  background: var(--color-carbon);
 }
 
-.btn-secondary {
-  background: rgba(255, 255, 255, 0.05);
-  color: white;
-  border: 1px solid var(--border);
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 0.85rem;
+.dashboard-page .btn-secondary {
+  background: transparent;
+  color: var(--color-ink-black);
+  border: 1px solid var(--color-bone);
+  padding: 9px 18px;
+  border-radius: 9999px;
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 13.5px;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.1);
+.dashboard-page .btn-secondary:hover {
+  background: var(--color-mist);
+  border-color: var(--color-cloud);
 }
 
 .metrics-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 20px;
+  gap: 16px;
 }
 
 .metric-card {
-  background: #111118;
-  border: 1px solid var(--border);
+  background: var(--color-mist);
+  border: 1px solid var(--color-bone);
   border-radius: 12px;
   padding: 24px;
 }
 
 .metric-title {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  font-weight: 500;
-  margin-bottom: 12px;
+  font-family: var(--font-sometype-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ash);
+  font-weight: 400;
+  margin-bottom: 10px;
 }
 
 .metric-value {
-  font-size: 2.5rem;
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 40px;
   font-weight: 700;
-  font-family: monospace;
-  color: white;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  color: var(--color-onyx);
 }
 
 .metric-sub {
-  font-size: 0.8rem;
-  color: var(--accent);
+  font-size: 13px;
+  color: var(--color-signal-blue);
   margin-top: 8px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .dash-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 32px;
+  gap: 24px;
 }
 
 @media (max-width: 900px) {
@@ -202,10 +239,10 @@
 }
 
 .panel {
-  background: #111118;
-  border: 1px solid var(--border);
+  background: var(--color-signal-white);
+  border: 1px solid var(--color-bone);
   border-radius: 16px;
-  padding: 24px;
+  padding: 28px;
 }
 
 .panel-header {
@@ -216,14 +253,18 @@
 }
 
 .panel-header h2 {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-onyx);
   margin: 0;
 }
 
 .panel-action {
-  font-size: 0.85rem;
-  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-signal-blue);
   text-decoration: none;
 }
 
@@ -238,35 +279,41 @@
 }
 
 .list-item {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid var(--border);
+  background: var(--color-mist);
+  border: 1px solid var(--color-bone);
   border-radius: 12px;
-  padding: 16px;
+  padding: 16px 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  transition: border-color 0.2s;
+  gap: 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .list-item:hover {
-  border-color: rgba(255, 255, 255, 0.15);
+  background: var(--color-signal-white);
+  border-color: var(--color-cloud);
 }
 
 .item-info h3 {
   margin: 0 0 4px 0;
-  font-size: 1rem;
-  font-weight: 600;
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-onyx);
 }
 
 .item-meta {
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  font-size: 13px;
+  color: var(--color-slate);
   display: flex;
   gap: 12px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .item-actions {
   display: flex;
-  gap: 12px;
+  gap: 8px;
+  align-items: center;
 }

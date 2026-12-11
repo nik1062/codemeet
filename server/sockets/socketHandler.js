@@ -252,6 +252,21 @@ function setupSockets(io) {
       }
     });
 
+    // Push question statement from Question Bank into a live room
+    socket.on('push-question', (payload = {}) => {
+      try {
+        const roomId = payload.roomId || socket.data.roomId;
+        if (!roomId || !payload.question) return;
+        const senderRole = socket.data.roomRole || socket.user?.role;
+        if (!['interviewer', 'super_admin'].includes(senderRole)) {
+          return socket.emit('permission-error', { message: 'Only interviewers can push questions to a room' });
+        }
+        io.to(roomId).emit('question-pushed', payload.question);
+      } catch (err) {
+        console.error('Socket push-question error:', err.message);
+      }
+    });
+
     // Disconnect cleanup
     socket.on('disconnect', () => {
       const roomId = socket.data.roomId;

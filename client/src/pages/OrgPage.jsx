@@ -243,33 +243,32 @@ export default function OrgPage() {
 
   if (loading) {
     return (
-      <div style={{ padding: '40px', color: 'white', background: '#0a0a0f', minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <div style={{ padding: '40px', color: '#646464', background: '#ffffff', minHeight: '100vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <p>Loading organization workspace...</p>
       </div>
     );
   }
 
   return (
-    <div style={{ padding: '28px 40px', color: 'white', background: '#0a0a0f', minHeight: '100vh', fontFamily: 'Outfit, sans-serif' }}>
+    <div style={{ padding: '28px 40px', color: '#202020', background: '#ffffff', minHeight: '100vh', fontFamily: 'var(--font-inter)' }}>
       {/* Top Navigation */}
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px', maxWidth: '1200px', marginInline: 'auto' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <button 
             onClick={() => navigate('/dashboard')} 
-            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', borderRadius: '8px', fontSize: '0.85rem' }}
+            className="btn-ghost"
           >
             <ArrowLeft size={16} /> Back to Dashboard
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Building2 size={24} color="#6366F1" />
-            <h1 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700 }}>Organization & Team Management</h1>
+            <Building2 size={24} color="#6647f0" />
+            <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)', letterSpacing: '-0.03em' }}>Organization &amp; Team Management</h1>
           </div>
         </div>
 
         <button 
           onClick={() => setIsCreatingOrg(true)} 
-          className="btn-primary" 
-          style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', background: '#6366F1', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 600, cursor: 'pointer' }}
+          className="btn-primary"
         >
           <Plus size={16} /> Create Organization
         </button>
@@ -277,39 +276,39 @@ export default function OrgPage() {
 
       {/* Organization Banner Card */}
       {currentOrg && (
-        <div style={{ background: '#0f1015', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.08)', padding: '24px', marginBottom: '24px' }}>
+        <div style={{ background: '#f8f9fa', borderRadius: '16px', border: '1px solid #e8e8e8', padding: '24px', marginBottom: '24px', maxWidth: '1200px', marginInline: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-                <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 700, color: 'white' }}>{currentOrg.name}</h2>
-                <span style={{ fontSize: '0.72rem', color: '#10b981', background: 'rgba(16,185,129,0.15)', padding: '2px 8px', borderRadius: '4px', fontWeight: 700 }}>
+                <h2 style={{ margin: 0, fontSize: '22px', fontWeight: 800, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)' }}>{currentOrg.name}</h2>
+                <span className="status-pill status-pill-done">
                   Active Workspace
                 </span>
               </div>
-              <p style={{ margin: '0 0 12px 0', color: '#94a3b8', fontSize: '0.88rem' }}>
+              <p style={{ margin: '0 0 12px 0', color: '#646464', fontSize: '14px' }}>
                 {currentOrg.description || 'Enterprise collaborative interview workspace for technical hiring panels.'}
               </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '0.8rem', color: '#64748b' }}>
-                <span>Owner: <strong style={{ color: '#cbd5e1' }}>{currentOrg.owner?.name || currentOrg.owner?.email || 'Administrator'}</strong></span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '13px', color: '#838383' }}>
+                <span>Owner: <strong style={{ color: '#202020' }}>{currentOrg.owner?.name || currentOrg.owner?.email || 'Administrator'}</strong></span>
                 <span>•</span>
-                <span>Members: <strong style={{ color: '#cbd5e1' }}>{currentOrg.members?.length || 1}</strong></span>
+                <span>Members: <strong style={{ color: '#202020' }}>{currentOrg.members?.length || 1}</strong></span>
               </div>
             </div>
 
             {/* Invite Code Box */}
-            <div style={{ background: '#161821', padding: '12px 16px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ background: '#ffffff', padding: '12px 16px', borderRadius: '12px', border: '1px solid #e8e8e8', display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div>
-                <div style={{ fontSize: '0.7rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Org Invite Code</div>
-                <div style={{ fontSize: '1.1rem', fontWeight: 700, fontFamily: 'monospace', color: '#10B981' }}>
+                <div className="mono-meta-label">Org Invite Code</div>
+                <div style={{ fontSize: '16px', fontWeight: 700, fontFamily: 'var(--font-sometype-mono)', color: '#00c07a' }}>
                   {currentOrg.inviteCode || 'CODEMEET2026'}
                 </div>
               </div>
               <button 
                 onClick={copyInviteCode}
-                style={{ background: 'rgba(255,255,255,0.08)', border: 'none', color: 'white', padding: '8px', borderRadius: '6px', cursor: 'pointer' }}
+                style={{ background: '#f8f9fa', border: '1px solid #e8e8e8', color: '#202020', padding: '8px', borderRadius: '9999px', cursor: 'pointer' }}
                 title="Copy Invite Code"
               >
-                {copiedCode ? <Check size={16} color="#10b981" /> : <Copy size={16} />}
+                {copiedCode ? <Check size={16} color="#00c07a" /> : <Copy size={16} />}
               </button>
             </div>
           </div>
@@ -317,16 +316,16 @@ export default function OrgPage() {
       )}
 
       {/* Navigation Tabs */}
-      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid rgba(255,255,255,0.08)', marginBottom: '24px' }}>
+      <div style={{ display: 'flex', gap: '8px', borderBottom: '1px solid #e8e8e8', marginBottom: '24px', maxWidth: '1200px', marginInline: 'auto' }}>
         <button 
           onClick={() => setActiveTab('members')}
           style={{
             background: 'transparent',
             border: 'none',
-            borderBottom: activeTab === 'members' ? '2px solid #6366f1' : '2px solid transparent',
-            color: activeTab === 'members' ? 'white' : '#94a3b8',
+            borderBottom: activeTab === 'members' ? '2px solid #202020' : '2px solid transparent',
+            color: activeTab === 'members' ? '#090c1d' : '#646464',
             padding: '10px 18px',
-            fontSize: '0.9rem',
+            fontSize: '14px',
             fontWeight: 600,
             cursor: 'pointer',
             display: 'flex',
@@ -341,10 +340,10 @@ export default function OrgPage() {
           style={{
             background: 'transparent',
             border: 'none',
-            borderBottom: activeTab === 'sessions' ? '2px solid #6366f1' : '2px solid transparent',
-            color: activeTab === 'sessions' ? 'white' : '#94a3b8',
+            borderBottom: activeTab === 'sessions' ? '2px solid #202020' : '2px solid transparent',
+            color: activeTab === 'sessions' ? '#090c1d' : '#646464',
             padding: '10px 18px',
-            fontSize: '0.9rem',
+            fontSize: '14px',
             fontWeight: 600,
             cursor: 'pointer',
             display: 'flex',
@@ -359,10 +358,10 @@ export default function OrgPage() {
           style={{
             background: 'transparent',
             border: 'none',
-            borderBottom: activeTab === 'questions' ? '2px solid #6366f1' : '2px solid transparent',
-            color: activeTab === 'questions' ? 'white' : '#94a3b8',
+            borderBottom: activeTab === 'questions' ? '2px solid #202020' : '2px solid transparent',
+            color: activeTab === 'questions' ? '#090c1d' : '#646464',
             padding: '10px 18px',
-            fontSize: '0.9rem',
+            fontSize: '14px',
             fontWeight: 600,
             cursor: 'pointer',
             display: 'flex',
@@ -376,15 +375,15 @@ export default function OrgPage() {
 
       {/* Tab 1: Team Members & Invite */}
       {activeTab === 'members' && (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '24px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 340px', gap: '24px', maxWidth: '1200px', marginInline: 'auto' }}>
           {/* Members Table */}
-          <div style={{ background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', padding: '20px' }}>
-            <h3 style={{ margin: '0 0 16px 0', fontSize: '1.05rem', fontWeight: 600 }}>Active Organization Roster</h3>
+          <div style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #e8e8e8', padding: '24px' }}>
+            <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: 700, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)' }}>Active Organization Roster</h3>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {currentOrg?.members?.map((m, idx) => {
                 const initials = (m.email || 'User').slice(0, 2).toUpperCase();
-                const roleColor = m.role === 'admin' ? '#ef4444' : m.role === 'interviewer' ? '#6366f1' : '#10b981';
+                const roleColor = m.role === 'admin' ? '#dc2626' : m.role === 'interviewer' ? '#6647f0' : '#00c07a';
                 
                 return (
                   <div 
@@ -394,18 +393,18 @@ export default function OrgPage() {
                       justifyContent: 'space-between', 
                       alignItems: 'center', 
                       padding: '12px 16px', 
-                      background: '#161821', 
-                      borderRadius: '8px', 
-                      border: '1px solid rgba(255,255,255,0.05)' 
+                      background: '#f8f9fa', 
+                      borderRadius: '12px', 
+                      border: '1px solid #e8e8e8' 
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <div style={{ width: '38px', height: '38px', borderRadius: '50%', background: '#2a2a3e', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.85rem', color: '#e2e8f0' }}>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '9999px', background: '#202020', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '12px', color: '#ffffff' }}>
                         {initials}
                       </div>
                       <div>
-                        <div style={{ fontWeight: 600, color: '#f1f5f9', fontSize: '0.9rem' }}>{m.email}</div>
-                        <div style={{ fontSize: '0.72rem', color: m.status === 'active' ? '#10b981' : '#f59e0b' }}>
+                        <div style={{ fontWeight: 600, color: '#090c1d', fontSize: '14px' }}>{m.email}</div>
+                        <div style={{ fontSize: '12px', color: m.status === 'active' ? '#00c07a' : '#d97706' }}>
                           ● {m.status === 'active' ? 'Active Member' : 'Pending Email Invite'}
                         </div>
                       </div>
@@ -416,12 +415,12 @@ export default function OrgPage() {
                         value={m.role} 
                         onChange={(e) => handleRoleChange(m._id, e.target.value)}
                         style={{
-                          background: '#0f1015',
+                          background: '#ffffff',
                           border: `1px solid ${roleColor}40`,
                           color: roleColor,
-                          padding: '4px 10px',
-                          borderRadius: '6px',
-                          fontSize: '0.78rem',
+                          padding: '5px 12px',
+                          borderRadius: '9999px',
+                          fontSize: '12px',
                           fontWeight: 600,
                           cursor: 'pointer'
                         }}
@@ -447,36 +446,36 @@ export default function OrgPage() {
           </div>
 
           {/* Invite Member Box */}
-          <div style={{ background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', padding: '20px', height: 'fit-content' }}>
-            <h3 style={{ margin: '0 0 10px 0', fontSize: '1rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Mail size={16} color="#6366f1" /> Invite Team Member
+          <div style={{ background: '#f8f9fa', borderRadius: '14px', border: '1px solid #e8e8e8', padding: '24px', height: 'fit-content' }}>
+            <h3 style={{ margin: '0 0 8px 0', fontSize: '16px', fontWeight: 700, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Mail size={16} color="#6647f0" /> Invite Team Member
             </h3>
-            <p style={{ margin: '0 0 16px 0', fontSize: '0.8rem', color: '#94a3b8', lineHeight: 1.5 }}>
+            <p style={{ margin: '0 0 16px 0', fontSize: '13px', color: '#646464', lineHeight: 1.5 }}>
               Send an automated invite with an assigned role and room authorization.
             </p>
 
             <form onSubmit={handleInviteMember} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', marginBottom: '6px' }}>Email Address</label>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#202020', marginBottom: '6px' }}>Email Address</label>
                 <input 
                   type="email" 
                   placeholder="colleague@company.com" 
                   value={inviteEmail} 
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', background: '#161821', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: 'white', fontSize: '0.85rem' }}
+                  style={{ width: '100%', padding: '10px 12px', background: '#ffffff', border: '1px solid #d4d4d4', borderRadius: '9px', color: '#202020', fontSize: '14px' }}
                   required 
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', color: '#cbd5e1', marginBottom: '6px' }}>Designated Role</label>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#202020', marginBottom: '6px' }}>Designated Role</label>
                 <select 
                   value={inviteRole} 
                   onChange={(e) => setInviteRole(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', background: '#161821', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: 'white', fontSize: '0.85rem' }}
+                  style={{ width: '100%', padding: '10px 12px', background: '#ffffff', border: '1px solid #d4d4d4', borderRadius: '9px', color: '#202020', fontSize: '14px' }}
                 >
                   <option value="interviewer">Interviewer (Lead assessments)</option>
-                  <option value="admin">Admin (Manage billing & org)</option>
+                  <option value="admin">Admin (Manage billing &amp; org)</option>
                   <option value="candidate">Candidate (Assessment candidate)</option>
                   <option value="viewer">Viewer (Read-only observation)</option>
                 </select>
@@ -485,20 +484,8 @@ export default function OrgPage() {
               <button 
                 type="submit" 
                 disabled={isInviting}
-                style={{ 
-                  background: '#6366f1', 
-                  color: 'white', 
-                  border: 'none', 
-                  padding: '10px', 
-                  borderRadius: '6px', 
-                  fontWeight: 600, 
-                  cursor: 'pointer', 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  justifyContent: 'center', 
-                  gap: '8px',
-                  marginTop: '4px' 
-                }}
+                className="btn-primary"
+                style={{ width: '100%', marginTop: '4px' }}
               >
                 <Mail size={15} /> {isInviting ? 'Dispatching...' : 'Send Invitation'}
               </button>
@@ -509,27 +496,27 @@ export default function OrgPage() {
 
       {/* Tab 2: Org Scoped Sessions */}
       {activeTab === 'sessions' && (
-        <div style={{ background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', padding: '20px' }}>
+        <div style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #e8e8e8', padding: '24px', maxWidth: '1200px', marginInline: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>Organization Assessment Sessions</h3>
-            <Link to="/sessions/create" style={{ fontSize: '0.82rem', color: '#6366F1', textDecoration: 'none', fontWeight: 600 }}>
+            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)' }}>Organization Assessment Sessions</h3>
+            <Link to="/sessions/create" style={{ fontSize: '13.5px', color: '#0091ff', textDecoration: 'none', fontWeight: 600 }}>
               + Schedule Team Session
             </Link>
           </div>
 
           {orgSessions.length > 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {orgSessions.map(s => (
-                <div key={s._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', background: '#161821', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <div key={s._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', background: '#f8f9fa', borderRadius: '12px', border: '1px solid #e8e8e8' }}>
                   <div>
-                    <div style={{ fontWeight: 600, color: 'white', fontSize: '0.92rem' }}>{s.title}</div>
-                    <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Session #{s._id} • Mode: {s.mode || 'Collaboration'}</div>
+                    <div style={{ fontWeight: 700, color: '#090c1d', fontSize: '14.5px' }}>{s.title}</div>
+                    <div style={{ fontSize: '12.5px', color: '#646464' }}>Session #{s._id} • Mode: {s.mode || 'Collaboration'}</div>
                   </div>
                   <div style={{ display: 'flex', gap: '8px' }}>
-                    <Link to={`/room/${s._id}`} style={{ padding: '6px 12px', background: '#6366f1', color: 'white', borderRadius: '6px', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 600 }}>
+                    <Link to={`/room/${s._id}`} className="btn-primary" style={{ padding: '7px 14px', fontSize: '12.5px' }}>
                       Enter Room
                     </Link>
-                    <Link to={`/room/${s._id}/report`} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.06)', color: 'white', borderRadius: '6px', fontSize: '0.78rem', textDecoration: 'none', fontWeight: 600 }}>
+                    <Link to={`/room/${s._id}/report`} className="btn-ghost" style={{ padding: '7px 14px', fontSize: '12.5px' }}>
                       Report
                     </Link>
                   </div>
@@ -537,10 +524,10 @@ export default function OrgPage() {
               ))}
             </div>
           ) : (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#94a3b8' }}>
-              <Briefcase size={32} color="#64748b" style={{ margin: '0 auto 12px auto' }} />
+            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#646464' }}>
+              <Briefcase size={32} color="#838383" style={{ margin: '0 auto 12px auto' }} />
               <p style={{ margin: '0 0 12px 0' }}>No proprietary sessions scheduled yet for this organization.</p>
-              <Link to="/sessions/create" style={{ display: 'inline-block', padding: '8px 16px', background: '#6366f1', color: 'white', borderRadius: '6px', fontSize: '0.82rem', textDecoration: 'none', fontWeight: 600 }}>
+              <Link to="/sessions/create" className="btn-primary">
                 Schedule First Team Session
               </Link>
             </div>
@@ -550,38 +537,38 @@ export default function OrgPage() {
 
       {/* Tab 3: Org Scoped Question Bank */}
       {activeTab === 'questions' && (
-        <div style={{ background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', padding: '20px' }}>
+        <div style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #e8e8e8', padding: '24px', maxWidth: '1200px', marginInline: 'auto' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-            <h3 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 600 }}>Organization Proprietary Question Bank</h3>
-            <Link to="/questions/create" style={{ fontSize: '0.82rem', color: '#6366F1', textDecoration: 'none', fontWeight: 600 }}>
+            <h3 style={{ margin: 0, fontSize: '17px', fontWeight: 700, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)' }}>Organization Proprietary Question Bank</h3>
+            <Link to="/questions/create" style={{ fontSize: '13.5px', color: '#0091ff', textDecoration: 'none', fontWeight: 600 }}>
               + Add Custom Challenge
             </Link>
           </div>
 
           {orgQuestions.length > 0 ? (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '14px' }}>
               {orgQuestions.map(q => (
-                <div key={q._id} style={{ background: '#161821', borderRadius: '8px', padding: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div key={q._id} style={{ background: '#f8f9fa', borderRadius: '12px', padding: '18px', border: '1px solid #e8e8e8' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                    <h4 style={{ margin: 0, fontSize: '0.95rem', color: 'white' }}>{q.title}</h4>
-                    <span style={{ fontSize: '0.7rem', padding: '2px 6px', borderRadius: '4px', background: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 600 }}>
+                    <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#090c1d' }}>{q.title}</h4>
+                    <span className="status-pill status-pill-done">
                       {q.difficulty}
                     </span>
                   </div>
-                  <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: '0 0 12px 0', lineHeight: 1.4 }}>
+                  <p style={{ fontSize: '13px', color: '#646464', margin: '0 0 12px 0', lineHeight: 1.45 }}>
                     {q.description?.slice(0, 100)}...
                   </p>
-                  <Link to="/sessions/create" style={{ fontSize: '0.75rem', color: '#6366f1', textDecoration: 'none', fontWeight: 600 }}>
+                  <Link to="/sessions/create" style={{ fontSize: '13px', color: '#0091ff', textDecoration: 'none', fontWeight: 600 }}>
                     Use in Session →
                   </Link>
                 </div>
               ))}
             </div>
           ) : (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#94a3b8' }}>
-              <Code2 size={32} color="#64748b" style={{ margin: '0 auto 12px auto' }} />
+            <div style={{ textAlign: 'center', padding: '40px 20px', color: '#646464' }}>
+              <Code2 size={32} color="#838383" style={{ margin: '0 auto 12px auto' }} />
               <p style={{ margin: '0 0 12px 0' }}>No proprietary questions authored for this team yet.</p>
-              <Link to="/questions/create" style={{ display: 'inline-block', padding: '8px 16px', background: '#6366f1', color: 'white', borderRadius: '6px', fontSize: '0.82rem', textDecoration: 'none', fontWeight: 600 }}>
+              <Link to="/questions/create" className="btn-primary">
                 Author New Organization Question
               </Link>
             </div>
@@ -591,31 +578,31 @@ export default function OrgPage() {
 
       {/* Create Org Modal */}
       {isCreatingOrg && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
-          <div style={{ background: '#0f1015', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.1)', padding: '28px', width: '100%', maxWidth: '440px' }}>
-            <h3 style={{ margin: '0 0 8px 0', fontSize: '1.2rem', fontWeight: 700 }}>Create New Organization</h3>
-            <p style={{ margin: '0 0 20px 0', fontSize: '0.82rem', color: '#94a3b8' }}>Set up an enterprise hiring team for your engineering department.</p>
+        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(9, 12, 29, 0.45)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100 }}>
+          <div style={{ background: '#ffffff', borderRadius: '20px', border: '1px solid #e8e8e8', padding: '28px', width: '100%', maxWidth: '440px', boxShadow: 'var(--shadow-subtle-2)' }}>
+            <h3 style={{ margin: '0 0 6px 0', fontSize: '20px', fontWeight: 800, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)' }}>Create New Organization</h3>
+            <p style={{ margin: '0 0 20px 0', fontSize: '13.5px', color: '#646464' }}>Set up an enterprise hiring team for your engineering department.</p>
 
             <form onSubmit={handleCreateOrg} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: '#cbd5e1', marginBottom: '6px' }}>Organization Name</label>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#202020', marginBottom: '6px' }}>Organization Name</label>
                 <input 
                   type="text" 
                   placeholder="e.g. Stripe Infrastructure Core" 
                   value={newOrgName} 
                   onChange={(e) => setNewOrgName(e.target.value)} 
-                  style={{ width: '100%', padding: '10px 12px', background: '#161821', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: 'white', fontSize: '0.85rem' }}
+                  style={{ width: '100%', padding: '10px 12px', background: '#ffffff', border: '1px solid #d4d4d4', borderRadius: '9px', color: '#202020', fontSize: '14px' }}
                   required 
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.8rem', color: '#cbd5e1', marginBottom: '6px' }}>Description</label>
+                <label style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#202020', marginBottom: '6px' }}>Description</label>
                 <textarea 
                   placeholder="Focus on backend systems, distributed infra, and database rounds." 
                   value={newOrgDesc} 
                   onChange={(e) => setNewOrgDesc(e.target.value)} 
-                  style={{ width: '100%', height: '70px', padding: '10px 12px', background: '#161821', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '6px', color: 'white', fontSize: '0.85rem', resize: 'none' }}
+                  style={{ width: '100%', height: '76px', padding: '10px 12px', background: '#ffffff', border: '1px solid #d4d4d4', borderRadius: '9px', color: '#202020', fontSize: '14px', resize: 'none' }}
                 />
               </div>
 
@@ -623,13 +610,13 @@ export default function OrgPage() {
                 <button 
                   type="button" 
                   onClick={() => setIsCreatingOrg(false)}
-                  style={{ background: 'transparent', border: '1px solid rgba(255,255,255,0.1)', color: '#94a3b8', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontSize: '0.82rem' }}
+                  className="btn-ghost"
                 >
                   Cancel
                 </button>
                 <button 
                   type="submit" 
-                  style={{ background: '#6366f1', color: 'white', border: 'none', padding: '8px 18px', borderRadius: '6px', fontWeight: 600, cursor: 'pointer', fontSize: '0.82rem' }}
+                  className="btn-primary"
                 >
                   Create Team
                 </button>

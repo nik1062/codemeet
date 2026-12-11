@@ -16,6 +16,20 @@ const SessionSchema = new mongoose.Schema({
   }],
   question: { type: mongoose.Schema.Types.ObjectId, ref: 'Question' },
   language: { type: String, default: 'python' },
+  scheduledAt: { type: Date },
+  recordingUrl: { type: String },
+  playbackSnapshots: [{
+    timeSec: { type: Number, required: true },
+    label: { type: String, default: 'Snapshot' },
+    event: { type: String, default: 'Code Edit' },
+    code: { type: String, default: '' }
+  }],
+  playbackNotes: [{
+    timeSec: { type: Number, required: true },
+    text: { type: String, required: true },
+    author: { type: String, default: 'Interviewer' },
+    createdAt: { type: Date, default: Date.now }
+  }],
   gcalLink: { type: String },
   gcalEventId: { type: String }
 }, { timestamps: true });

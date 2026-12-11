@@ -388,8 +388,8 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
         {/* Center Timer & Telemetry Indicator */}
         <div className="header-center">
           <div className="status-pill">
-            <Clock size={16} color="#6366F1" />
-            <span style={{color: 'white', fontWeight: 600}}>{formatTime(timeLeft)} remaining</span>
+            <Clock size={15} color="#6647f0" />
+            <span style={{color: '#090c1d', fontWeight: 600}}>{formatTime(timeLeft)} remaining</span>
           </div>
           <div className={`status-pill ${connectionStatus === 'connected' ? 'success' : 'warning'}`}>
             <Activity size={14} />
@@ -401,8 +401,8 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
         {/* Right Controls */}
         <div className="header-right">
           {/* Active Perspective Switcher for Testing / Demonstrations */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'rgba(255,255,255,0.06)', padding: '3px 8px', borderRadius: '6px' }}>
-            <span style={{ fontSize: '0.72rem', color: '#94a3b8' }}>My Role:</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8f9fa', border: '1px solid #e8e8e8', padding: '4px 10px', borderRadius: '9999px' }}>
+            <span style={{ fontSize: '12px', color: '#646464' }}>My Role:</span>
             <select
               value={currentRole}
               onChange={(e) => {
@@ -413,17 +413,17 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: currentRole === 'observer' ? '#f59e0b' : currentRole === 'candidate' ? '#10b981' : '#6366f1',
+                color: currentRole === 'observer' ? '#d97706' : currentRole === 'candidate' ? '#00c07a' : '#6647f0',
                 fontWeight: 700,
-                fontSize: '0.72rem',
+                fontSize: '12px',
                 cursor: 'pointer',
                 outline: 'none',
                 textTransform: 'capitalize'
               }}
             >
-              <option value="interviewer" style={{ background: '#0f172a', color: '#6366f1' }}>Interviewer (Lead)</option>
-              <option value="candidate" style={{ background: '#0f172a', color: '#10b981' }}>Candidate (Coder)</option>
-              <option value="observer" style={{ background: '#0f172a', color: '#f59e0b' }}>Observer (View Only)</option>
+              <option value="interviewer" style={{ background: '#ffffff', color: '#6647f0' }}>Interviewer (Lead)</option>
+              <option value="candidate" style={{ background: '#ffffff', color: '#00c07a' }}>Candidate (Coder)</option>
+              <option value="observer" style={{ background: '#ffffff', color: '#d97706' }}>Observer (View Only)</option>
             </select>
           </div>
 
@@ -539,7 +539,7 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
                 </p>
 
                 <div className="example-box">
-                  <div style={{fontWeight: 600, color: 'white', marginBottom: '8px'}}>Example 1:</div>
+                  <div style={{fontWeight: 700, color: '#090c1d', marginBottom: '8px'}}>Example 1:</div>
                   <div style={{fontFamily: 'monospace', color: 'var(--text-secondary)'}}>Input: nums = [2,7,11,15], target = 9</div>
                   <div style={{fontFamily: 'monospace', color: '#10B981', fontWeight: 600}}>Output: [0,1]</div>
                 </div>
@@ -578,13 +578,13 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
           {/* Editor Header Bar */}
           <div className="editor-header">
             <div style={{display: 'flex', alignItems: 'center', gap: '16px'}}>
-              <div style={{ display: 'flex', background: '#334155', borderRadius: '4px', padding: '2px' }}>
-                <button onClick={() => setMainView('editor')} style={{ background: mainView === 'editor' ? '#6366f1' : 'transparent', color: 'white', border: 'none', padding: '4px 12px', borderRadius: '4px', cursor: 'pointer' }}>Editor</button>
-                <button onClick={() => setMainView('whiteboard')} style={{ background: mainView === 'whiteboard' ? '#6366f1' : 'transparent', color: 'white', border: 'none', padding: '4px 12px', borderRadius: '4px', cursor: 'pointer' }}>Whiteboard</button>
+              <div style={{ display: 'flex', background: '#ffffff', border: '1px solid #e8e8e8', borderRadius: '9999px', padding: '3px' }}>
+                <button onClick={() => setMainView('editor')} style={{ background: mainView === 'editor' ? '#202020' : 'transparent', color: mainView === 'editor' ? '#ffffff' : '#646464', border: 'none', padding: '4px 14px', borderRadius: '9999px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>Editor</button>
+                <button onClick={() => setMainView('whiteboard')} style={{ background: mainView === 'whiteboard' ? '#202020' : 'transparent', color: mainView === 'whiteboard' ? '#ffffff' : '#646464', border: 'none', padding: '4px 14px', borderRadius: '9999px', fontSize: '12.5px', fontWeight: 600, cursor: 'pointer' }}>Whiteboard</button>
               </div>
               {mainView === 'editor' && (
                 <>
-                  <span className="file-name text-white">solution.{language === 'python' ? 'py' : language === 'javascript' ? 'js' : 'java'}</span>
+                  <span className="file-name">solution.{language === 'python' ? 'py' : language === 'javascript' ? 'js' : 'java'}</span>
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
@@ -740,57 +740,57 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
         >
           <div 
             style={{
-              background: '#0f1015',
-              border: '1px solid rgba(99, 102, 241, 0.35)',
-              borderRadius: '16px',
+              background: '#ffffff',
+              border: '1px solid #e8e8e8',
+              borderRadius: '20px',
               padding: '28px',
               maxWidth: '560px',
               width: '100%',
-              boxShadow: '0 16px 48px rgba(0,0,0,0.7)',
-              color: 'white'
+              boxShadow: 'var(--shadow-subtle-2)',
+              color: '#202020'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' }}>
-              <div style={{ background: 'rgba(99, 102, 241, 0.15)', padding: '8px', borderRadius: '8px' }}>
-                <ShieldCheck size={24} color="#6366f1" />
+              <div style={{ background: 'rgba(102, 71, 240, 0.1)', padding: '8px', borderRadius: '10px' }}>
+                <ShieldCheck size={24} color="#6647f0" />
               </div>
               <div>
-                <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>Candidate Assessment Consent</h2>
-                <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>Session #{sessionId} • Technical Integrity & Privacy Policy</span>
+                <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 800, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)' }}>Candidate Assessment Consent</h2>
+                <span style={{ fontSize: '12.5px', color: '#646464' }}>Session #{sessionId} • Technical Integrity &amp; Privacy Policy</span>
               </div>
             </div>
 
-            <p style={{ fontSize: '0.85rem', color: '#cbd5e1', lineHeight: 1.6, marginBottom: '16px' }}>
+            <p style={{ fontSize: '14px', color: '#646464', lineHeight: 1.6, marginBottom: '16px' }}>
               Before proceeding to the live collaborative coding studio, please review and accept the session observation parameters:
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '22px' }}>
-              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ display: 'flex', gap: '12px', background: '#f8f9fa', padding: '12px 14px', borderRadius: '12px', border: '1px solid #e8e8e8' }}>
                 <span style={{ fontSize: '1rem' }}>📹</span>
                 <div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Camera & Microphone Streaming</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Real-time peer-to-peer audio/video for interviewer communication. You may toggle device state at any time.</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#090c1d' }}>Camera &amp; Microphone Streaming</div>
+                  <div style={{ fontSize: '12.5px', color: '#646464' }}>Real-time peer-to-peer audio/video for interviewer communication. You may toggle device state at any time.</div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ display: 'flex', gap: '12px', background: '#f8f9fa', padding: '12px 14px', borderRadius: '12px', border: '1px solid #e8e8e8' }}>
                 <span style={{ fontSize: '1rem' }}>🛡️</span>
                 <div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Privacy-First Behavioral Telemetry</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Non-invasive keystroke timing, cadence, paste metrics, and window focus tracking (IEEE IJCB 2024). <strong>We never record typed characters or passwords.</strong></div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#090c1d' }}>Privacy-First Behavioral Telemetry</div>
+                  <div style={{ fontSize: '12.5px', color: '#646464' }}>Non-invasive keystroke timing, cadence, paste metrics, and window focus tracking (IEEE IJCB 2024). <strong style={{ color: '#090c1d' }}>We never record typed characters or passwords.</strong></div>
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', background: 'rgba(255,255,255,0.03)', padding: '10px 14px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.06)' }}>
+              <div style={{ display: 'flex', gap: '12px', background: '#f8f9fa', padding: '12px 14px', borderRadius: '12px', border: '1px solid #e8e8e8' }}>
                 <span style={{ fontSize: '1rem' }}>⏪</span>
                 <div>
-                  <div style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>Keystroke DVR Replay</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Timestamped code delta playback enables interviewers to review algorithmic problem-solving steps.</div>
+                  <div style={{ fontSize: '13.5px', fontWeight: 700, color: '#090c1d' }}>Keystroke DVR Replay</div>
+                  <div style={{ fontSize: '12.5px', color: '#646464' }}>Timestamped code delta playback enables interviewers to review algorithmic problem-solving steps.</div>
                 </div>
               </div>
             </div>
 
-            <div style={{ fontSize: '0.72rem', color: '#94a3b8', fontStyle: 'italic', marginBottom: '20px', borderLeft: '2px solid #6366f1', paddingLeft: '8px' }}>
+            <div style={{ fontSize: '12px', color: '#646464', fontStyle: 'italic', marginBottom: '20px', borderLeft: '3px solid #6647f0', paddingLeft: '10px' }}>
               Advisory Notice: All automated behavioral telemetry signals are strictly human-assistive. Final assessment decisions are made by human interviewers.
             </div>
 
@@ -818,7 +818,7 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
       {sessionMode !== 'Interview' && !isAiSidebarOpen && (
         <button 
           onClick={() => setIsAiSidebarOpen(true)}
-          style={{ position: 'fixed', bottom: '24px', right: '24px', background: '#6366F1', color: 'white', borderRadius: '50%', width: '48px', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: 'none', boxShadow: '0 4px 12px rgba(99, 102, 241, 0.4)', zIndex: 100 }}
+          style={{ position: 'fixed', bottom: '24px', right: '24px', background: '#202020', color: '#ffffff', borderRadius: '9999px', width: '48px', height: '48px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', border: 'none', boxShadow: 'var(--shadow-subtle)', zIndex: 100 }}
           title="Open AI Copilot"
         >
           <Sparkles size={20} />

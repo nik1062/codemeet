@@ -151,7 +151,7 @@ export default function ReportPage() {
   if (!report) {
     return (
       <div className="report-page" style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh'}}>
-        <div style={{color: 'white', textAlign: 'center'}}>
+        <div style={{color: '#090c1d', textAlign: 'center'}}>
           <h2>Report Not Found</h2>
           <button onClick={() => navigate('/dashboard')} className="btn-icon-text primary" style={{marginTop: '16px'}}>
             Back to Dashboard
@@ -250,15 +250,15 @@ export default function ReportPage() {
                   <div 
                     key={idx} 
                     style={{ 
-                      background: '#161821', 
+                      background: '#f8f9fa', 
                       borderRadius: '10px', 
                       padding: '14px 18px', 
-                      border: '1px solid rgba(255,255,255,0.06)' 
+                      border: '1px solid #e8e8e8' 
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ fontWeight: 600, color: 'white', fontSize: '0.92rem' }}>{r.criteria}</span>
+                        <span style={{ fontWeight: 600, color: '#090c1d', fontSize: '0.92rem' }}>{r.criteria}</span>
                         <span style={{ fontSize: '0.7rem', color: '#6366f1', background: 'rgba(99,102,241,0.12)', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
                           Weight: {r.weight}%
                         </span>
@@ -303,8 +303,8 @@ export default function ReportPage() {
         {!report.isCandidateView && report.notes && (
           <div className="report-grid">
             <div className="report-card">
-              <h3 className="card-title" style={{ fontSize: '1rem', color: 'white' }}>
-                <Code2 size={16} color="#06B6D4" /> Problem-Solving Approach & Strategy
+              <h3 className="card-title" style={{ fontSize: '1rem', color: '#090c1d' }}>
+                <Code2 size={16} color="#0091ff" /> Problem-Solving Approach & Strategy
               </h3>
               <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
                 {report.notes.approach}
@@ -312,8 +312,8 @@ export default function ReportPage() {
             </div>
 
             <div className="report-card">
-              <h3 className="card-title" style={{ fontSize: '1rem', color: 'white' }}>
-                <MessageSquare size={16} color="#10B981" /> Technical Communication & Collaboration
+              <h3 className="card-title" style={{ fontSize: '1rem', color: '#090c1d' }}>
+                <MessageSquare size={16} color="#00c07a" /> Technical Communication & Collaboration
               </h3>
               <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
                 {report.notes.communication}
@@ -325,12 +325,12 @@ export default function ReportPage() {
         {/* Key Interview Milestones & Timeline */}
         {((report.keyTimelineMoments && report.keyTimelineMoments.length > 0) || (report.data?.keyTimelineMoments && report.data.keyTimelineMoments.length > 0)) && (
           <div className="report-card">
-            <h3 className="card-title" style={{ fontSize: '1.05rem', color: 'white', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={18} color="#6366F1" /> Key Interview Milestones & Timeline
+            <h3 className="card-title" style={{ fontSize: '1.05rem', color: '#090c1d', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Clock size={18} color="#6647f0" /> Key Interview Milestones & Timeline
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', position: 'relative', paddingLeft: '20px' }}>
-              <div style={{ position: 'absolute', top: '8px', bottom: '8px', left: '7px', width: '2px', background: 'rgba(255, 255, 255, 0.1)' }} />
+              <div style={{ position: 'absolute', top: '8px', bottom: '8px', left: '7px', width: '2px', background: '#e8e8e8' }} />
               {(report.keyTimelineMoments || report.data?.keyTimelineMoments || []).map((moment, idx) => (
                 <div key={idx} style={{ position: 'relative', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                   <div style={{
@@ -340,8 +340,8 @@ export default function ReportPage() {
                     width: '10px',
                     height: '10px',
                     borderRadius: '50%',
-                    background: moment.type === 'success' ? '#10b981' : '#6366f1',
-                    border: '2px solid #0f1015'
+                    background: moment.type === 'success' ? '#00c07a' : '#6647f0',
+                    border: '2px solid #ffffff'
                   }} />
                   <span style={{
                     fontFamily: 'JetBrains Mono, monospace',
@@ -369,8 +369,8 @@ export default function ReportPage() {
         <div className="report-grid">
           {/* Code Quality */}
           <div className="report-card">
-            <h3 className="card-title" style={{fontSize: '1rem', color: 'white'}}>
-              <FileCode2 size={16} color="#06B6D4" /> Code Quality & Complexity
+            <h3 className="card-title" style={{fontSize: '1rem', color: '#090c1d'}}>
+              <FileCode2 size={16} color="#0091ff" /> Code Quality & Complexity
             </h3>
             
             <div className="metric-list">
@@ -393,8 +393,8 @@ export default function ReportPage() {
           {!report.isCandidateView ? (
             <div className="report-card">
               <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px'}}>
-                <h3 className="card-title" style={{fontSize: '1rem', color: 'white', margin: 0}}>
-                  <ShieldCheck size={16} color="#6366F1" /> Behavioral Telemetry & Integrity
+                <h3 className="card-title" style={{fontSize: '1rem', color: '#090c1d', margin: 0}}>
+                  <ShieldCheck size={16} color="#6647f0" /> Behavioral Telemetry & Integrity
                 </h3>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <span 
@@ -511,8 +511,8 @@ export default function ReportPage() {
             </div>
           ) : (
             <div className="report-card">
-              <h3 className="card-title" style={{fontSize: '1rem', color: 'white', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                <ShieldCheck size={18} color="#10B981" /> Verified Assessment Integrity
+              <h3 className="card-title" style={{fontSize: '1rem', color: '#090c1d', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                <ShieldCheck size={18} color="#00c07a" /> Verified Assessment Integrity
               </h3>
               <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: '0 0 16px 0' }}>
                 Your assessment session was verified with end-to-end sandbox execution and AI evaluation. This authenticated record reflects your algorithmic problem-solving trajectory.
@@ -528,12 +528,12 @@ export default function ReportPage() {
         {/* Plagiarism Detection & Code Authenticity Audit */}
         <div className="report-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
-            <h3 className="card-title" style={{ margin: 0, fontSize: '1.05rem', color: 'white' }}>
-              <Layers size={18} color="#F59E0B" /> Plagiarism & Code Authenticity Audit
+            <h3 className="card-title" style={{ margin: 0, fontSize: '1.05rem', color: '#090c1d' }}>
+              <Layers size={18} color="#f59e0b" /> Plagiarism & Code Authenticity Audit
             </h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                Sources Scanned: <strong style={{ color: 'white' }}>{plagiarismData.sourcesChecked || 15}</strong>
+              <span style={{ fontSize: '0.75rem', color: '#646464' }}>
+                Sources Scanned: <strong style={{ color: '#090c1d' }}>{plagiarismData.sourcesChecked || 15}</strong>
               </span>
               <span 
                 style={{
@@ -573,15 +573,15 @@ export default function ReportPage() {
                 <div 
                   key={idx} 
                   style={{
-                    background: '#161821',
-                    border: '1px solid rgba(245, 158, 11, 0.25)',
+                    background: '#f8f9fa',
+                    border: '1px solid #e8e8e8',
                     borderLeft: '4px solid #f59e0b',
-                    borderRadius: '8px',
+                    borderRadius: '10px',
                     padding: '12px 16px'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap' }}>
-                    <span style={{ fontWeight: 600, color: '#f1f5f9', fontSize: '0.88rem' }}>
+                    <span style={{ fontWeight: 600, color: '#090c1d', fontSize: '0.88rem' }}>
                       {flag.source}
                     </span>
                     <div style={{ display: 'flex', gap: '6px' }}>
@@ -626,8 +626,8 @@ export default function ReportPage() {
         {!report.isCandidateView && import.meta.env.VITE_TELEMETRY_V2 === 'true' && report.behaviorSignals?.metrics && (
           <div className="report-card behavior-signals-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <h3 className="card-title" style={{ fontSize: '1.05rem', color: 'white', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Activity size={18} color="#06B6D4" /> Behavioral Signals (Research Telemetry v{report.behaviorSignals.analyzerVersion || 1})
+              <h3 className="card-title" style={{ fontSize: '1.05rem', color: '#090c1d', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Activity size={18} color="#0091ff" /> Behavioral Signals (Research Telemetry v{report.behaviorSignals.analyzerVersion || 1})
               </h3>
               <span className="warning-badge" style={{ margin: 0 }}>Human Review Only</span>
             </div>

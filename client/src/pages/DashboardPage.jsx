@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { getSessions, deleteSession } from '../api/sessions';
+import CountUp from '../components/Motion/CountUp/CountUp';
 import './Dashboard.css';
 
 export default function DashboardPage() {
@@ -159,19 +160,25 @@ export default function DashboardPage() {
 
       <div className="metrics-row">
         <div className="metric-card">
-          <div className="metric-title">Scheduled Today</div>
-          <div className="metric-value">3</div>
-          <div className="metric-sub" style={{ color: '#10B981' }}>Next session in 45 mins</div>
+          <div className="metric-title">Active Sessions</div>
+          <div className="metric-value">
+            <CountUp to={sessions.filter((s) => s.status !== 'completed').length} duration={0.9} trigger="mount" />
+          </div>
+          <div className="metric-sub" style={{ color: '#00c07a' }}>Live &amp; upcoming rooms</div>
         </div>
         <div className="metric-card">
           <div className="metric-title">Completed Evaluations</div>
-          <div className="metric-value">18</div>
-          <div className="metric-sub">Active this month</div>
+          <div className="metric-value">
+            <CountUp to={sessions.filter((s) => s.status === 'completed').length} duration={1.1} trigger="mount" />
+          </div>
+          <div className="metric-sub">Ready for review</div>
         </div>
-        <div className="metric-card" style={{ borderColor: 'rgba(245, 158, 11, 0.3)' }}>
-          <div className="metric-title">Anti-Cheat Flags</div>
-          <div className="metric-value" style={{ color: '#F59E0B' }}>2</div>
-          <div className="metric-sub" style={{ color: '#F59E0B' }}>Assistive Telemetry</div>
+        <div className="metric-card" style={{ borderColor: 'rgba(102, 71, 240, 0.25)' }}>
+          <div className="metric-title">Total Scheduled</div>
+          <div className="metric-value" style={{ color: '#6647f0' }}>
+            <CountUp to={sessions.length} duration={0.8} trigger="mount" />
+          </div>
+          <div className="metric-sub" style={{ color: '#6647f0' }}>Workspace history</div>
         </div>
       </div>
 
@@ -183,8 +190,8 @@ export default function DashboardPage() {
               <Link to="/sessions" className="panel-action">View Calendar</Link>
             </div>
             <div style={{ display: 'flex', gap: '12px', width: '100%' }}>
-              <input type="text" placeholder="Search by name..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={{ padding: '8px', borderRadius: '4px', background: 'var(--bg-surface)', border: '1px solid var(--border-medium)', color: 'var(--text-primary)', flex: 1 }} />
-              <input type="date" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} style={{ padding: '8px', borderRadius: '4px', background: 'var(--bg-surface)', border: '1px solid var(--border-medium)', color: 'var(--text-primary)' }} />
+              <input type="text" placeholder="Search by name..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={{ padding: '9px 12px', borderRadius: '9px', background: '#ffffff', border: '1px solid #d4d4d4', color: '#202020', flex: 1 }} />
+              <input type="date" value={filterDate} onChange={(e) => setFilterDate(e.target.value)} style={{ padding: '9px 12px', borderRadius: '9px', background: '#ffffff', border: '1px solid #d4d4d4', color: '#202020' }} />
             </div>
           </div>
           <div className="list-items">
@@ -322,23 +329,23 @@ export default function DashboardPage() {
         >
           <div 
             style={{
-              background: '#0f1015',
-              border: '1px solid rgba(239, 68, 68, 0.35)',
-              borderRadius: '12px',
-              padding: '24px',
+              background: '#ffffff',
+              border: '1px solid #e8e8e8',
+              borderRadius: '16px',
+              padding: '28px',
               maxWidth: '460px',
               width: '100%',
-              boxShadow: '0 8px 32px rgba(0,0,0,0.6)'
+              boxShadow: 'var(--shadow-subtle-2)'
             }}
             onClick={e => e.stopPropagation()}
           >
-            <h3 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', color: '#f87171' }}>
+            <h3 style={{ margin: '0 0 10px 0', fontSize: '18px', fontWeight: 700, color: '#dc2626', fontFamily: 'var(--font-plus-jakarta-sans)' }}>
               Confirm Session Data Soft-Delete
             </h3>
-            <p style={{ fontSize: '0.85rem', color: '#cbd5e1', lineHeight: 1.5, marginBottom: '14px' }}>
-              Are you sure you want to delete session <strong>"{sessionToDelete.title}"</strong>?
+            <p style={{ fontSize: '14px', color: '#646464', lineHeight: 1.5, marginBottom: '14px' }}>
+              Are you sure you want to delete session <strong style={{ color: '#090c1d' }}>"{sessionToDelete.title}"</strong>?
             </p>
-            <div style={{ background: 'rgba(239, 68, 68, 0.08)', border: '1px solid rgba(239, 68, 68, 0.2)', borderRadius: '6px', padding: '10px 12px', marginBottom: '18px', fontSize: '0.75rem', color: '#fca5a5' }}>
+            <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '10px', padding: '10px 12px', marginBottom: '18px', fontSize: '12.5px', color: '#991b1b' }}>
               🛡️ <strong>Safety Policy Notice:</strong> This operation performs a recoverable soft-delete. The session will be archived and hidden from your active dashboard.
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>

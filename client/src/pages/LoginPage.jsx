@@ -104,7 +104,7 @@ export default function LoginPage() {
             <div className="form-group">
               <label htmlFor="login-password">
                 <span>Password</span>
-                <span style={{ fontSize: '0.78rem', color: '#64748B' }}>Encrypted via bcrypt</span>
+                <Link to="/forgot-password">Forgot password?</Link>
               </label>
               <div className="input-with-icon">
                 <span className="input-icon-prefix">

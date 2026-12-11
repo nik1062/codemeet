@@ -3,11 +3,14 @@ import { Link } from 'react-router-dom';
 
 export default function NotFoundPage() {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh', textAlign: 'center', padding: '2rem' }}>
-      <div className="glass-panel" style={{ padding: '4rem', borderRadius: '16px' }}>
-        <h1 style={{ fontSize: '4rem', marginBottom: '1rem', color: 'var(--accent-primary)', marginTop: 0 }}>404</h1>
-        <h2 style={{ fontSize: '2rem', marginBottom: '1rem', color: 'var(--text-primary)' }}>Page Not Found</h2>
-        <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem' }}>The page you are looking for doesn't exist or has been moved.</p>
+    <div className="min-h-screen bg-signal-white flex flex-col items-center justify-center text-center p-8">
+      <div className="cu-card-mist max-w-md w-full p-12 rounded-card-lg">
+        <span className="status-pill status-pill-violet mb-4">ERROR 404</span>
+        <h1 className="font-display text-6xl font-extrabold tracking-[-0.04em] text-onyx mb-3">404</h1>
+        <h2 className="font-display text-2xl font-bold tracking-[-0.02em] text-onyx mb-2">Page Not Found</h2>
+        <p className="text-slate-text text-sm mb-8">
+          The page you are looking for doesn't exist or has been moved.
+        </p>
         <Link to="/" className="btn-primary">
           Return Home
         </Link>

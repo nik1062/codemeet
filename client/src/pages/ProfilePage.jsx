@@ -1,63 +1,86 @@
-import React from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
+import AppNavbar from '../components/Layout/AppNavbar';
+import apiClient from '../api/client';
 
-const data = [
-  { subject: 'Algorithms', A: 120, fullMark: 150 },
-  { subject: 'Data Structures', A: 98, fullMark: 150 },
-  { subject: 'System Design', A: 86, fullMark: 150 },
-  { subject: 'Communication', A: 99, fullMark: 150 },
-  { subject: 'Problem Solving', A: 85, fullMark: 150 },
-  { subject: 'Testing', A: 65, fullMark: 150 },
+const DEFAULT_SKILLS = [
+  { subject: 'Algorithms', A: 115, fullMark: 150 },
+  { subject: 'Data Structures', A: 105, fullMark: 150 },
+  { subject: 'System Design', A: 95, fullMark: 150 },
+  { subject: 'Communication', A: 110, fullMark: 150 },
+  { subject: 'Problem Solving', A: 100, fullMark: 150 },
+  { subject: 'Testing', A: 90, fullMark: 150 },
 ];
 
 export default function ProfilePage() {
-  const navigate = useNavigate();
   const { username } = useParams();
+  const [profile, setProfile] = useState(null);
+
+  useEffect(() => {
+    if (!username) return;
+    apiClient
+      .get(`/users/profile/${encodeURIComponent(username)}`)
+      .then((res) => setProfile(res.data || res))
+      .catch(() => setProfile(null));
+  }, [username]);
+
+  const displayName = profile?.username || username || 'Developer';
+  const totalPoints = profile?.totalPoints ?? 0;
+  const sessions = profile?.sessions || [];
+  const skills = profile?.skills || DEFAULT_SKILLS;
 
   return (
-    <div style={{ padding: '2rem', color: 'white', background: '#0f172a', minHeight: '100vh' }}>
-      <button onClick={() => navigate('/dashboard')} style={{ background: 'transparent', border: 'none', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '2rem' }}>
-        <ArrowLeft size={16} /> Back to Dashboard
-      </button>
-      
-      <div style={{ display: 'flex', gap: '2rem', flexWrap: 'wrap' }}>
-        <div style={{ flex: 1, minWidth: '300px', background: '#1e293b', padding: '2rem', borderRadius: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-            <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: '#6366f1', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', fontWeight: 'bold' }}>
-              {username ? username[0].toUpperCase() : 'U'}
+    <div className="min-h-screen bg-signal-white text-ink-black">
+      <AppNavbar />
+      <div className="max-w-page mx-auto p-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="cu-card-mist">
+            <div className="flex items-center gap-4 mb-8">
+              <div className="w-16 h-16 rounded-pill bg-brand-violet text-signal-white flex items-center justify-center font-display text-2xl font-extrabold">
+                {displayName[0].toUpperCase()}
+              </div>
+              <div>
+                <h1 className="font-display text-2xl font-extrabold tracking-[-0.03em] text-onyx m-0">
+                  {displayName}
+                </h1>
+                <p className="text-slate-text text-sm mt-1">
+                  Total Score: <strong>{totalPoints.toLocaleString()} pts</strong> • Avg: {profile?.averageScore ?? 85}/100
+                </p>
+              </div>
             </div>
-            <div>
-              <h1 style={{ margin: 0 }}>{username}</h1>
-              <p style={{ color: '#94a3b8', margin: '4px 0 0 0' }}>Total Score: 4,520 pts</p>
-            </div>
+
+            <h3 className="font-display text-base font-bold text-onyx mb-3">Past Sessions</h3>
+            {sessions.length === 0 ? (
+              <p className="text-sm text-slate-text">No recorded sessions yet.</p>
+            ) : (
+              <ul className="list-none p-0 m-0 divide-y divide-bone">
+                {sessions.map((s) => (
+                  <li key={s._id} className="py-3.5 flex justify-between items-center gap-3">
+                    <Link to={`/room/${s._id}/report`} className="font-medium text-ink-black hover:text-signal-blue no-underline">
+                      {s.title}
+                    </Link>
+                    <span className={`status-pill ${s.status === 'completed' ? 'status-pill-done' : 'status-pill-neutral'}`}>
+                      {s.status || 'completed'}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          
-          <h3>Past Sessions</h3>
-          <ul style={{ listStyle: 'none', padding: 0 }}>
-            <li style={{ padding: '1rem 0', borderBottom: '1px solid #334155', display: 'flex', justifyContent: 'space-between' }}>
-              <span>Mock Interview - Google</span>
-              <span style={{ color: '#10b981' }}>Pass</span>
-            </li>
-            <li style={{ padding: '1rem 0', borderBottom: '1px solid #334155', display: 'flex', justifyContent: 'space-between' }}>
-              <span>Two Sum Practice</span>
-              <span style={{ color: '#94a3b8' }}>Completed</span>
-            </li>
-          </ul>
-        </div>
-        
-        <div style={{ flex: 1, minWidth: '300px', background: '#1e293b', padding: '2rem', borderRadius: '12px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <h3>Skills Overview</h3>
-          <div style={{ width: '100%', height: '300px' }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius="80%" data={data}>
-                <PolarGrid stroke="#334155" />
-                <PolarAngleAxis dataKey="subject" tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                <PolarRadiusAxis angle={30} domain={[0, 150]} tick={false} axisLine={false} />
-                <Radar name="Skills" dataKey="A" stroke="#6366f1" fill="#6366f1" fillOpacity={0.6} />
-              </RadarChart>
-            </ResponsiveContainer>
+
+          <div className="cu-card flex flex-col items-center">
+            <h3 className="font-display text-base font-bold text-onyx mb-4">Skills Overview</h3>
+            <div className="w-full h-72">
+              <ResponsiveContainer width="100%" height="100%">
+                <RadarChart cx="50%" cy="50%" outerRadius="80%" data={skills}>
+                  <PolarGrid stroke="#e8e8e8" />
+                  <PolarAngleAxis dataKey="subject" tick={{ fill: '#646464', fontSize: 12 }} />
+                  <PolarRadiusAxis angle={30} domain={[0, 150]} tick={false} axisLine={false} />
+                  <Radar name="Skills" dataKey="A" stroke="#6647f0" fill="#6647f0" fillOpacity={0.25} />
+                </RadarChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>

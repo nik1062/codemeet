@@ -13,9 +13,10 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="auth-page">
-      <div className="auth-card" style={{ maxWidth: '520px' }}>
+    <div className="min-h-screen bg-plaster flex items-center justify-center p-6">
+      <div className="cu-card w-full max-w-[540px] rounded-card-lg shadow-subtle-2">
         <div className="auth-header">
+          <span className="status-pill status-pill-violet mb-3">ONBOARDING</span>
           <h1>How will you use CodeMeet?</h1>
           <p>Select your primary role to customize your experience.</p>
         </div>
@@ -85,7 +86,7 @@ export default function OnboardingPage() {
 
           <button 
             type="submit" 
-            className="btn-submit" 
+            className="btn-auth-submit" 
             style={{ marginTop: '24px', opacity: role ? 1 : 0.5 }}
             disabled={!role}
           >

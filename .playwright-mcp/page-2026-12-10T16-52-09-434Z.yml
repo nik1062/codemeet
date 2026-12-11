@@ -1,0 +1,264 @@
+- generic [ref=e3]:
+  - banner [ref=e4]:
+    - generic [ref=e5]:
+      - link "CodeMeet AI Home" [ref=e6] [cursor=pointer]:
+        - /url: /
+        - generic [ref=e12]: CodeMeet AI
+      - navigation "Primary Navigation" [ref=e13]:
+        - link "Live Room" [ref=e14] [cursor=pointer]:
+          - /url: "#preview"
+        - link "Why CodeMeet" [ref=e15] [cursor=pointer]:
+          - /url: "#problems"
+        - link "Features" [ref=e16] [cursor=pointer]:
+          - /url: "#features"
+        - link "Anti-Cheat Demo" [ref=e17] [cursor=pointer]:
+          - /url: "#demo"
+        - link "How It Works" [ref=e18] [cursor=pointer]:
+          - /url: "#how-it-works"
+        - link "Architecture" [ref=e19] [cursor=pointer]:
+          - /url: "#tech"
+      - generic [ref=e20]:
+        - link "Login" [ref=e21] [cursor=pointer]:
+          - /url: /login
+        - link "Sign Up" [ref=e22] [cursor=pointer]:
+          - /url: /signup
+  - generic [ref=e24]:
+    - generic [ref=e25]:
+      - generic [ref=e26]:
+        - generic [ref=e27]: AI Viva
+        - generic [ref=e28]: CRDT Sync + Passive Behavioral Telemetry
+      - heading "Interviews you can actually trust." [level=1] [ref=e29]
+      - paragraph [ref=e30]: One unified technical assessment workspace combining sub-50ms CRDT code sync, LiveKit WebRTC video, keystroke DVR replay, and automated AI rubric evaluation.
+      - list [ref=e31]:
+        - listitem [ref=e32]:
+          - generic [ref=e35]:
+            - strong [ref=e36]: Save time.
+            - text: One link for code, video, whiteboard, and scoring.
+        - listitem [ref=e37]:
+          - generic [ref=e40]:
+            - strong [ref=e41]: Verify authenticity.
+            - text: Passive cadence & paste burst telemetry.
+        - listitem [ref=e42]:
+          - generic [ref=e45]:
+            - strong [ref=e46]: Audit every decision.
+            - text: Deterministic DVR replay & AI rubrics.
+      - generic [ref=e47]:
+        - link "Create a Session" [ref=e48] [cursor=pointer]:
+          - /url: /sessions/create
+        - link "View Demo Room" [ref=e52] [cursor=pointer]:
+          - /url: /room/demo
+      - generic [ref=e55]:
+        - button "Live IDE" [ref=e56] [cursor=pointer]
+        - button "WebRTC Video" [ref=e57] [cursor=pointer]
+        - button "Whiteboard" [ref=e58] [cursor=pointer]
+        - button "Telemetry" [ref=e59] [cursor=pointer]
+        - button "DVR Replay" [ref=e60] [cursor=pointer]
+    - generic [ref=e61]:
+      - generic [ref=e62]:
+        - generic [ref=e63]:
+          - generic [ref=e64]: "Session #204 — SDE-2 Algorithms"
+          - generic [ref=e65]: LIVE
+        - generic [ref=e66]:
+          - generic [ref=e67]: 42:15
+          - generic [ref=e71]: IN PROGRESS
+      - generic [ref=e72]:
+        - generic [ref=e73]:
+          - generic [ref=e74]:
+            - generic [ref=e75]:
+              - generic [ref=e76]: Participants
+              - generic [ref=e77]:
+                - generic [ref=e78]: SL
+                - generic [ref=e79]: AK
+                - generic [ref=e80]: AI
+            - generic [ref=e81]: Sarah & Alex
+          - generic [ref=e82]:
+            - generic [ref=e83]: Telemetry
+            - generic [ref=e84]:
+              - generic [ref=e85]: Cadence
+              - generic [ref=e86]: 310 CPM
+            - generic [ref=e87]:
+              - generic [ref=e88]: Integrity
+              - generic [ref=e89]: 96%
+          - generic [ref=e90]:
+            - generic [ref=e91]: Rubric
+            - generic [ref=e92]: Big-O Optimal
+            - generic [ref=e93]: 3/3 Tests Pass
+        - generic [ref=e94]:
+          - generic [ref=e95]:
+            - generic [ref=e96]: solution.py
+            - generic [ref=e97]: Python 3.10 • Yjs CRDT
+          - generic [ref=e98]: "def two_sum(nums: list[int], target: int) -> list[int]: hashmap = {} # O(1) average lookup for i, num in enumerate(nums): complement = target - num if complement in hashmap: return [hashmap[complement], i] hashmap[num] = i return [] print(two_sum([2, 7, 11, 15], 9)) # [0, 1]"
+          - generic [ref=e99]:
+            - generic [ref=e100]:
+              - strong [ref=e101]: PASS
+              - text: 3/3 unit tests (12ms)
+            - generic [ref=e102]: Sandbox
+  - region "Architecture & Standards" [ref=e103]:
+    - generic [ref=e104]: POWERED BY PROVEN OPEN STANDARDS
+    - generic [ref=e105]:
+      - generic [ref=e106]: Monaco Engine
+      - generic [ref=e111]: Yjs CRDT
+      - generic [ref=e115]: LiveKit SFU
+      - generic [ref=e119]: Excalidraw
+      - generic [ref=e122]: MongoDB
+      - generic [ref=e127]: Zod Validation
+  - generic [ref=e132]:
+    - generic [ref=e133]:
+      - generic [ref=e134]: The Hiring Dilemma
+      - heading "Why technical recruitment is broken" [level=2] [ref=e135]
+      - paragraph [ref=e136]: Post-LLM technical evaluation requires authentic cognitive visibility, not static pass/fail quizzes.
+    - generic [ref=e137]:
+      - generic [ref=e138]:
+        - heading "Tool Fragmentation" [level=3] [ref=e144]
+        - paragraph [ref=e145]: Interviewers juggle separate tools for video, code, whiteboarding, and spreadsheets. Context switching introduces fatigue and fragmented assessment records.
+      - generic [ref=e146]:
+        - heading "AI-Assisted Malpractice" [level=3] [ref=e150]
+        - paragraph [ref=e151]: Candidates can prompt LLMs on secondary screens and paste full solutions in seconds. Traditional platforms only evaluate static code outcomes.
+      - generic [ref=e152]:
+        - heading "Subjective & Unauditable" [level=3] [ref=e157]
+        - paragraph [ref=e158]: Manual scorecards vary wildly across interviewers. Once an interview ends, hiring committees lack a granular record of how code actually evolved.
+  - generic [ref=e160]:
+    - generic [ref=e161]:
+      - generic [ref=e162]: Enterprise Core
+      - heading "Engineered from first principles" [level=2] [ref=e163]
+      - paragraph [ref=e164]: Every layer of CodeMeet AI was constructed to guarantee concurrency, security, and objective assessment.
+    - generic [ref=e165]:
+      - generic [ref=e166]:
+        - heading "Real-Time CRDT Sync" [level=3] [ref=e172]
+        - paragraph [ref=e173]: Monaco Editor bound to Yjs Conflict-free Replicated Data Types, guaranteeing convergence with sub-50ms latency.
+      - generic [ref=e174]:
+        - heading "LiveKit WebRTC Video" [level=3] [ref=e179]
+        - paragraph [ref=e180]: Native multi-track video and audio calling powered by LiveKit Selective Forwarding Units (SFU).
+      - generic [ref=e181]:
+        - heading "System Design Whiteboard" [level=3] [ref=e185]
+        - paragraph [ref=e186]: Synchronized vector diagramming canvas via Excalidraw to sketch distributed topologies alongside code.
+      - generic [ref=e187]:
+        - heading "Anti-Cheat Telemetry" [level=3] [ref=e191]
+        - paragraph [ref=e192]: Passive interaction analysis monitoring typing cadence anomalies, paste payload bursts, and focus switches.
+      - generic [ref=e193]:
+        - heading "Keystroke DVR Replay" [level=3] [ref=e198]
+        - paragraph [ref=e199]: Character delta time-travel engine compressing a 1-hour interview into ~80 KB of scrubbable JSON deltas.
+      - generic [ref=e200]:
+        - heading "AI Rubrics & Plagiarism" [level=3] [ref=e205]
+        - paragraph [ref=e206]: Automated evaluation against weighted interviewer rubrics alongside 3-line structural plagiarism scanning.
+  - generic [ref=e208]:
+    - generic [ref=e209]:
+      - generic [ref=e210]:
+        - generic [ref=e211]: <50ms
+        - generic [ref=e212]: CRDT character synchronization latency across rooms
+      - generic [ref=e213]:
+        - generic [ref=e214]: ~80KB
+        - generic [ref=e215]: Compressed keystroke DVR footprint per 1-hour viva
+      - generic [ref=e216]:
+        - generic [ref=e217]: 100%
+        - generic [ref=e218]: Role-sanitized, auditable interview evaluation records
+    - generic [ref=e219]:
+      - generic [ref=e220]:
+        - generic [ref=e221]: AI Viva Assistant
+        - heading "Automated rubrics meet human judgment." [level=2] [ref=e222]
+        - paragraph [ref=e223]: Generate structured complexity analysis, follow-up viva questions, and integrity summaries without leaving the interview room.
+        - link "Launch Interactive Demo" [ref=e224] [cursor=pointer]:
+          - /url: /room/demo
+      - generic [ref=e228]:
+        - generic [ref=e229]:
+          - generic [ref=e230]: Evaluation Snapshot
+          - generic [ref=e231]: VERIFIED
+        - generic [ref=e232]:
+          - generic [ref=e233]:
+            - generic [ref=e234]: Time Complexity
+            - generic [ref=e235]: O(n) Optimal
+          - generic [ref=e236]:
+            - generic [ref=e237]: Code Modularity
+            - generic [ref=e238]: 9.2 / 10
+          - generic [ref=e239]:
+            - generic [ref=e240]: Behavioral Integrity
+            - generic [ref=e241]: 96% Clean
+  - generic [ref=e243]:
+    - generic [ref=e244]:
+      - generic [ref=e245]: Interactive Telemetry Sandbox
+      - heading "Test the anti-cheat engine live" [level=2] [ref=e246]
+      - paragraph [ref=e247]: Copy code from another tab and paste it into the scratchpad below. Watch the passive sentinel detect the payload and update the integrity score.
+    - generic [ref=e248]:
+      - generic [ref=e249]:
+        - generic [ref=e250]:
+          - generic [ref=e251]: Integrity Score
+          - generic [ref=e252]: 100%
+        - generic [ref=e253]:
+          - generic [ref=e254]: Paste Events Flagged
+          - generic [ref=e255]: 0 Events
+        - generic [ref=e256]:
+          - generic [ref=e257]: Interaction Keystrokes
+          - generic [ref=e258]: 74 Keys
+      - generic [ref=e259]:
+        - generic [ref=e260]: Normal typing cadence active. No unauthorized burst injections detected.
+        - generic [ref=e265]: Clean Signal
+      - textbox "Interactive Candidate Code Scratchpad" [ref=e266]: "// Paste any snippet into this candidate scratchpad to test live telemetry function solveTwoSum(nums, target) { // Try pasting a block of code from anywhere... }"
+      - generic [ref=e267]:
+        - generic [ref=e268]: "*Assistive Telemetry Signal — Does not constitute an automated final verdict."
+        - button "Reset Sandbox" [ref=e269] [cursor=pointer]
+  - generic [ref=e274]:
+    - generic [ref=e275]:
+      - generic [ref=e276]: Interview Lifecycle
+      - heading "From schedule to scorecard in 4 steps" [level=2] [ref=e277]
+      - paragraph [ref=e278]: A frictionless single-page flow designed for high-velocity engineering recruitment.
+    - generic [ref=e279]:
+      - generic [ref=e280]:
+        - generic [ref=e281]: "01"
+        - heading "Create Session" [level=3] [ref=e282]
+        - paragraph [ref=e283]: Select role templates and configure weighted evaluation rubrics in seconds.
+      - generic [ref=e284]:
+        - generic [ref=e285]: "02"
+        - heading "Zero-Install Join" [level=3] [ref=e286]
+        - paragraph [ref=e287]: Join via browser link with dual-token authentication and LiveKit WebRTC video.
+      - generic [ref=e288]:
+        - generic [ref=e289]: "03"
+        - heading "Collaborative Code" [level=3] [ref=e290]
+        - paragraph [ref=e291]: Pair-program in Monaco with sub-50ms CRDT sync, sandbox execution, and whiteboards.
+      - generic [ref=e292]:
+        - generic [ref=e293]: "04"
+        - heading "Report & Replay" [level=3] [ref=e294]
+        - paragraph [ref=e295]: Review AI rubric scorecards, plagiarism analysis, and keystroke DVR time-travel replay.
+    - generic [ref=e296]:
+      - generic [ref=e297]: BUILT ON MODERN DISTRIBUTED INFRASTRUCTURE
+      - generic [ref=e298]:
+        - generic [ref=e299]: Yjs CRDT
+        - generic [ref=e304]: LiveKit WebRTC
+        - generic [ref=e309]: Monaco Editor
+        - generic [ref=e315]: Excalidraw
+        - generic [ref=e319]: MongoDB Atlas
+        - generic [ref=e325]: Zod Validation
+        - generic [ref=e330]: Socket.io
+  - generic [ref=e338]:
+    - heading "Ready to elevate your engineering hiring?" [level=2] [ref=e339]
+    - paragraph [ref=e340]: Conduct tamper-evident technical interviews with collaborative real-time code synchronization and automated AI evaluation.
+    - generic [ref=e341]:
+      - link "Create a Session" [ref=e342] [cursor=pointer]:
+        - /url: /sessions/create
+      - link "Sign In to Workspace" [ref=e345] [cursor=pointer]:
+        - /url: /login
+  - contentinfo [ref=e346]:
+    - generic [ref=e347]:
+      - generic [ref=e348]:
+        - generic [ref=e349]:
+          - generic [ref=e350]: CodeMeet AI
+          - paragraph [ref=e357]: Enterprise collaborative interview and assessment platform with anti-cheat telemetry and keystroke DVR replay.
+        - generic [ref=e358]:
+          - generic [ref=e359]:
+            - heading "Platform" [level=4] [ref=e360]
+            - link "Create Session" [ref=e361] [cursor=pointer]:
+              - /url: /sessions/create
+            - link "Demo Room" [ref=e362] [cursor=pointer]:
+              - /url: /room/demo
+            - link "Question Bank" [ref=e363] [cursor=pointer]:
+              - /url: /questions
+          - generic [ref=e364]:
+            - heading "Organization" [level=4] [ref=e365]
+            - link "Team Management" [ref=e366] [cursor=pointer]:
+              - /url: /org
+            - link "Analytics Dashboard" [ref=e367] [cursor=pointer]:
+              - /url: /analytics
+            - link "Workspace Login" [ref=e368] [cursor=pointer]:
+              - /url: /login
+      - generic [ref=e369]:
+        - generic [ref=e370]: © 2026 CodeMeet AI. All rights reserved. Final Year Project Capstone.
+        - generic [ref=e371]: Plus Jakarta Sans • Inter • Sometype Mono
