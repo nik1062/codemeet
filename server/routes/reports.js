@@ -1,6 +1,6 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const { protect } = require('../middleware/authMiddleware');
+const { isValidDocumentId } = require('../middleware/validateObjectId');
 const Session = require('../models/Session');
 const {
   getReportAnalytics,
@@ -26,8 +26,8 @@ router.get('/analytics', protect, async (req, res) => {
 router.post('/generate', protect, async (req, res) => {
   try {
     const { sessionId, code, telemetryData } = req.body;
-    if (!sessionId || !mongoose.Types.ObjectId.isValid(sessionId)) {
-      return errorResponse(res, 'Valid session ObjectId is required', 400);
+    if (!sessionId || !isValidDocumentId(sessionId)) {
+      return errorResponse(res, 'Valid session ID is required', 400);
     }
 
     const session = await Session.findById(sessionId);
@@ -57,8 +57,8 @@ router.post('/generate', protect, async (req, res) => {
 router.get('/:sessionId', protect, async (req, res) => {
   try {
     const { sessionId } = req.params;
-    if (!sessionId || !mongoose.Types.ObjectId.isValid(sessionId)) {
-      return errorResponse(res, 'Valid session ObjectId is required', 400);
+    if (!sessionId || !isValidDocumentId(sessionId)) {
+      return errorResponse(res, 'Valid session ID is required', 400);
     }
 
     const session = await Session.findById(sessionId);

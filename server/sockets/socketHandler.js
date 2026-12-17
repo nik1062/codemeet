@@ -1,8 +1,9 @@
 const jwt = require('jsonwebtoken');
-const mongoose = require('mongoose');
 const { z } = require('zod');
 const User = require('../models/User');
 const Session = require('../models/Session');
+const { getAuth } = require('../config/firebase');
+const { isValidDocumentId } = require('../middleware/validateObjectId');
 
 const updatePermissionSchema = z.object({
   targetSocketId: z.string().min(1, 'targetSocketId is required'),
@@ -26,12 +27,27 @@ function setupSockets(io) {
         ? rawToken.slice(7)
         : rawToken;
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      if (!decoded || !decoded.id) {
-        return next(new Error('Authentication error: Malformed token payload'));
+      let user = null;
+      try {
+        const decodedFirebase = await getAuth().verifyIdToken(token);
+        if (decodedFirebase?.uid) {
+          user = await User.findOne({ firebaseUid: decodedFirebase.uid }).select('-password');
+          if (!user && decodedFirebase.email) {
+            user = await User.findOne({ email: decodedFirebase.email }).select('-password');
+          }
+        }
+      } catch {
+        // Fallback to internal JWT
       }
 
-      const user = await User.findById(decoded.id).select('-password');
+      if (!user) {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (!decoded || !decoded.id) {
+          return next(new Error('Authentication error: Malformed token payload'));
+        }
+        user = await User.findById(decoded.id).select('-password');
+      }
+
       if (!user) {
         return next(new Error('Authentication error: User not found'));
       }
@@ -55,7 +71,7 @@ function setupSockets(io) {
     socket.on('join-room', async (data = {}) => {
       try {
         const roomId = data.roomId;
-        if (!roomId || !mongoose.Types.ObjectId.isValid(roomId)) {
+        if (!roomId || !isValidDocumentId(roomId)) {
           return socket.emit('room-error', { message: 'Invalid room ID' });
         }
 

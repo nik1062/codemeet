@@ -4,6 +4,7 @@ import { Mail, Lock, Eye, EyeOff, Code2, ShieldCheck, Activity, Terminal, ArrowR
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 import { login } from '../api/auth';
+import OAuthButtons from '../components/Auth/OAuthButtons';
 import './Auth.css';
 
 const loginSchema = z.object({
@@ -150,6 +151,8 @@ export default function LoginPage() {
               )}
             </button>
           </form>
+
+          <OAuthButtons disabled={loading} onSuccess={() => navigate('/dashboard')} />
 
           <div className="auth-footer-nav">
             Don't have an account? <Link to="/signup">Create an account</Link>

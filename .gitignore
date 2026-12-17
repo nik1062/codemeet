@@ -45,6 +45,10 @@ yarn-error.log*
 credentials.json
 client_secret.json
 token.json
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+firebase-debug.log*
+firestore-debug.log*
 *.pem
 
 # Project-specific temporary/binary files

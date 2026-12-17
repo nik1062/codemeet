@@ -1,9 +1,14 @@
-const mongoose = require('mongoose');
+const { createFirestoreModel, registerModelAlias } = require('./_firestoreModel');
 
-const NotificationSchema = new mongoose.Schema({
-  user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-  message: { type: String, required: true },
-  isRead: { type: Boolean, default: false },
-}, { timestamps: true });
+const Notification = createFirestoreModel('notifications', {
+  defaults: () => ({
+    isRead: false
+  }),
+  refs: {
+    user: 'User'
+  }
+});
 
-module.exports = mongoose.model('Notification', NotificationSchema);
+registerModelAlias('Notification', Notification);
+
+module.exports = Notification;

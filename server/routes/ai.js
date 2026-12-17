@@ -1,5 +1,5 @@
 const express = require('express');
-const mongoose = require('mongoose');
+const { isValidDocumentId } = require('../middleware/validateObjectId');
 const Session = require('../models/Session');
 const { protect } = require('../middleware/authMiddleware');
 const { chatWithAI, reviewCode } = require('../services/aiService');
@@ -20,8 +20,8 @@ const checkAiAvailability = async (req, res, next) => {
       return next();
     }
 
-    if (!mongoose.Types.ObjectId.isValid(sessionId)) {
-      return errorResponse(res, 'Valid session ObjectId is required', 400);
+    if (!isValidDocumentId(sessionId)) {
+      return errorResponse(res, 'Valid session ID is required', 400);
     }
 
     const session = await Session.findById(sessionId);

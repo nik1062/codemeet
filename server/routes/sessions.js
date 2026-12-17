@@ -25,10 +25,10 @@ const createSessionSchema = z.object({
     weight: z.number().min(0).max(100)
   })).optional(),
   candidateEmail: z.string().email('Invalid candidate email format').optional().or(z.literal('')),
-  organization: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid organization ObjectId').optional(),
+  organization: z.string().regex(/^[A-Za-z0-9_-]{4,128}$/, 'Invalid organization ID').optional(),
   language: z.enum(['python', 'javascript', 'cpp', 'java', 'typescript', 'go', 'rust']).optional().default('python'),
   syncGcal: z.boolean().optional(),
-  question: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid question ObjectId').optional()
+  question: z.string().regex(/^[A-Za-z0-9_-]{4,128}$/, 'Invalid question ID').optional()
 }).strict();
 
 // Get all sessions for the logged-in user

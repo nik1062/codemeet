@@ -1,63 +1,76 @@
 /**
- * CodeMeet AI — Test Database Guard & Environment Helper
- * 
- * Safety Rule: Every test setup MUST refuse to run unless MONGO_URI ends with "_test".
- * Tests must NEVER touch or mutate the development database or seed data.
+ * CodeMeet AI — Test Database Guard & Environment Helper (Firebase / Firestore)
+ *
+ * Safety Rule: Every test setup MUST run against the Firebase Local Emulator
+ * (FIRESTORE_EMULATOR_HOST) or a dedicated project ending with "_test" / "-test".
  */
 
-const mongoose = require('mongoose');
+const { initFirebase, getDb } = require('../config/firebase');
 
-const TEST_DB_URI = process.env.TEST_MONGO_URI || process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/codemeet_ai_test';
+const COLLECTIONS = [
+  'users',
+  'sessions',
+  'reports',
+  'questions',
+  'organizations',
+  'notifications',
+  'telemetry_events'
+];
 
-function assertTestDatabase(uri = TEST_DB_URI) {
-  // Strip trailing query parameters if any (e.g. ?retryWrites=true)
-  const baseUri = uri.split('?')[0].replace(/\/+$/, '');
-  if (!baseUri.endsWith('_test')) {
-    const errorMsg = `\n===============================================================\n` +
+function assertTestDatabase(uriOrHost = process.env.FIRESTORE_EMULATOR_HOST) {
+  const emulatorHost = uriOrHost || process.env.FIRESTORE_EMULATOR_HOST;
+  const projectId = process.env.FIREBASE_PROJECT_ID || '';
+
+  if (emulatorHost) {
+    return;
+  }
+
+  const base = projectId.trim();
+  if (!base.endsWith('_test') && !base.endsWith('-test')) {
+    const errorMsg =
+      `\n===============================================================\n` +
       `🚨 FATAL SAFETY GUARD TRIGGERED: TEST DATABASE ABORT!\n` +
-      `Tests are strictly forbidden from connecting to non-test databases.\n` +
-      `The database URI MUST end with "_test".\n` +
-      `Configured URI: ${uri}\n` +
-      `Expected suffix: "_test" (e.g. mongodb://127.0.0.1:27017/codemeet_ai_test)\n` +
+      `Tests are strictly forbidden from connecting to live Firebase projects.\n` +
+      `Set FIRESTORE_EMULATOR_HOST (e.g. 127.0.0.1:8080) or use a *_test / *-test projectId.\n` +
       `===============================================================`;
     throw new Error(errorMsg);
   }
 }
 
-async function connectTestDb(customUri) {
-  const uri = customUri || TEST_DB_URI;
-  assertTestDatabase(uri);
-
-  // If already connected, ensure it's pointing to the test database
-  if (mongoose.connection.readyState !== 0) {
-    assertTestDatabase(mongoose.connection._connectionString || mongoose.connection.name);
-    return mongoose.connection;
+async function connectTestDb() {
+  if (!process.env.FIRESTORE_EMULATOR_HOST) {
+    process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080';
   }
-
-  await mongoose.connect(uri);
-  return mongoose.connection;
+  if (!process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099';
+  }
+  if (!process.env.FIREBASE_PROJECT_ID) {
+    process.env.FIREBASE_PROJECT_ID = 'codemeet-ai-test';
+  }
+  assertTestDatabase();
+  initFirebase();
+  return getDb();
 }
 
 async function clearTestDb() {
-  assertTestDatabase(mongoose.connection._connectionString || mongoose.connection.name);
-  if (mongoose.connection.readyState !== 0 && mongoose.connection.db) {
-    const collections = await mongoose.connection.db.collections();
-    for (const collection of collections) {
-      await collection.deleteMany({});
-    }
+  assertTestDatabase();
+  const db = getDb();
+  for (const colName of COLLECTIONS) {
+    const snap = await db.collection(colName).get();
+    if (snap.empty) continue;
+    const batch = db.batch();
+    snap.docs.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
   }
 }
 
 async function disconnectTestDb() {
-  if (mongoose.connection.readyState !== 0) {
-    await mongoose.disconnect();
-  }
+  // Firestore Admin SDK manages connections automatically
 }
 
 module.exports = {
   assertTestDatabase,
   connectTestDb,
   clearTestDb,
-  disconnectTestDb,
-  TEST_DB_URI
+  disconnectTestDb
 };

@@ -9,7 +9,7 @@
  */
 
 require('dotenv').config();
-const mongoose = require('mongoose');
+const { initFirebase } = require('../config/firebase');
 const User = require('../models/User');
 const Organization = require('../models/Organization');
 const Question = require('../models/Question');
@@ -20,9 +20,9 @@ const TelemetryEvent = require('../models/TelemetryEvent');
 const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/codemeet_ai';
 
 async function seedDatabase() {
-  console.log('🌱 [CodeMeet AI Seed]: Connecting to MongoDB...');
-  await mongoose.connect(MONGO_URI);
-  console.log(`Connected to database at ${MONGO_URI}`);
+  console.log('🌱 [CodeMeet AI Seed]: Connecting to Firebase Firestore...');
+  initFirebase();
+  console.log('Connected to Firestore.');
 
   try {
     // 1. Clear existing seed collections (preserving schema indexes)
@@ -438,8 +438,7 @@ async function seedDatabase() {
   } catch (error) {
     console.error('❌ Seed failed:', error);
   } finally {
-    await mongoose.disconnect();
-    console.log('Database connection closed.');
+    console.log('Seed script finished.');
   }
 }
 

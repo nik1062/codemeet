@@ -19,7 +19,7 @@ const createQuestionSchema = z.object({
     expectedOutput: z.string().max(4096).default(''),
     isHidden: z.boolean().optional().default(false)
   })).optional(),
-  organization: z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid organization ObjectId').optional()
+  organization: z.string().regex(/^[A-Za-z0-9_-]{4,128}$/, 'Invalid organization ID').optional()
 }).strict();
 
 router.get('/', async (req, res) => {

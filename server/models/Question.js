@@ -1,18 +1,17 @@
-const mongoose = require('mongoose');
+const { createFirestoreModel, registerModelAlias } = require('./_firestoreModel');
 
-const QuestionSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  description: { type: String, required: true },
-  difficulty: { type: String, required: true },
-  starterCode: { type: String, default: '' },
-  testCases: [{
-    input: { type: String, default: '' },
-    expectedOutput: { type: String, default: '' },
-    isHidden: { type: Boolean, default: false }
-  }],
-  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
-  organization: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', index: true },
-  isPublic: { type: Boolean, default: true }
-}, { timestamps: true });
+const Question = createFirestoreModel('questions', {
+  defaults: () => ({
+    starterCode: '',
+    testCases: [],
+    isPublic: true
+  }),
+  refs: {
+    createdBy: 'User',
+    organization: 'Organization'
+  }
+});
 
-module.exports = mongoose.model('Question', QuestionSchema);
+registerModelAlias('Question', Question);
+
+module.exports = Question;

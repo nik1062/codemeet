@@ -1,11 +1,10 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const http = require('http');
 const { Server } = require('socket.io');
 const rateLimit = require('express-rate-limit');
-const jwt = require('jsonwebtoken');
 require('dotenv').config();
+const { initFirebase, getDb } = require('./config/firebase');
 
 // Enforce minimum security requirements at startup (Batch 1 safety guard)
 if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
@@ -64,10 +63,13 @@ const aiLimiter = rateLimit({
   message: 'Too many requests from this IP, please try again after a minute'
 });
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/codemeet_ai')
-  .then(() => console.log('MongoDB connected'))
-  .catch(err => console.error('MongoDB connection error:', err));
+// Initialize Firebase Admin (Firestore + Auth)
+try {
+  initFirebase();
+  console.log('Firebase Admin initialized (Firestore + Auth)');
+} catch (err) {
+  console.error('Firebase initialization error:', err.message);
+}
 
 // Routes
 app.use('/api/auth', authLimiter, authRoutes);
@@ -87,20 +89,20 @@ const { successResponse } = require('./utils/response');
 
 // Health Check Probe (M11)
 app.get(['/health', '/api/health'], (req, res) => {
-  const dbStateMap = {
-    0: 'disconnected',
-    1: 'connected',
-    2: 'connecting',
-    3: 'disconnecting'
-  };
-  const dbStatus = dbStateMap[mongoose.connection.readyState] || 'unknown';
+  let dbStatus = 'disconnected';
+  try {
+    getDb();
+    dbStatus = process.env.FIRESTORE_EMULATOR_HOST ? 'connected (emulator)' : 'connected (firestore)';
+  } catch {
+    dbStatus = 'error';
+  }
 
   return successResponse(res, {
     status: 'healthy',
     uptime: `${Math.floor(process.uptime())}s`,
     database: {
-      status: dbStatus,
-      readyState: mongoose.connection.readyState
+      provider: 'firebase-firestore',
+      status: dbStatus
     },
     memory: process.memoryUsage(),
     environment: process.env.NODE_ENV || 'development'

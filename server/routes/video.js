@@ -1,7 +1,7 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const { AccessToken } = require('livekit-server-sdk');
 const { protect } = require('../middleware/authMiddleware');
+const { isValidDocumentId } = require('../middleware/validateObjectId');
 const Session = require('../models/Session');
 
 const router = express.Router();
@@ -10,8 +10,8 @@ const router = express.Router();
 router.get('/token', protect, async (req, res) => {
   const room = req.query.room || req.query.roomId;
 
-  if (!room || !mongoose.Types.ObjectId.isValid(room)) {
-    return res.status(400).json({ error: 'Valid room ObjectId is required' });
+  if (!room || !isValidDocumentId(room)) {
+    return res.status(400).json({ error: 'Valid room ID is required' });
   }
 
   try {

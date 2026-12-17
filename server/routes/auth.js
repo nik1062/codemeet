@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const { z } = require('zod');
 const User = require('../models/User');
 const { sendEmail } = require('../utils/email');
-const { registerUser, loginUser, refreshAuthToken } = require('../services/authService');
+const { registerUser, loginUser, refreshAuthToken, exchangeFirebaseToken } = require('../services/authService');
 const { successResponse, errorResponse } = require('../utils/response');
 
 const router = express.Router();
@@ -122,6 +122,25 @@ router.post('/reset-password', async (req, res) => {
     return successResponse(res, { message: 'Password has been reset successfully.' });
   } catch (error) {
     return errorResponse(res, 'Invalid or expired reset token', 400);
+  }
+});
+
+// Firebase / OAuth Session Exchange (Google, GitHub, Microsoft, Firebase Auth)
+router.post('/firebase-session', async (req, res) => {
+  try {
+    const schema = z.object({
+      idToken: z.string().min(1, 'Firebase ID token is required'),
+      role: z.enum(['candidate', 'interviewer']).optional()
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return errorResponse(res, parsed.error.issues?.[0]?.message || 'Invalid payload', 400);
+    }
+
+    const result = await exchangeFirebaseToken(parsed.data);
+    return successResponse(res, result, {}, 200);
+  } catch (error) {
+    return errorResponse(res, error.message || 'Firebase authentication failed', error.statusCode || 401);
   }
 });
 
