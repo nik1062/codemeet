@@ -11,6 +11,8 @@
  * 4. Advisory only disclaimer: final decision remains with human interviewers.
  */
 
+const { predictCognitiveClass } = require('../ml/cognitiveClassifier');
+
 const DEFAULT_THRESHOLDS = {
   largePasteChars: 150,          // Single paste exceeding this size triggers a review signal
   unusuallyFastIkiMs: 35,        // Median inter-key interval under 35ms indicates script or automated emulation
@@ -116,6 +118,11 @@ function analyze(rawEvents = [], customThresholds = {}) {
 
   const medianIki = getPercentile(ikis, 50);
   const p90Iki = getPercentile(ikis, 90);
+  const meanIki = ikis.length > 0 ? ikis.reduce((a, b) => a + b, 0) / ikis.length : 0;
+  const stdIki = ikis.length > 1
+    ? Math.sqrt(ikis.reduce((sum, v) => sum + Math.pow(v - meanIki, 2), 0) / ikis.length)
+    : 0;
+  const ikiCv = meanIki > 0 ? Number((stdIki / meanIki).toFixed(3)) : 0;
 
   const meanBurstLength = burstLengths.length > 0
     ? Number((burstLengths.reduce((a, b) => a + b, 0) / burstLengths.length).toFixed(1))
@@ -145,6 +152,10 @@ function analyze(rawEvents = [], customThresholds = {}) {
       earlierLineJumps++;
     }
   });
+
+  const linearityIndex = contentChanges.length > 0
+    ? Number(Math.max(0, Math.min(1, 1 - (earlierLineJumps / Math.max(1, contentChanges.length * 0.2)))).toFixed(3))
+    : 1;
 
   // 4. Paste Metrics
   const pasteEvents = events.filter(e => e.type === 'paste');
@@ -297,6 +308,68 @@ function analyze(rawEvents = [], customThresholds = {}) {
     });
   }
 
+  // Reason 8: Zero-Paste Slow-Typed AI Transcription Signal (Novel Cognitive Forensics)
+  const zeroPasteTranscriptionSignal =
+    totalKeyCount >= 60 &&
+    pasteEvents.length === 0 &&
+    ikiCv > 0 &&
+    ikiCv < 0.32 &&
+    linearityIndex >= 0.88 &&
+    backspaceRatio < 0.03;
+
+  if (zeroPasteTranscriptionSignal) {
+    const explanation = `Zero-paste monotonic transcription pattern: Low IKI variance (CV=${ikiCv}), high top-down linearity (${(linearityIndex * 100).toFixed(0)}%), and minimal backtracking (${(backspaceRatio * 100).toFixed(1)}% backspaces) with 0 paste events.`;
+
+    flags.push({
+      id: 'SIGNAL_ZERO_PASTE_TRANSCRIPTION',
+      severity: 'warning',
+      reason: `Signal for review: ${explanation}`
+    });
+
+    reasons.push({
+      type: 'zero_paste_transcription_signal',
+      severity: 'warning',
+      timestamp: keydownEvents[0]?.timestamp || null,
+      explanation
+    });
+  }
+
+  // Live ML Cognitive Keystroke Classification (scikit-learn exported model)
+  const totalTypedOrPasted = Math.max(1, totalKeyCount + totalPastedCharacters);
+  const pasteRatio = Math.min(1, totalPastedCharacters / totalTypedOrPasted);
+  const linePauseRatio = medianIki > 0 ? Number((meanLineBoundaryPause / medianIki).toFixed(2)) : 1;
+  const mlClassification = totalKeyCount >= 20
+    ? predictCognitiveClass({
+        iki_cv: ikiCv,
+        median_iki_ms: medianIki,
+        linearity_index: linearityIndex,
+        backspace_ratio: backspaceRatio,
+        line_pause_ratio: linePauseRatio,
+        paste_ratio: pasteRatio,
+        tab_switches: tabSwitchCount
+      })
+    : null;
+
+  if (
+    mlClassification &&
+    mlClassification.predictedClass === 'Slow-Typed AI' &&
+    mlClassification.confidence >= 75 &&
+    backspaceRatio < 0.06 &&
+    !zeroPasteTranscriptionSignal
+  ) {
+    flags.push({
+      id: 'SIGNAL_ML_SLOW_AI',
+      severity: 'warning',
+      reason: `Signal for review: ML Cognitive Classifier flagged Slow-Typed AI pattern (${mlClassification.confidence}% confidence).`
+    });
+    reasons.push({
+      type: 'zero_paste_transcription_signal',
+      severity: 'warning',
+      timestamp: keydownEvents[0]?.timestamp || null,
+      explanation: `ML Cognitive Forensics Classifier (${mlClassification.modelType}) predicted Slow-Typed AI with ${mlClassification.confidence}% confidence (CV_IKI=${ikiCv}, Linearity=${(linearityIndex * 100).toFixed(0)}%).`
+    });
+  }
+
   // 7. Calculate calibrated risk score (0-100) based on explainable reasons
   let calculatedScore = 5; // Clean baseline
   if (reasons.length > 0) {
@@ -315,6 +388,8 @@ function analyze(rawEvents = [], customThresholds = {}) {
         calculatedScore += 10;
       } else if (r.type === 'low_corrections') {
         calculatedScore += 10;
+      } else if (r.type === 'zero_paste_transcription_signal') {
+        calculatedScore += 35;
       }
     });
   }
@@ -360,6 +435,12 @@ function analyze(rawEvents = [], customThresholds = {}) {
       },
       tabSwitches: {
         count: tabSwitchCount
+      },
+      cognitiveProfile: {
+        ikiCv,
+        linearityIndex,
+        zeroPasteTranscriptionSignal,
+        mlClassification
       }
     },
     flags

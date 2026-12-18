@@ -1,0 +1,86 @@
+- generic [ref=f4e1]:
+  - generic [ref=f4e2]:
+    - status [ref=f4e8]: "Authentication error: Token required"
+    - generic [ref=f4e9]:
+      - banner [ref=f4e10]:
+        - generic [ref=f4e11]:
+          - button [ref=f4e12] [cursor=pointer]
+          - generic [ref=f4e15]: "Session #demo — SDE-2 Interview"
+          - button "Interview Mode" [ref=f4e22] [cursor=pointer]
+        - generic [ref=f4e26]:
+          - generic [ref=f4e27]: 45:00 remaining
+          - generic [ref=f4e32]: Disconnected
+        - generic [ref=f4e37]:
+          - generic [ref=f4e38]:
+            - generic [ref=f4e39]: "My Role:"
+            - combobox [ref=f4e40] [cursor=pointer]:
+              - option "Interviewer (Lead)" [selected]
+              - option "Candidate (Coder)"
+              - option "Observer (View Only)"
+          - button "+ Add Participant" [ref=f4e41] [cursor=pointer]
+          - generic [ref=f4e42]:
+            - text: 2 Connected
+            - generic [ref=f4e48]: (Multi-Track Grid)
+          - button "End & Generate Report" [ref=f4e49] [cursor=pointer]
+      - generic [ref=f4e50]:
+        - generic [ref=f4e51]:
+          - button "Problem Description" [ref=f4e53] [cursor=pointer]
+          - generic [ref=f4e54]:
+            - generic [ref=f4e55]:
+              - heading "Two Sum Optimization" [level=2] [ref=f4e56]
+              - generic [ref=f4e57]: Easy / Core DSA
+            - paragraph [ref=f4e58]: Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.
+            - generic [ref=f4e59]:
+              - generic [ref=f4e60]: "Example 1:"
+              - generic [ref=f4e61]: "Input: nums = [2,7,11,15], target = 9"
+              - generic [ref=f4e62]: "Output: [0,1]"
+            - generic [ref=f4e63]:
+              - strong [ref=f4e64]: "Constraints:"
+              - text: 2 ≤ nums.length ≤ 10⁴. Target fits in 32-bit signed integer.
+          - generic [ref=f4e65]:
+            - generic [ref=f4e66]:
+              - generic [ref=f4e67]:
+                - generic [ref=f4e68]: I(
+                - generic [ref=f4e69]:
+                  - generic [ref=f4e70]: Interviewer (Lead)
+                  - generic [ref=f4e71]: interviewer
+                - generic "Editor Permissions Active" [ref=f4e73]
+              - generic [ref=f4e76]:
+                - generic [ref=f4e77]: C(
+                - generic [ref=f4e78]:
+                  - generic [ref=f4e79]: Candidate (Alex)
+                  - generic [ref=f4e80]: candidate
+                - generic "Editor Permissions Active" [ref=f4e82]
+                - button "Lock" [ref=f4e86] [cursor=pointer]
+            - generic [ref=f4e87]:
+              - button "Mute Microphone" [ref=f4e88] [cursor=pointer]
+              - button "Turn Video Off" [ref=f4e92] [cursor=pointer]
+              - button "Share Screen" [ref=f4e96] [cursor=pointer]
+        - generic [ref=f4e99]:
+          - generic [ref=f4e100]:
+            - generic [ref=f4e101]:
+              - generic [ref=f4e102]:
+                - button "Editor" [ref=f4e103] [cursor=pointer]
+                - button "Whiteboard" [ref=f4e104] [cursor=pointer]
+              - generic [ref=f4e105]: solution.py
+              - combobox [ref=f4e106]:
+                - option "Python 3.10" [selected]
+                - option "JavaScript (Node.js)"
+                - option "Java 17"
+              - generic "In-memory deterministic simulator (Demo Mode)" [ref=f4e107]: "Sandbox: demo mode"
+            - generic [ref=f4e109]:
+              - button "Editor Settings" [ref=f4e110] [cursor=pointer]
+              - button "View Git Diff" [ref=f4e114] [cursor=pointer]
+              - button "Run Code" [ref=f4e119] [cursor=pointer]
+          - code [ref=f4e127]:
+            - generic [ref=f4e128]:
+              - textbox "Editor content"
+              - textbox [aria-hidden] [ref=f4e129]
+          - generic [ref=f4e135]:
+            - generic [ref=f4e137]:
+              - button "Console Output" [ref=f4e138] [cursor=pointer]
+              - button "Test Suite Results (0 Runs)" [ref=f4e141] [cursor=pointer]
+            - generic [ref=f4e145]: Click "Run Code" to execute script in the configured sandbox environment.
+  - generic [ref=f4e146]:
+    - alert
+    - alert

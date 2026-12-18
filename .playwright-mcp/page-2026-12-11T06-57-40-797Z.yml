@@ -1,0 +1,12 @@
+- generic [ref=e4]:
+  - generic [ref=e5]: "[plugin:vite:oxc] Transform failed with 1 error: [PARSE_ERROR] Adjacent JSX elements must be wrapped in an enclosing tag. ╭─[ src/pages/QuestionsPage.jsx:70:5 ] │ 70 │ </div> │ ┬ │ ╰── │ │ Help: Did you want a JSX fragment `<>...</>`? ────╯"
+  - generic [ref=e6]: C:/Users/nikun/OneDrive/Desktop/final year project/client/src/pages/QuestionsPage.jsx
+  - generic [ref=e8]: at transformWithOxc (file:///C:/Users/nikun/OneDrive/Desktop/final%20year%20project/client/node_modules/vite/dist/node/chunks/node.js:4090:19) at TransformPluginContext.transform (file:///C:/Users/nikun/OneDrive/Desktop/final%20year%20project/client/node_modules/vite/dist/node/chunks/node.js:4161:26) at EnvironmentPluginContainer.transform (file:///C:/Users/nikun/OneDrive/Desktop/final%20year%20project/client/node_modules/vite/dist/node/chunks/node.js:30796:51) at async loadAndTransform (file:///C:/Users/nikun/OneDrive/Desktop/final%20year%20project/client/node_modules/vite/dist/node/chunks/node.js:20594:26) at async viteTransformMiddleware (file:///C:/Users/nikun/OneDrive/Desktop/final%20year%20project/client/node_modules/vite/dist/node/chunks/node.js:25092:20)
+  - generic [ref=e9]:
+    - text: Click outside, press Esc key, or fix the code to dismiss.You can also disable this overlay by setting
+    - code [ref=e10]: server.hmr.overlay
+    - text: to
+    - code [ref=e11]: "false"
+    - text: in
+    - code [ref=e12]: vite.config.js
+    - text: .

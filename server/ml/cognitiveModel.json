@@ -1,0 +1,71 @@
+{
+  "modelType": "StandardScaler+LogisticRegression",
+  "trainedOn": "overlapping_synthetic_seed_43",
+  "features": [
+    "iki_cv",
+    "median_iki_ms",
+    "linearity_index",
+    "backspace_ratio",
+    "line_pause_ratio",
+    "paste_ratio",
+    "tab_switches"
+  ],
+  "classes": [
+    "Human Organic",
+    "Copy-Paste",
+    "Slow-Typed AI"
+  ],
+  "mean": [
+    0.46967,
+    177.696957,
+    0.804043,
+    0.043973,
+    2.52912,
+    0.219047,
+    3.210714
+  ],
+  "scale": [
+    0.235707,
+    55.207988,
+    0.166433,
+    0.041823,
+    1.549207,
+    0.310765,
+    2.107442
+  ],
+  "coef": [
+    [
+      0.345607,
+      0.307567,
+      -0.401367,
+      0.393575,
+      0.46093,
+      -1.001833,
+      -0.367875
+    ],
+    [
+      0.138982,
+      -0.560066,
+      0.137232,
+      -0.411266,
+      -0.26919,
+      3.654656,
+      0.513097
+    ],
+    [
+      -0.484589,
+      0.252498,
+      0.264135,
+      0.017691,
+      -0.191739,
+      -2.652823,
+      -0.145222
+    ]
+  ],
+  "intercept": [
+    0.099248,
+    0.234507,
+    -0.333755
+  ],
+  "holdoutAccuracy": 0.9158
+}

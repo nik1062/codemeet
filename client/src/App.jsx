@@ -1,60 +1,82 @@
-import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import React, { Suspense, lazy } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
+import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import DashboardPage from './pages/DashboardPage';
-import LiveRoomPage from './pages/LiveRoomPage';
-import ReportPage from './pages/ReportPage';
-
-import LandingPage from './pages/LandingPage';
-import OnboardingPage from './pages/OnboardingPage';
-import CreateSessionPage from './pages/CreateSessionPage';
-import QuestionsPage from './pages/QuestionsPage';
-import ProfilePage from './pages/ProfilePage';
-import PlaybackPage from './pages/PlaybackPage';
 import NotFoundPage from './pages/NotFoundPage';
-import SettingsPage from './pages/SettingsPage';
-import NotificationsPage from './pages/NotificationsPage';
-import QuestionEditorPage from './pages/QuestionEditorPage';
-import AnalyticsDashboardPage from './pages/AnalyticsDashboardPage';
-import OrgPage from './pages/OrgPage';
+import ProtectedRoute from './components/Auth/ProtectedRoute';
+
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'));
+const LiveRoomPage = lazy(() => import('./pages/LiveRoomPage'));
+const ReportPage = lazy(() => import('./pages/ReportPage'));
+const SessionsPage = lazy(() => import('./pages/SessionsPage'));
+const CreateSessionPage = lazy(() => import('./pages/CreateSessionPage'));
+const QuestionsPage = lazy(() => import('./pages/QuestionsPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const PlaybackPage = lazy(() => import('./pages/PlaybackPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
+const QuestionEditorPage = lazy(() => import('./pages/QuestionEditorPage'));
+const AnalyticsDashboardPage = lazy(() => import('./pages/AnalyticsDashboardPage'));
+const OrgPage = lazy(() => import('./pages/OrgPage'));
+const CognitiveTimelinePage = lazy(() => import('./pages/CognitiveTimelinePage'));
+const AntiPatternsPage = lazy(() => import('./pages/AntiPatternsPage'));
+const ProbeTimelinePage = lazy(() => import('./pages/ProbeTimelinePage'));
+const QuestionHealthPage = lazy(() => import('./pages/QuestionHealthPage'));
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen bg-signal-white flex items-center justify-center">
+      <div className="flex items-center gap-3 px-5 py-3 rounded-pill bg-mist border border-bone">
+        <span className="w-2.5 h-2.5 rounded-full bg-brand-violet animate-pulse" />
+        <span className="font-mono text-xs text-slate-text uppercase tracking-wider">Loading workspace...</span>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'light') {
-      document.documentElement.classList.add('light');
-    }
-  }, []);
-
   return (
     <Router>
       <Toaster position="top-right" />
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/onboarding" element={<OnboardingPage />} />
-        <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/room/demo" element={<LiveRoomPage />} />
-        <Route path="/room/demo/lobby" element={<LiveRoomPage />} />
-        <Route path="/room/demo/report" element={<ReportPage />} />
-        <Route path="/room/:id" element={<LiveRoomPage />} />
-        <Route path="/room/:id/lobby" element={<LiveRoomPage />} />
-        <Route path="/room/:id/report" element={<ReportPage />} />
-        <Route path="/sessions/create" element={<CreateSessionPage />} />
-        <Route path="/questions" element={<QuestionsPage />} />
-        <Route path="/profile/:username" element={<ProfilePage />} />
-        <Route path="/playback/:id" element={<PlaybackPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-        <Route path="/notifications" element={<NotificationsPage />} />
-        <Route path="/questions/create" element={<QuestionEditorPage />} />
-        <Route path="/analytics" element={<AnalyticsDashboardPage />} />
-        <Route path="/org" element={<OrgPage />} />
-        <Route path="/org/:id" element={<OrgPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
+          <Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
+          <Route path="/sessions" element={<ProtectedRoute><SessionsPage /></ProtectedRoute>} />
+          <Route path="/sessions/create" element={<ProtectedRoute><CreateSessionPage /></ProtectedRoute>} />
+          <Route path="/room/demo" element={<LiveRoomPage />} />
+          <Route path="/room/demo/lobby" element={<LiveRoomPage />} />
+          <Route path="/room/demo/report" element={<ReportPage />} />
+          <Route path="/room/:id" element={<ProtectedRoute><LiveRoomPage /></ProtectedRoute>} />
+          <Route path="/room/:id/lobby" element={<ProtectedRoute><LiveRoomPage /></ProtectedRoute>} />
+          <Route path="/room/:id/report" element={<ProtectedRoute><ReportPage /></ProtectedRoute>} />
+          <Route path="/questions" element={<ProtectedRoute><QuestionsPage /></ProtectedRoute>} />
+          <Route path="/questions/create" element={<ProtectedRoute><QuestionEditorPage /></ProtectedRoute>} />
+          <Route path="/profile/:username" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+          <Route path="/playback/demo" element={<PlaybackPage />} />
+          <Route path="/playback/:id" element={<ProtectedRoute><PlaybackPage /></ProtectedRoute>} />
+          <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+          <Route path="/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
+          <Route path="/analytics" element={<ProtectedRoute><AnalyticsDashboardPage /></ProtectedRoute>} />
+          <Route path="/org" element={<ProtectedRoute><OrgPage /></ProtectedRoute>} />
+          <Route path="/org/:id" element={<ProtectedRoute><OrgPage /></ProtectedRoute>} />
+          <Route path="/org/question-health" element={<ProtectedRoute><QuestionHealthPage /></ProtectedRoute>} />
+          <Route path="/practice/cognitive-timeline/:sessionId" element={<ProtectedRoute><CognitiveTimelinePage /></ProtectedRoute>} />
+          <Route path="/practice/anti-patterns" element={<ProtectedRoute><AntiPatternsPage /></ProtectedRoute>} />
+          <Route path="/interviewer/probe-timeline/:sessionId" element={<ProtectedRoute><ProbeTimelinePage /></ProtectedRoute>} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
     </Router>
   );
 }

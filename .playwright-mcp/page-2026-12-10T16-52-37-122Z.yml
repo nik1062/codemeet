@@ -1,0 +1,114 @@
+- generic [ref=f2e1]:
+  - generic [ref=f2e2]:
+    - status [ref=f2e8]: "Authentication error: Token required"
+    - generic [ref=f2e9]:
+      - banner [ref=f2e10]:
+        - generic [ref=f2e11]:
+          - button [ref=f2e12] [cursor=pointer]
+          - generic [ref=f2e15]: "Session #demo — SDE-2 Interview"
+          - button "Interview Mode" [ref=f2e22] [cursor=pointer]
+        - generic [ref=f2e26]:
+          - generic [ref=f2e27]: 44:58 remaining
+          - generic [ref=f2e32]: Disconnected
+        - generic [ref=f2e37]:
+          - generic [ref=f2e38]:
+            - generic [ref=f2e39]: "My Role:"
+            - combobox [ref=f2e40] [cursor=pointer]:
+              - option "Interviewer (Lead)" [selected]
+              - option "Candidate (Coder)"
+              - option "Observer (View Only)"
+          - button "+ Add Participant" [ref=f2e41] [cursor=pointer]
+          - generic [ref=f2e42]:
+            - text: 2 Connected
+            - generic [ref=f2e48]: (Multi-Track Grid)
+          - button "End & Generate Report" [ref=f2e49] [cursor=pointer]
+      - generic [ref=f2e50]:
+        - generic [ref=f2e51]:
+          - button "Problem Description" [ref=f2e53] [cursor=pointer]
+          - generic [ref=f2e54]:
+            - generic [ref=f2e55]:
+              - heading "Two Sum Optimization" [level=2] [ref=f2e56]
+              - generic [ref=f2e57]: Easy / Core DSA
+            - paragraph [ref=f2e58]: Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.
+            - generic [ref=f2e59]:
+              - generic [ref=f2e60]: "Example 1:"
+              - generic [ref=f2e61]: "Input: nums = [2,7,11,15], target = 9"
+              - generic [ref=f2e62]: "Output: [0,1]"
+            - generic [ref=f2e63]:
+              - strong [ref=f2e64]: "Constraints:"
+              - text: 2 ≤ nums.length ≤ 10⁴. Target fits in 32-bit signed integer.
+          - generic [ref=f2e65]:
+            - generic [ref=f2e66]:
+              - generic [ref=f2e67]:
+                - generic [ref=f2e68]: I(
+                - generic [ref=f2e69]:
+                  - generic [ref=f2e70]: Interviewer (Lead)
+                  - generic [ref=f2e71]: interviewer
+                - generic "Editor Permissions Active" [ref=f2e73]
+              - generic [ref=f2e76]:
+                - generic [ref=f2e77]: C(
+                - generic [ref=f2e78]:
+                  - generic [ref=f2e79]: Candidate (Alex)
+                  - generic [ref=f2e80]: candidate
+                - generic "Editor Permissions Active" [ref=f2e82]
+                - button "Lock" [ref=f2e86] [cursor=pointer]
+            - generic [ref=f2e87]:
+              - button "Mute Microphone" [ref=f2e88] [cursor=pointer]
+              - button "Turn Video Off" [ref=f2e92] [cursor=pointer]
+              - button "Share Screen" [ref=f2e96] [cursor=pointer]
+        - generic [ref=f2e99]:
+          - generic [ref=f2e100]:
+            - generic [ref=f2e101]:
+              - generic [ref=f2e102]:
+                - button "Editor" [ref=f2e103] [cursor=pointer]
+                - button "Whiteboard" [ref=f2e104] [cursor=pointer]
+              - generic [ref=f2e105]: solution.py
+              - combobox [ref=f2e106]:
+                - option "Python 3.10" [selected]
+                - option "JavaScript (Node.js)"
+                - option "Java 17"
+              - generic "In-memory deterministic simulator (Demo Mode)" [ref=f2e107]: "Sandbox: demo mode"
+            - generic [ref=f2e109]:
+              - button "Editor Settings" [ref=f2e110] [cursor=pointer]
+              - button "View Git Diff" [ref=f2e114] [cursor=pointer]
+              - button "Run Code" [ref=f2e119] [cursor=pointer]
+          - code [ref=f2e127]:
+            - generic [ref=f2e128]:
+              - textbox "Editor content"
+              - textbox [aria-hidden] [ref=f2e129]
+              - generic [ref=f2e132]: "1"
+          - generic [ref=f2e144]:
+            - generic [ref=f2e146]:
+              - button "Console Output" [ref=f2e147] [cursor=pointer]
+              - button "Test Suite Results (0 Runs)" [ref=f2e150] [cursor=pointer]
+            - generic [ref=f2e154]: Click "Run Code" to execute script in the configured sandbox environment.
+      - generic [ref=f2e156]:
+        - generic [ref=f2e162]:
+          - heading "Candidate Assessment Consent" [level=2] [ref=f2e163]
+          - generic [ref=f2e164]: "Session #demo • Technical Integrity & Privacy Policy"
+        - paragraph [ref=f2e165]: "Before proceeding to the live collaborative coding studio, please review and accept the session observation parameters:"
+        - generic [ref=f2e166]:
+          - generic [ref=f2e167]:
+            - generic [ref=f2e168]: 📹
+            - generic [ref=f2e169]:
+              - generic [ref=f2e170]: Camera & Microphone Streaming
+              - generic [ref=f2e171]: Real-time peer-to-peer audio/video for interviewer communication. You may toggle device state at any time.
+          - generic [ref=f2e172]:
+            - generic [ref=f2e173]: 🛡️
+            - generic [ref=f2e174]:
+              - generic [ref=f2e175]: Privacy-First Behavioral Telemetry
+              - generic [ref=f2e176]:
+                - text: Non-invasive keystroke timing, cadence, paste metrics, and window focus tracking (IEEE IJCB 2024).
+                - strong [ref=f2e177]: We never record typed characters or passwords.
+          - generic [ref=f2e178]:
+            - generic [ref=f2e179]: ⏪
+            - generic [ref=f2e180]:
+              - generic [ref=f2e181]: Keystroke DVR Replay
+              - generic [ref=f2e182]: Timestamped code delta playback enables interviewers to review algorithmic problem-solving steps.
+        - generic [ref=f2e183]: "Advisory Notice: All automated behavioral telemetry signals are strictly human-assistive. Final assessment decisions are made by human interviewers."
+        - generic [ref=f2e184]:
+          - button "Decline & Leave" [ref=f2e185] [cursor=pointer]
+          - button "I Understand & Accept (Join Session)" [ref=f2e186] [cursor=pointer]
+  - generic [ref=f2e187]:
+    - alert
+    - alert

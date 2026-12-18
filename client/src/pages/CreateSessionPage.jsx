@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Link2, Calendar, Target, Plus, Trash2, Check, Sparkles } from 'lucide-react';
+import { Link2, Calendar, Target, Plus, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import './CreateSession.css';
 
@@ -34,6 +34,7 @@ export default function CreateSessionPage() {
   const [candidateEmail, setCandidateEmail] = useState('');
   const [syncGcal, setSyncGcal] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState('Data Structures & Algorithms');
+  const [sessionMode, setSessionMode] = useState('Interview');
   const [selectedQuestion, setSelectedQuestion] = useState('');
   const [questions, setQuestions] = useState([]);
   
@@ -45,7 +46,8 @@ export default function CreateSessionPage() {
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/questions');
+        const apiBase = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+        const res = await fetch(`${apiBase}/questions`);
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data)) setQuestions(data);
@@ -106,6 +108,7 @@ export default function CreateSessionPage() {
           rubrics, 
           candidateEmail,
           language: activeLang.toLowerCase(),
+          mode: sessionMode,
           syncGcal,
           question: selectedQuestion || undefined
         })
@@ -184,6 +187,44 @@ export default function CreateSessionPage() {
               </select>
             </div>
 
+            <div className="form-group">
+              <label>Room Mode</label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                <button
+                  type="button"
+                  onClick={() => setSessionMode('Interview')}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    border: sessionMode === 'Interview' ? '2px solid #0246a7' : '1px solid var(--border-medium)',
+                    background: sessionMode === 'Interview' ? '#f0f5ff' : 'var(--bg-surface)',
+                    color: '#090c1d',
+                    fontWeight: 600,
+                    fontSize: '13px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Strict Interview Mode
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSessionMode('Practice')}
+                  style={{
+                    padding: '10px 12px',
+                    borderRadius: '8px',
+                    border: sessionMode === 'Practice' ? '2px solid #059669' : '1px solid var(--border-medium)',
+                    background: sessionMode === 'Practice' ? '#ecfdf5' : 'var(--bg-surface)',
+                    color: '#090c1d',
+                    fontWeight: 600,
+                    fontSize: '13px',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Practice & Visual Guide
+                </button>
+              </div>
+            </div>
+
             {/* Optional Question Bank Attachment */}
             {questions.length > 0 && (
               <div className="form-group">
@@ -204,12 +245,12 @@ export default function CreateSessionPage() {
             )}
 
             {/* Google Calendar Sync */}
-            <div className="form-group" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'rgba(99, 102, 241, 0.08)', borderRadius: '8px', border: '1px solid rgba(99, 102, 241, 0.25)' }}>
+            <div className="form-group" style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: '12px 16px', background: 'var(--color-mist)', borderRadius: '12px', border: '1px solid var(--color-bone)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <Calendar size={18} color="#6366F1" />
+                <Calendar size={18} color="#6647f0" />
                 <div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 600, color: 'white' }}>Google Calendar Integration</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Generates synchronized calendar event with room join link</div>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#090c1d' }}>Google Calendar Integration</div>
+                  <div style={{ fontSize: '12.5px', color: '#646464' }}>Generates synchronized calendar event with room join link</div>
                 </div>
               </div>
               <input 
@@ -217,7 +258,7 @@ export default function CreateSessionPage() {
                 id="gcal" 
                 checked={syncGcal} 
                 onChange={(e) => setSyncGcal(e.target.checked)} 
-                style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#6366F1' }} 
+                style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: '#202020' }} 
               />
             </div>
 

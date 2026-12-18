@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Send, Bot, Loader2 } from 'lucide-react';
 import { sendAIChatMessage } from '../../api/ai';
 
-export default function AIChatSidebar({ editorRef, externalError }) {
+export default function AIChatSidebar({ editorRef, externalError, sessionId }) {
   const [messages, setMessages] = useState([{
     id: 1,
     sender: 'ai',
@@ -31,7 +31,7 @@ export default function AIChatSidebar({ editorRef, externalError }) {
       const res = await sendAIChatMessage({
         prompt: `Explain this error in detail and suggest how to fix it: ${errorMsg}`,
         code: codeContext,
-        sessionId: 'demo'
+        sessionId: sessionId || 'demo'
       });
       const aiResponse = {
         id: Date.now() + 1,
@@ -67,7 +67,7 @@ export default function AIChatSidebar({ editorRef, externalError }) {
       const res = await sendAIChatMessage({
         prompt: currentInput,
         code: codeContext,
-        sessionId: 'demo'
+        sessionId: sessionId || 'demo'
       });
       const aiResponse = {
         id: Date.now() + 1,
@@ -97,14 +97,14 @@ export default function AIChatSidebar({ editorRef, externalError }) {
           <div key={msg.id} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start', alignSelf: msg.sender === 'user' ? 'flex-end' : 'flex-start', maxWidth: '85%' }}>
             {msg.sender === 'ai' && <div style={{ background: 'rgba(99, 102, 241, 0.1)', padding: '6px', borderRadius: '50%' }}><Bot size={14} color="#6366F1" /></div>}
             <div style={{ 
-              background: msg.sender === 'user' ? '#6366F1' : 'var(--bg-tertiary)', 
-              color: 'white', 
+              background: msg.sender === 'user' ? '#202020' : '#f8f9fa', 
+              color: msg.sender === 'user' ? '#ffffff' : '#202020', 
               padding: '10px 14px', 
-              borderRadius: '8px',
+              borderRadius: '12px',
               fontSize: '13px',
               lineHeight: '1.5',
               whiteSpace: 'pre-wrap',
-              border: msg.sender === 'ai' ? '1px solid var(--border-subtle)' : 'none'
+              border: msg.sender === 'ai' ? '1px solid #e8e8e8' : 'none'
             }}>
               {msg.text}
             </div>
@@ -125,9 +125,9 @@ export default function AIChatSidebar({ editorRef, externalError }) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSend()}
           placeholder="Ask AI a question..."
-          style={{ flex: 1, background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', borderRadius: '6px', padding: '8px 12px', color: 'white', outline: 'none' }}
+          style={{ flex: 1, background: '#ffffff', border: '1px solid #d4d4d4', borderRadius: '9px', padding: '8px 12px', color: '#202020', outline: 'none' }}
         />
-        <button onClick={handleSend} disabled={isLoading || !input.trim()} style={{ background: '#6366F1', border: 'none', borderRadius: '6px', width: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', opacity: (isLoading || !input.trim()) ? 0.5 : 1 }}>
+        <button onClick={handleSend} disabled={isLoading || !input.trim()} style={{ background: '#202020', border: 'none', borderRadius: '9999px', width: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', opacity: (isLoading || !input.trim()) ? 0.5 : 1 }}>
           <Send size={16} color="white" />
         </button>
       </div>

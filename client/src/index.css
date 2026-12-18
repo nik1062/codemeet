@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sometype+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,136 +6,413 @@
 
 @layer base {
   :root {
-    /* UI UX Pro Max: Ultra-Modern Glassmorphic Dark System */
-    --bg-deep: #030712;
-    --bg-surface: rgba(15, 23, 42, 0.75);
-    --bg-surface-elevated: rgba(30, 41, 59, 0.6);
-    --bg-surface-hover: rgba(51, 65, 85, 0.8);
-    --bg-glass: rgba(15, 23, 42, 0.65);
+    /* ClickUp™ Design Tokens — Colors */
+    --color-signal-white: #ffffff;
+    --color-ink-black: #202020;
+    --color-onyx: #090c1d;
+    --color-carbon: #2a2a2a;
+    --color-slate: #646464;
+    --color-ash: #838383;
+    --color-fog: #b3b3b3;
+    --color-cloud: #d4d4d4;
+    --color-bone: #e8e8e8;
+    --color-mist: #f8f9fa;
+    --color-plaster: #e9ebf0;
+    --color-mercury: #eeeeee;
+    --color-brand-violet: #6647f0;
+    --color-signal-blue: #0091ff;
+    --color-mint: #6ee7b7;
+    --color-emerald: #00c07a;
+    --color-teal-tag: #16c0a4;
+    --color-rainbow-conic: #7d5be7;
+    --gradient-rainbow-conic: conic-gradient(
+      from 90deg,
+      rgb(125, 91, 231) 19%,
+      rgb(188, 63, 218) 28%,
+      rgb(250, 36, 206) 37%,
+      rgb(251, 73, 165) 45%,
+      rgb(252, 109, 123) 52%,
+      rgb(253, 132, 97) 55%,
+      rgb(253, 154, 70) 58%,
+      rgb(246, 135, 198) 65%,
+      rgb(163, 160, 224) 80%,
+      rgb(79, 185, 250) 95%,
+      rgb(0, 145, 255) 100%
+    );
+    --color-primary-gradient: #40ddff;
+    --gradient-primary-gradient: linear-gradient(83deg, rgba(64, 221, 255) -5%, rgba(118, 18, 250) 51%, rgba(250, 18, 227) 125%);
+    --color-dark-fade: #111111;
+    --gradient-dark-fade: linear-gradient(rgb(17, 17, 17) 24%, rgb(0, 0, 0));
 
-    --border-subtle: rgba(255, 255, 255, 0.12);
-    --border-medium: rgba(255, 255, 255, 0.22);
-    --border-focused: rgba(99, 102, 241, 0.7);
+    /* Typography — Font Families */
+    --font-plus-jakarta-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-inter: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-sometype-mono: 'Sometype Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* Electric Neon Accents */
-    --accent-primary: #6366F1;
-    --accent-primary-hover: #4F46E5;
-    --accent-cyan: #06B6D4;
-    --accent-purple: #A855F7;
-    --accent-glow: rgba(99, 102, 241, 0.4);
+    /* Layout & Surfaces */
+    --surface-canvas: #ffffff;
+    --surface-card: #f8f9fa;
+    --surface-section-band: #e9ebf0;
+    --surface-dark-panel: #111111;
+    --surface-ink-surface: #000000;
 
-    --signal-success: #10B981;
-    --signal-warning: #F59E0B;
-    --signal-danger: #EF4444;
-    --signal-info: #3B82F6;
+    --page-max-width: 1200px;
+    --section-gap: 80px;
+    --card-padding: 28px;
+    --element-gap: 12px;
 
-    --text-primary: #F8FAFC;
-    --text-secondary: #94A3B8;
-    --text-muted: #64748B;
+    /* Radii */
+    --radius-tags: 100px;
+    --radius-cards: 12px;
+    --radius-badges: 9999px;
+    --radius-images: 16px;
+    --radius-inputs: 9px;
+    --radius-buttons: 9999px;
+    --radius-largecards: 20px;
+
+    /* Shadows */
+    --shadow-subtle: rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px;
+    --shadow-subtle-2: rgba(18, 43, 165, 0.04) 0px 1px 1px -0.5px, rgba(18, 43, 165, 0.04) 0px 3px 3px -1.5px, rgba(18, 43, 165, 0.04) 0px 6px 6px -3px, rgba(18, 43, 165, 0.04) 0px 12px 12px -6px;
+    --shadow-sm: rgba(13, 21, 48, 0.04) 0px 4px 4px 0px;
+    --shadow-xl: rgba(0, 0, 0, 0.17) -34px -13px 37px 0px, rgba(0, 0, 0, 0.2) -9px -3px 20px 0px;
+
+    /* Semantic Compatibility Aliases (for legacy components) */
+    --bg: #ffffff;
+    --bg-deep: #ffffff;
+    --bg-app: #ffffff;
+    --bg-surface: #f8f9fa;
+    --bg-surface-elevated: #ffffff;
+    --bg-surface-hover: #e9ebf0;
+    --bg-glass: rgba(255, 255, 255, 0.92);
+
+    --border: #e8e8e8;
+    --border-subtle: #e8e8e8;
+    --border-medium: #d4d4d4;
+    --border-focused: #0091ff;
+
+    --accent: #202020;
+    --accent-primary: #202020;
+    --accent-primary-hover: #2a2a2a;
+    --accent-violet: #6647f0;
+    --accent-cyan: #0091ff;
+    --accent-purple: #6647f0;
+    --accent-pink: #6647f0;
+    --accent-glow: rgba(102, 71, 240, 0.18);
+
+    --signal-success: #00c07a;
+    --signal-warning: #fd9a46;
+    --signal-danger: #ef4444;
+    --signal-info: #0091ff;
+
+    --text: #202020;
+    --text-primary: #202020;
+    --text-heading: #090c1d;
+    --text-secondary: #646464;
+    --text-muted: #838383;
   }
 
-  .light {
-    --bg-deep: #F8FAFC;
-    --bg-surface: rgba(255, 255, 255, 0.75);
-    --bg-surface-elevated: rgba(241, 245, 249, 0.6);
-    --bg-surface-hover: rgba(226, 232, 240, 0.8);
-    --bg-glass: rgba(255, 255, 255, 0.65);
+  * {
+    box-sizing: border-box;
+  }
 
-    --border-subtle: rgba(0, 0, 0, 0.12);
-    --border-medium: rgba(0, 0, 0, 0.22);
-    --border-focused: rgba(99, 102, 241, 0.7);
-
-    --text-primary: #0F172A;
-    --text-secondary: #475569;
-    --text-muted: #64748B;
+  html {
+    background-color: var(--color-signal-white);
+    color: var(--color-ink-black);
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: var(--bg-deep);
-    color: var(--text-primary);
-    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--color-signal-white);
+    color: var(--color-ink-black);
+    font-family: var(--font-inter);
+    font-size: 16px;
+    line-height: 1.55;
+    letter-spacing: 0em;
     min-height: 100vh;
     margin: 0;
     overflow-x: hidden;
-    background-image: 
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.25), transparent 70%),
-      radial-gradient(ellipse 40% 40% at 85% 60%, rgba(6, 182, 212, 0.12), transparent 70%),
-      radial-gradient(ellipse 40% 40% at 15% 80%, rgba(168, 85, 247, 0.12), transparent 70%);
-    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-plus-jakarta-sans);
+    color: var(--color-onyx);
+    font-feature-settings: "calt" 0;
+  }
+
+  button, a {
+    letter-spacing: 0em;
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', 'Fira Code', 'DM Mono', monospace;
+    font-family: var(--font-sometype-mono);
   }
 }
 
-/* Glassmorphism Card Utilities */
-.glass-panel {
-  background: var(--bg-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-subtle);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-}
+/* ========================================================
+   ClickUp™ Component Primitives
+   ======================================================== */
 
-.glass-card {
-  background: var(--bg-surface);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-subtle);
-  border-top: 1px solid var(--border-medium);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
-  transition: all 250ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-card:hover {
-  border-color: var(--border-focused);
-  transform: translateY(-3px);
-  box-shadow: 0 20px 50px var(--accent-glow);
-}
-
-/* Ultra-Modern Buttons */
+/* Filled Dark CTA Button — #202020, 9999px pill, 14px Plus Jakarta Sans 700 */
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-primary-hover) 100%);
-  color: #FFFFFF;
-  font-weight: 600;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 13px;
-  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 0 20px var(--accent-glow);
+  background-color: var(--color-ink-black);
+  color: var(--color-signal-white);
+  font-family: var(--font-plus-jakarta-sans);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  padding: 12px 24px;
+  border-radius: 9999px;
+  border: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  border: 1px solid var(--border-subtle);
   cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, transform 0.25s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, var(--accent-primary-hover) 0%, var(--accent-primary) 100%);
-  box-shadow: 0 0 35px var(--accent-glow);
-  transform: translateY(-2px) scale(1.02);
+  background-color: var(--color-carbon);
+  transform: translateY(-1px);
 }
 
-.btn-secondary {
-  background: var(--bg-surface-elevated);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
-  font-weight: 600;
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Ghost Outline Button — transparent, 1px #e8e8e8 or #0091ff, 9999px pill */
+.btn-secondary,
+.btn-ghost {
+  background-color: transparent;
+  color: var(--color-ink-black);
+  font-family: var(--font-plus-jakarta-sans);
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
   padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 13px;
-  transition: all 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 9999px;
+  border: 1px solid var(--color-bone);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-secondary:hover,
+.btn-ghost:hover {
+  background-color: var(--color-mist);
+  border-color: var(--color-cloud);
+}
+
+.btn-ghost-blue {
+  border-color: var(--color-signal-blue);
+  color: var(--color-signal-blue);
+}
+
+.btn-ghost-blue:hover {
+  background-color: rgba(0, 145, 255, 0.06);
+  border-color: var(--color-signal-blue);
+}
+
+/* Nav Pill Button — 4px 12px, 9999px radius */
+.nav-pill {
+  background: transparent;
+  color: var(--color-carbon);
+  font-family: var(--font-inter);
+  font-weight: 500;
+  font-size: 14px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: none;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-pill:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+  color: var(--color-ink-black);
+}
+
+.nav-pill.active {
+  background-color: var(--color-mist);
+  color: var(--color-ink-black);
+  font-weight: 600;
+}
+
+/* Feature Tag Pill */
+.feature-pill {
+  background-color: var(--color-mist);
+  color: var(--color-ink-black);
+  font-family: var(--font-plus-jakarta-sans);
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--color-bone);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.feature-pill.active,
+.feature-pill:hover {
+  color: var(--color-signal-blue);
+  border-color: var(--color-signal-blue);
+  background-color: var(--color-signal-white);
+}
+
+/* Status Pill — 9999px, 10-12px weight 600, 3px 9px */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+}
+
+.status-pill-done {
+  background-color: var(--color-mint);
+  color: var(--color-onyx);
+}
+
+.status-pill-progress {
+  background-color: var(--color-signal-blue);
+  color: var(--color-signal-white);
+}
+
+.status-pill-violet {
+  background-color: rgba(102, 71, 240, 0.12);
+  color: var(--color-brand-violet);
+}
+
+.status-pill-neutral {
+  background-color: var(--color-mercury);
+  color: var(--color-carbon);
+}
+
+.status-pill-teal {
+  background-color: rgba(22, 192, 164, 0.14);
+  color: #0b7a68;
+}
+
+/* Mono Meta Label — Sometype Mono 10px uppercase 0.08em */
+.mono-meta-label {
+  font-family: var(--font-sometype-mono);
+  font-size: 10px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-ash);
+}
+
+/* Flat Card Surfaces */
+.cu-card {
+  background-color: var(--color-signal-white);
+  border: 1px solid var(--color-bone);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.cu-card-mist {
+  background-color: var(--color-mist);
+  border: 1px solid var(--color-bone);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.cu-dark-card {
+  background: var(--gradient-dark-fade);
+  color: var(--color-signal-white);
+  border-radius: 16px;
+  padding: 48px 40px;
+}
+
+/* Legacy class aliases mapped cleanly to ClickUp™ flat white system */
+.glass-panel,
+.glass-card {
+  background-color: var(--color-signal-white);
+  border: 1px solid var(--color-bone);
+  border-radius: 12px;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.25s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.glass-card:hover {
+  border-color: var(--color-cloud);
+}
+
+/* Conic Gradient Rotating Border Element */
+@property --conic-angle {
+  syntax: '<angle>';
+  initial-value: 90deg;
+  inherits: false;
+}
+
+@keyframes cu-conic-spin {
+  to {
+    --conic-angle: 450deg;
+  }
+}
+
+.conic-border-pill {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from var(--conic-angle),
+    rgb(125, 91, 231) 19%,
+    rgb(188, 63, 218) 28%,
+    rgb(250, 36, 206) 37%,
+    rgb(251, 73, 165) 45%,
+    rgb(252, 109, 123) 52%,
+    rgb(253, 132, 97) 55%,
+    rgb(253, 154, 70) 58%,
+    rgb(246, 135, 198) 65%,
+    rgb(163, 160, 224) 80%,
+    rgb(79, 185, 250) 95%,
+    rgb(0, 145, 255) 100%
+  );
+  animation: cu-conic-spin 2.4s linear infinite;
+}
+
+.conic-border-pill-inner {
+  background-color: var(--color-signal-white);
+  color: var(--color-ink-black);
+  border-radius: 9999px;
+  padding: 10px 22px;
+  font-family: var(--font-plus-jakarta-sans);
+  font-weight: 700;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  text-decoration: none;
+  border: none;
   cursor: pointer;
 }
 
-.btn-secondary:hover {
-  background: var(--bg-surface-hover);
-  border-color: var(--border-focused);
-  box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
-  transform: translateY(-1px);
+.primary-gradient-text {
+  background: var(--gradient-primary-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }

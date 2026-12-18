@@ -1,0 +1,39 @@
+- generic [ref=f1e3]:
+  - generic [ref=f1e5]:
+    - link "CodeMeet AI" [ref=f1e6] [cursor=pointer]:
+      - /url: /
+    - generic [ref=f1e13]:
+      - heading "Welcome back" [level=1] [ref=f1e14]
+      - paragraph [ref=f1e15]: Sign in to your high-integrity engineering interview workspace.
+    - generic [ref=f1e16]:
+      - generic [ref=f1e17]:
+        - generic [ref=f1e18]: Email Address
+        - textbox "Email Address" [ref=f1e20]:
+          - /placeholder: alex.johnson@company.com
+      - generic [ref=f1e21]:
+        - generic [ref=f1e22]:
+          - generic [ref=f1e23]: Password
+          - generic [ref=f1e24]: Encrypted via bcrypt
+        - generic [ref=f1e25]:
+          - textbox "Password Encrypted via bcrypt" [ref=f1e26]:
+            - /placeholder: ••••••••••••
+          - button "Show password" [ref=f1e27] [cursor=pointer]
+      - button "Sign In to Workspace" [ref=f1e31] [cursor=pointer]
+    - generic [ref=f1e35]:
+      - text: Don't have an account?
+      - link "Create an account" [ref=f1e36] [cursor=pointer]:
+        - /url: /signup
+  - generic [ref=f1e37]:
+    - generic [ref=f1e38]:
+      - generic [ref=f1e39]:
+        - generic [ref=f1e44]: "live_assessment.py • Yjs CRDT Room #204"
+        - generic [ref=f1e45]: Live Sync
+      - generic [ref=f1e46]:
+        - generic [ref=f1e47]: "# CodeMeet AI — Collaborative Interview Sandbox def two_sum(nums: list[int], target: int) -> list[int]: hashmap = {} # O(1) complement lookup for i, num in enumerate(nums): diff = target - num if diff in hashmap: return [hashmap[diff], i] hashmap[num] = i return []"
+        - generic [ref=f1e48]:
+          - generic [ref=f1e49]: "Typing Cadence: 320 CPM (Organic Rhythm)"
+          - generic [ref=f1e53]: "Integrity: 98%"
+    - generic [ref=f1e54]:
+      - generic [ref=f1e55]: Monaco + Yjs CRDT
+      - generic [ref=f1e59]: Passive Telemetry
+      - generic [ref=f1e64]: Keystroke DVR

@@ -6,8 +6,6 @@ import {
   VideoOff, 
   Eye, 
   Edit3, 
-  Shield, 
-  UserCheck, 
   Monitor, 
   RefreshCw,
   Code
@@ -25,7 +23,7 @@ export default function VideoConference({
   serverUrl, 
   participants = [], 
   onToggleParticipantEdit,
-  onToggleParticipantMute,
+  onToggleParticipantMute: _onToggleParticipantMute,
   currentUserRole = 'interviewer'
 }) {
   const [isMuted, setIsMuted] = useState(false);

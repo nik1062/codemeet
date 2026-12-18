@@ -17,6 +17,7 @@ import {
 import { useNavigate, useParams } from 'react-router-dom';
 import CodeEditor from '../components/LiveRoom/CodeEditor';
 import toast from 'react-hot-toast';
+import apiClient from '../api/client';
 
 // 12 Realistic historical keystroke evolution snapshots for the assessment
 const EVOLUTION_SNAPSHOTS = [
@@ -93,6 +94,8 @@ export default function PlaybackPage() {
 
   const videoRef = useRef(null);
   const totalDurationSec = 180; // 3 minutes full session
+  const [snapshots, setSnapshots] = useState(EVOLUTION_SNAPSHOTS);
+  const [recordingUrl, setRecordingUrl] = useState('https://www.w3schools.com/html/mov_bbb.mp4');
 
   const [activeSidebarTab, setActiveSidebarTab] = useState('events'); // 'events' | 'notes'
   const [interviewerNotes, setInterviewerNotes] = useState(() => {
@@ -108,7 +111,26 @@ export default function PlaybackPage() {
   });
   const [newNoteText, setNewNoteText] = useState('');
 
-  const handleAddNote = (e) => {
+  useEffect(() => {
+    if (!id || id === 'demo' || id === '204') return;
+    apiClient
+      .get(`/sessions/${id}/playback`)
+      .then((res) => {
+        const data = res.data || res;
+        if (Array.isArray(data.snapshots) && data.snapshots.length > 0) {
+          setSnapshots(data.snapshots);
+        }
+        if (Array.isArray(data.notes) && data.notes.length > 0) {
+          setInterviewerNotes(data.notes.map((n, idx) => ({ ...n, id: n._id || `db-${idx}` })));
+        }
+        if (data.recordingUrl) {
+          setRecordingUrl(data.recordingUrl);
+        }
+      })
+      .catch(() => {});
+  }, [id]);
+
+  const handleAddNote = async (e) => {
     e?.preventDefault();
     if (!newNoteText.trim()) return;
     const newNote = {
@@ -123,6 +145,16 @@ export default function PlaybackPage() {
     try {
       localStorage.setItem(`codemeet_notes_${sessionId}`, JSON.stringify(updated));
     } catch {}
+    if (id && id !== 'demo' && id !== '204') {
+      try {
+        await apiClient.post(`/sessions/${id}/playback/notes`, {
+          timeSec: newNote.timeSec,
+          text: newNote.text
+        });
+      } catch {
+        // local cache remains intact
+      }
+    }
     setNewNoteText('');
     toast.success(`Note pinned at ${formatTimestamp(newNote.timeSec)}`);
   };
@@ -137,7 +169,7 @@ export default function PlaybackPage() {
   };
 
   // Find active snapshot based on currentTimeSec
-  const currentSnapshot = EVOLUTION_SNAPSHOTS.slice().reverse().find(s => currentTimeSec >= s.timeSec) || EVOLUTION_SNAPSHOTS[0];
+  const currentSnapshot = snapshots.slice().reverse().find(s => currentTimeSec >= s.timeSec) || snapshots[0];
 
   // Scrub slider handler
   const handleScrubberChange = (e) => {
@@ -196,28 +228,28 @@ export default function PlaybackPage() {
   };
 
   return (
-    <div style={{ padding: '24px 32px', color: 'white', background: '#0a0a0f', minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'Outfit, sans-serif' }}>
+    <div style={{ padding: '24px 32px', color: '#202020', background: '#ffffff', minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-inter)' }}>
       {/* Top Header */}
       <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <button 
             onClick={() => navigate('/dashboard')} 
-            style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 12px', borderRadius: '8px', fontSize: '0.85rem' }}
+            className="btn-ghost"
           >
             <ArrowLeft size={16} /> Back to Dashboard
           </button>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Code2 size={20} color="#6366F1" /> Keystroke & Video DVR Time-Travel Replay: #{sessionId}
+            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 800, color: '#090c1d', fontFamily: 'var(--font-plus-jakarta-sans)', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Code2 size={20} color="#6647f0" /> Keystroke &amp; Video DVR Time-Travel Replay: #{sessionId}
             </h2>
-            <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+            <span style={{ fontSize: '13px', color: '#646464' }}>
               Full-fidelity character delta reconstruction synchronized with WebRTC candidate recording
             </span>
           </div>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '0.75rem', color: '#10b981', background: 'rgba(16,185,129,0.12)', padding: '4px 10px', borderRadius: '6px', fontWeight: 600 }}>
+          <span className="status-pill status-pill-done">
             Sync Ratio: 1:1 Deterministic
           </span>
         </div>
@@ -226,12 +258,12 @@ export default function PlaybackPage() {
       {/* Main Studio View */}
       <div style={{ flex: 1, display: 'flex', gap: '16px', height: 'calc(100vh - 170px)' }}>
         {/* Left: Code Keystroke Replay View */}
-        <div style={{ flex: 2, display: 'flex', flexDirection: 'column', background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', overflow: 'hidden' }}>
-          <div style={{ padding: '10px 16px', background: '#161821', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Layers size={14} color="#06B6D4" /> solution.py • Snapshot #{EVOLUTION_SNAPSHOTS.indexOf(currentSnapshot) + 1}: {currentSnapshot.label}
+        <div style={{ flex: 2, display: 'flex', flexDirection: 'column', background: '#ffffff', borderRadius: '16px', border: '1px solid #e8e8e8', overflow: 'hidden' }}>
+          <div style={{ padding: '10px 16px', background: '#f8f9fa', borderBottom: '1px solid #e8e8e8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span style={{ fontSize: '13px', fontWeight: 600, color: '#090c1d', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Layers size={14} color="#0091ff" /> solution.py • Snapshot #{EVOLUTION_SNAPSHOTS.indexOf(currentSnapshot) + 1}: {currentSnapshot.label}
             </span>
-            <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontFamily: 'monospace' }}>
+            <span style={{ fontSize: '12px', color: '#646464', fontFamily: 'var(--font-sometype-mono)' }}>
               {formatTimestamp(currentTimeSec)} / {formatTimestamp(totalDurationSec)}
             </span>
           </div>
@@ -240,14 +272,14 @@ export default function PlaybackPage() {
             <CodeEditor
               language="python"
               defaultValue={currentSnapshot.code}
-              theme="vs-dark"
+              theme="light"
               sessionMode="Replay"
               readOnly={true}
             />
           </div>
 
           {/* Unified Timeline & Control Bar */}
-          <div style={{ padding: '14px 20px', background: '#161821', borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div style={{ padding: '14px 20px', background: '#f8f9fa', borderTop: '1px solid #e8e8e8', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {/* Timeline Slider with Telemetry Dots */}
             <div style={{ position: 'relative', width: '100%', display: 'flex', alignItems: 'center' }}>
               <input 
@@ -317,37 +349,37 @@ export default function PlaybackPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <button 
                   onClick={togglePlay} 
-                  style={{ background: '#6366f1', color: 'white', border: 'none', width: '36px', height: '36px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 2px 8px rgba(99,102,241,0.3)' }}
+                  style={{ background: '#202020', color: '#ffffff', border: 'none', width: '36px', height: '36px', borderRadius: '9999px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                   title={isPlaying ? "Pause Playback" : "Play Replay"}
                 >
                   {isPlaying ? <Pause size={16} /> : <Play size={16} style={{ marginLeft: '2px' }} />}
                 </button>
                 <button 
                   onClick={() => jumpToTime(0)} 
-                  style={{ background: 'rgba(255,255,255,0.06)', color: 'white', border: 'none', width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                  style={{ background: '#ffffff', color: '#202020', border: '1px solid #e8e8e8', width: '32px', height: '32px', borderRadius: '9999px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
                   title="Rewind to Start"
                 >
                   <RotateCcw size={14} />
                 </button>
-                <span style={{ fontSize: '0.85rem', fontFamily: 'monospace', fontWeight: 600, color: 'white', marginLeft: '6px' }}>
-                  {formatTimestamp(currentTimeSec)} <span style={{ color: '#64748b' }}>/ {formatTimestamp(totalDurationSec)}</span>
+                <span style={{ fontSize: '13px', fontFamily: 'var(--font-sometype-mono)', fontWeight: 600, color: '#090c1d', marginLeft: '6px' }}>
+                  {formatTimestamp(currentTimeSec)} <span style={{ color: '#838383' }}>/ {formatTimestamp(totalDurationSec)}</span>
                 </span>
               </div>
 
               {/* Speed Multipliers */}
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginRight: '4px' }}>Speed:</span>
+                <span style={{ fontSize: '12px', color: '#646464', marginRight: '4px' }}>Speed:</span>
                 {[0.5, 1, 2, 5].map(speed => (
                   <button
                     key={speed}
                     onClick={() => setPlaybackSpeed(speed)}
                     style={{
-                      background: playbackSpeed === speed ? '#6366f1' : 'rgba(255,255,255,0.06)',
-                      color: 'white',
-                      border: 'none',
-                      padding: '3px 8px',
-                      borderRadius: '4px',
-                      fontSize: '0.72rem',
+                      background: playbackSpeed === speed ? '#202020' : '#ffffff',
+                      color: playbackSpeed === speed ? '#ffffff' : '#202020',
+                      border: '1px solid #e8e8e8',
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      fontSize: '12px',
                       fontWeight: 600,
                       cursor: 'pointer'
                     }}
@@ -363,10 +395,10 @@ export default function PlaybackPage() {
         {/* Right: Synced Video Feed & Telemetry Event Log */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Synchronized Video Stream Box */}
-          <div style={{ background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-            <div style={{ padding: '10px 16px', background: '#161821', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.82rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <VideoIcon size={15} color="#06B6D4" /> Synced Interview Video Track
+          <div style={{ background: '#ffffff', borderRadius: '16px', border: '1px solid #e8e8e8', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+            <div style={{ padding: '10px 16px', background: '#f8f9fa', borderBottom: '1px solid #e8e8e8', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '13px', fontWeight: 600, color: '#090c1d', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <VideoIcon size={15} color="#0091ff" /> Synced Interview Video Track
               </span>
               <button 
                 onClick={() => {
@@ -383,7 +415,7 @@ export default function PlaybackPage() {
             <div style={{ height: '220px', background: 'black', position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <video 
                 ref={videoRef}
-                src="https://www.w3schools.com/html/mov_bbb.mp4" 
+                src={recordingUrl} 
                 style={{ width: '100%', height: '100%', objectFit: 'contain' }}
                 muted={isMuted}
                 controls={false}
@@ -395,19 +427,19 @@ export default function PlaybackPage() {
           </div>
 
           {/* Timestamped Timeline Activity Log & Interviewer Pinned Notes */}
-          <div style={{ flex: 1, background: '#0f1015', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.08)', padding: '14px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          <div style={{ flex: 1, background: '#ffffff', borderRadius: '16px', border: '1px solid #e8e8e8', padding: '14px', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
             {/* Sidebar View Tabs */}
-            <div style={{ display: 'flex', background: 'rgba(255,255,255,0.04)', borderRadius: '8px', padding: '3px', marginBottom: '12px' }}>
+            <div style={{ display: 'flex', background: '#f8f9fa', borderRadius: '9999px', padding: '4px', border: '1px solid #e8e8e8', marginBottom: '12px' }}>
               <button 
                 onClick={() => setActiveSidebarTab('events')}
                 style={{
                   flex: 1,
-                  background: activeSidebarTab === 'events' ? '#6366f1' : 'transparent',
-                  color: 'white',
+                  background: activeSidebarTab === 'events' ? '#202020' : 'transparent',
+                  color: activeSidebarTab === 'events' ? '#ffffff' : '#646464',
                   border: 'none',
                   padding: '6px 10px',
-                  borderRadius: '6px',
-                  fontSize: '0.75rem',
+                  borderRadius: '9999px',
+                  fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
@@ -422,12 +454,12 @@ export default function PlaybackPage() {
                 onClick={() => setActiveSidebarTab('notes')}
                 style={{
                   flex: 1,
-                  background: activeSidebarTab === 'notes' ? '#06b6d4' : 'transparent',
-                  color: 'white',
+                  background: activeSidebarTab === 'notes' ? '#202020' : 'transparent',
+                  color: activeSidebarTab === 'notes' ? '#ffffff' : '#646464',
                   border: 'none',
                   padding: '6px 10px',
-                  borderRadius: '6px',
-                  fontSize: '0.75rem',
+                  borderRadius: '9999px',
+                  fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
                   display: 'flex',
@@ -453,23 +485,23 @@ export default function PlaybackPage() {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         padding: '8px 10px',
-                        background: isPassed ? 'rgba(99,102,241,0.1)' : 'rgba(255,255,255,0.02)',
-                        borderLeft: `3px solid ${isPassed ? '#6366f1' : '#334155'}`,
-                        borderRadius: '4px',
+                        background: isPassed ? 'rgba(102, 71, 240, 0.08)' : '#f8f9fa',
+                        borderLeft: `3px solid ${isPassed ? '#6647f0' : '#d4d4d4'}`,
+                        borderRadius: '8px',
                         cursor: 'pointer',
-                        fontSize: '0.78rem',
+                        fontSize: '12.5px',
                         transition: 'all 0.15s'
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 600, color: isPassed ? 'white' : '#94a3b8' }}>
+                        <div style={{ fontWeight: 600, color: isPassed ? '#090c1d' : '#646464' }}>
                           {snap.label}
                         </div>
-                        <div style={{ fontSize: '0.7rem', color: '#64748b' }}>
+                        <div style={{ fontSize: '11.5px', color: '#838383' }}>
                           {snap.event}
                         </div>
                       </div>
-                      <span style={{ fontSize: '0.72rem', color: isPassed ? '#6366f1' : '#64748b', fontFamily: 'monospace', fontWeight: 600 }}>
+                      <span style={{ fontSize: '11.5px', color: isPassed ? '#6647f0' : '#838383', fontFamily: 'var(--font-sometype-mono)', fontWeight: 600 }}>
                         {formatTimestamp(snap.timeSec)}
                       </span>
                     </div>
@@ -487,30 +519,19 @@ export default function PlaybackPage() {
                     placeholder={`Note at ${formatTimestamp(currentTimeSec)}...`}
                     style={{
                       flex: 1,
-                      background: 'rgba(255,255,255,0.06)',
-                      border: '1px solid rgba(255,255,255,0.12)',
-                      borderRadius: '6px',
-                      padding: '6px 10px',
-                      color: 'white',
-                      fontSize: '0.78rem',
+                      background: '#ffffff',
+                      border: '1px solid #d4d4d4',
+                      borderRadius: '9px',
+                      padding: '7px 10px',
+                      color: '#202020',
+                      fontSize: '13px',
                       outline: 'none'
                     }}
                   />
                   <button
                     type="submit"
-                    style={{
-                      background: '#06b6d4',
-                      border: 'none',
-                      borderRadius: '6px',
-                      color: 'white',
-                      padding: '6px 12px',
-                      fontSize: '0.75rem',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '4px'
-                    }}
+                    className="btn-primary"
+                    style={{ padding: '7px 14px', fontSize: '12.5px' }}
                   >
                     <Plus size={14} /> Pin
                   </button>

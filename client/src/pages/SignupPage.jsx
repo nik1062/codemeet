@@ -17,6 +17,7 @@ import {
 import toast from 'react-hot-toast';
 import { z } from 'zod';
 import { register } from '../api/auth';
+import OAuthButtons from '../components/Auth/OAuthButtons';
 import './Auth.css';
 
 const signupSchema = z.object({
@@ -265,6 +266,8 @@ export default function SignupPage() {
               )}
             </button>
           </form>
+
+          <OAuthButtons role={role} disabled={loading} onSuccess={() => navigate('/onboarding')} />
 
           <div className="auth-footer-nav">
             Already have an account? <Link to="/login">Sign in</Link>

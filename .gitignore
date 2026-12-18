@@ -45,6 +45,10 @@ yarn-error.log*
 credentials.json
 client_secret.json
 token.json
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+firebase-debug.log*
+firestore-debug.log*
 *.pem
 
 # Project-specific temporary/binary files
@@ -53,6 +57,15 @@ temp_prompt.txt
 
 # Vite & React specific caches
 .eslintcache
+
+# Agent recovery & progress tracking
+.agent-backup/
+.agent-trash/
+.agent-progress.md
+
+# Python bytecode
+__pycache__/
+*.pyc
 
 # Agent recovery and progress
 .agent-progress.md

@@ -151,7 +151,7 @@ export default function ReportPage() {
   if (!report) {
     return (
       <div className="report-page" style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh'}}>
-        <div style={{color: 'white', textAlign: 'center'}}>
+        <div style={{color: '#090c1d', textAlign: 'center'}}>
           <h2>Report Not Found</h2>
           <button onClick={() => navigate('/dashboard')} className="btn-icon-text primary" style={{marginTop: '16px'}}>
             Back to Dashboard
@@ -197,7 +197,7 @@ export default function ReportPage() {
               <span className="hire-badge">{report.hireStatus || (overallRating >= 80 ? 'Strong Hire' : 'Under Review')}</span>
               <span className="banner-date">Session #{sessionId} • {report.date || 'Live Assessment'}</span>
             </div>
-            <h1>Candidate Technical Assessment Report</h1>
+            <h1>{report.isCandidateView ? 'Candidate Assessment Summary' : 'Candidate Technical Assessment Report'}</h1>
             <p className="banner-sub">Candidate: {report.candidateName || 'Alex Johnson'} • Position: {report.position || 'Software Engineer'}</p>
           </div>
 
@@ -250,15 +250,15 @@ export default function ReportPage() {
                   <div 
                     key={idx} 
                     style={{ 
-                      background: '#161821', 
+                      background: '#f8f9fa', 
                       borderRadius: '10px', 
                       padding: '14px 18px', 
-                      border: '1px solid rgba(255,255,255,0.06)' 
+                      border: '1px solid #e8e8e8' 
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ fontWeight: 600, color: 'white', fontSize: '0.92rem' }}>{r.criteria}</span>
+                        <span style={{ fontWeight: 600, color: '#090c1d', fontSize: '0.92rem' }}>{r.criteria}</span>
                         <span style={{ fontSize: '0.7rem', color: '#6366f1', background: 'rgba(99,102,241,0.12)', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
                           Weight: {r.weight}%
                         </span>
@@ -299,36 +299,70 @@ export default function ReportPage() {
           </div>
         )}
 
-        {/* Qualitative Notes: Approach & Communication */}
-        <div className="report-grid">
-          <div className="report-card">
-            <h3 className="card-title" style={{ fontSize: '1rem', color: 'white' }}>
-              <Code2 size={16} color="#06B6D4" /> Problem-Solving Approach & Strategy
-            </h3>
-            <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
-              {report.notes?.approach || 'Candidate methodically reviewed the problem constraints, initially considered a direct iterative search, and successfully transitioned to an optimal single-pass hashmap structure with linear O(N) runtime.'}
-            </p>
-          </div>
+        {/* Evidence-Grounded Candidate Growth Plan (Zara-inspired) */}
+        {(report.evaluation?.growthPlan || report.data?.growthPlan) && (() => {
+          const gp = report.evaluation?.growthPlan || report.data?.growthPlan;
+          return (
+            <div className="report-card">
+              <h3 className="card-title" style={{ fontSize: '1.05rem', color: '#090c1d', marginBottom: '12px' }}>
+                Evidence-Grounded Growth Plan
+              </h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', fontSize: '0.84rem' }}>
+                <div style={{ background: '#f8fafc', border: '1px solid #e4e7ec', borderRadius: '8px', padding: '12px' }}>
+                  <strong style={{ color: '#047857', display: 'block', marginBottom: '6px' }}>Verified Strengths</strong>
+                  <ul style={{ margin: 0, paddingLeft: '18px', color: '#4b5060', lineHeight: 1.5 }}>
+                    {(gp.strengths || []).map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </div>
+                <div style={{ background: '#f8fafc', border: '1px solid #e4e7ec', borderRadius: '8px', padding: '12px' }}>
+                  <strong style={{ color: '#0246a7', display: 'block', marginBottom: '6px' }}>Code Improvements</strong>
+                  <ul style={{ margin: 0, paddingLeft: '18px', color: '#4b5060', lineHeight: 1.5 }}>
+                    {(gp.codeImprovements || []).map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </div>
+                <div style={{ background: '#f8fafc', border: '1px solid #e4e7ec', borderRadius: '8px', padding: '12px' }}>
+                  <strong style={{ color: '#0e111a', display: 'block', marginBottom: '6px' }}>Next Practice Topics</strong>
+                  <ul style={{ margin: 0, paddingLeft: '18px', color: '#4b5060', lineHeight: 1.5 }}>
+                    {(gp.nextPracticeTopics || []).map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
 
-          <div className="report-card">
-            <h3 className="card-title" style={{ fontSize: '1rem', color: 'white' }}>
-              <MessageSquare size={16} color="#10B981" /> Technical Communication & Collaboration
-            </h3>
-            <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
-              {report.notes?.communication || 'High technical clarity. Candidate articulated trade-offs between auxiliary space and lookup latency, annotated critical loop steps, and confirmed boundary conditions.'}
-            </p>
+        {/* Qualitative Notes: Approach & Communication (Interviewer/Admin Only) */}
+        {!report.isCandidateView && report.notes && (
+          <div className="report-grid">
+            <div className="report-card">
+              <h3 className="card-title" style={{ fontSize: '1rem', color: '#090c1d' }}>
+                <Code2 size={16} color="#0091ff" /> Problem-Solving Approach & Strategy
+              </h3>
+              <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
+                {report.notes.approach}
+              </p>
+            </div>
+
+            <div className="report-card">
+              <h3 className="card-title" style={{ fontSize: '1rem', color: '#090c1d' }}>
+                <MessageSquare size={16} color="#00c07a" /> Technical Communication & Collaboration
+              </h3>
+              <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: 0 }}>
+                {report.notes.communication}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Key Interview Milestones & Timeline */}
         {((report.keyTimelineMoments && report.keyTimelineMoments.length > 0) || (report.data?.keyTimelineMoments && report.data.keyTimelineMoments.length > 0)) && (
           <div className="report-card">
-            <h3 className="card-title" style={{ fontSize: '1.05rem', color: 'white', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={18} color="#6366F1" /> Key Interview Milestones & Timeline
+            <h3 className="card-title" style={{ fontSize: '1.05rem', color: '#090c1d', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Clock size={18} color="#6647f0" /> Key Interview Milestones & Timeline
             </h3>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', position: 'relative', paddingLeft: '20px' }}>
-              <div style={{ position: 'absolute', top: '8px', bottom: '8px', left: '7px', width: '2px', background: 'rgba(255, 255, 255, 0.1)' }} />
+              <div style={{ position: 'absolute', top: '8px', bottom: '8px', left: '7px', width: '2px', background: '#e8e8e8' }} />
               {(report.keyTimelineMoments || report.data?.keyTimelineMoments || []).map((moment, idx) => (
                 <div key={idx} style={{ position: 'relative', display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
                   <div style={{
@@ -338,8 +372,8 @@ export default function ReportPage() {
                     width: '10px',
                     height: '10px',
                     borderRadius: '50%',
-                    background: moment.type === 'success' ? '#10b981' : '#6366f1',
-                    border: '2px solid #0f1015'
+                    background: moment.type === 'success' ? '#00c07a' : '#6647f0',
+                    border: '2px solid #ffffff'
                   }} />
                   <span style={{
                     fontFamily: 'JetBrains Mono, monospace',
@@ -367,8 +401,8 @@ export default function ReportPage() {
         <div className="report-grid">
           {/* Code Quality */}
           <div className="report-card">
-            <h3 className="card-title" style={{fontSize: '1rem', color: 'white'}}>
-              <FileCode2 size={16} color="#06B6D4" /> Code Quality & Complexity
+            <h3 className="card-title" style={{fontSize: '1rem', color: '#090c1d'}}>
+              <FileCode2 size={16} color="#0091ff" /> Code Quality & Complexity
             </h3>
             
             <div className="metric-list">
@@ -387,136 +421,186 @@ export default function ReportPage() {
             </div>
           </div>
 
-          {/* Anti-Cheat Biometrics */}
-          <div className="report-card">
-            <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px'}}>
-              <h3 className="card-title" style={{fontSize: '1rem', color: 'white', margin: 0}}>
-                <ShieldCheck size={16} color="#6366F1" /> Behavioral Telemetry & Integrity
-              </h3>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span 
-                  style={{
-                    padding: '3px 8px',
-                    borderRadius: '4px',
-                    fontSize: '0.72rem',
-                    fontWeight: 700,
-                    textTransform: 'uppercase',
-                    background: (report.behaviorSignals?.riskLevel === 'high' || report.data?.biometrics?.riskLevel === 'high') 
-                      ? 'rgba(239,68,68,0.15)' 
-                      : (report.behaviorSignals?.riskLevel === 'moderate' || report.data?.biometrics?.riskLevel === 'moderate')
-                      ? 'rgba(245,158,11,0.15)'
-                      : 'rgba(16,185,129,0.15)',
-                    color: (report.behaviorSignals?.riskLevel === 'high' || report.data?.biometrics?.riskLevel === 'high')
-                      ? '#ef4444'
-                      : (report.behaviorSignals?.riskLevel === 'moderate' || report.data?.biometrics?.riskLevel === 'moderate')
-                      ? '#f59e0b'
-                      : '#10b981',
-                    border: `1px solid ${(report.behaviorSignals?.riskLevel === 'high' || report.data?.biometrics?.riskLevel === 'high') ? 'rgba(239,68,68,0.3)' : (report.behaviorSignals?.riskLevel === 'moderate' || report.data?.biometrics?.riskLevel === 'moderate') ? 'rgba(245,158,11,0.3)' : 'rgba(16,185,129,0.3)'}`
-                  }}
-                >
-                  Risk Score: {report.behaviorSignals?.riskScore ?? report.data?.biometrics?.riskScore ?? 12} / 100 • {report.behaviorSignals?.riskLevel ?? report.data?.biometrics?.riskLevel ?? 'LOW'}
-                </span>
-                <span className="warning-badge" style={{ margin: 0 }}>Real-Time Sentinel</span>
-              </div>
-            </div>
-
-            <div className="metric-list" style={{border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', padding: '4px'}}>
-              <div className="metric-row" style={{background: 'transparent', padding: '8px 12px'}}>
-                <span className="metric-label">Paste-Burst Detection</span>
-                <span className="metric-value good">{report.biometrics?.pasteEvents || report.data?.biometrics?.pasteEvents || '0 Anomaly Events'}</span>
-              </div>
-              <div className="metric-row" style={{background: 'transparent', padding: '8px 12px'}}>
-                <span className="metric-label">Typing Cadence Variance</span>
-                <span className="metric-value good">{report.biometrics?.cadence || report.data?.biometrics?.cadence || 'Normal Rhythm'}</span>
-              </div>
-              <div className="metric-row" style={{background: 'transparent', padding: '8px 12px'}}>
-                <span className="metric-label">Window / Tab Switches</span>
-                <span className="metric-value good">{report.biometrics?.focusLosses || report.data?.biometrics?.focusLosses || '0 Focus Losses'}</span>
-              </div>
-              <div className="metric-row" style={{background: 'transparent', padding: '8px 12px'}}>
-                <span className="metric-label">Public Code Similarity</span>
-                <span className={`metric-value ${plagiarismData.overallSimilarity < 40 ? 'optimal' : 'good'}`}>
-                  {plagiarismData.overallSimilarity}% ({plagiarismData.riskLevel.toUpperCase()} RISK)
-                </span>
-              </div>
-            </div>
-
-            {/* "Why this score?" Explainable Panel */}
-            <div style={{ marginTop: '16px', background: 'rgba(15, 23, 42, 0.6)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '8px', padding: '12px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-                <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Activity size={14} color="#6366F1" /> Why this score?
-                </span>
-                <span style={{ fontSize: '0.7rem', color: '#94a3b8', fontStyle: 'italic' }}>
-                  Advisory only, final decision is human.
-                </span>
-              </div>
-
-              {((report.behaviorSignals?.reasons && report.behaviorSignals.reasons.length > 0) || 
-                (report.data?.biometrics?.reasons && report.data.biometrics.reasons.length > 0) ||
-                (report.biometrics?.reasons && report.biometrics.reasons.length > 0)) ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  {(report.behaviorSignals?.reasons || report.data?.biometrics?.reasons || report.biometrics?.reasons || []).map((reason, idx) => (
-                    <div 
-                      key={idx}
-                      style={{
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '2px',
-                        background: reason.severity === 'high' ? 'rgba(239, 68, 68, 0.08)' : reason.severity === 'warning' ? 'rgba(245, 158, 11, 0.08)' : 'rgba(99, 102, 241, 0.06)',
-                        borderLeft: `3px solid ${reason.severity === 'high' ? '#ef4444' : reason.severity === 'warning' ? '#f59e0b' : '#6366f1'}`,
-                        padding: '6px 10px',
-                        borderRadius: '4px',
-                        fontSize: '0.78rem'
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontWeight: 600, color: '#f1f5f9', textTransform: 'capitalize' }}>
-                          {reason.type ? reason.type.replace(/_/g, ' ') : 'Behavior Signal'}
-                        </span>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          {reason.timestamp && (
-                            <span style={{ fontSize: '0.68rem', color: '#64748b' }}>
-                              {new Date(reason.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-                            </span>
-                          )}
-                          <span style={{ 
-                            fontSize: '0.65rem', 
-                            fontWeight: 700, 
-                            textTransform: 'uppercase',
-                            color: reason.severity === 'high' ? '#ef4444' : reason.severity === 'warning' ? '#f59e0b' : '#38bdf8' 
-                          }}>
-                            {reason.severity}
-                          </span>
-                        </div>
-                      </div>
-                      <span style={{ color: '#94a3b8', lineHeight: 1.4 }}>{reason.explanation}</span>
-                    </div>
-                  ))}
+          {/* Anti-Cheat Biometrics (Interviewer/Admin Only) or Verified Integrity Card (Candidate View) */}
+          {!report.isCandidateView ? (
+            <div className="report-card">
+              <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px'}}>
+                <h3 className="card-title" style={{fontSize: '1rem', color: '#090c1d', margin: 0}}>
+                  <ShieldCheck size={16} color="#6647f0" /> Behavioral Telemetry & Integrity
+                </h3>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span 
+                    style={{
+                      padding: '3px 8px',
+                      borderRadius: '4px',
+                      fontSize: '0.72rem',
+                      fontWeight: 700,
+                      textTransform: 'uppercase',
+                      background: (report.behaviorSignals?.riskLevel === 'high' || report.data?.biometrics?.riskLevel === 'high') 
+                        ? 'rgba(239,68,68,0.15)' 
+                        : (report.behaviorSignals?.riskLevel === 'moderate' || report.data?.biometrics?.riskLevel === 'moderate')
+                        ? 'rgba(245,158,11,0.15)'
+                        : 'rgba(16,185,129,0.15)',
+                      color: (report.behaviorSignals?.riskLevel === 'high' || report.data?.biometrics?.riskLevel === 'high')
+                        ? '#ef4444'
+                        : (report.behaviorSignals?.riskLevel === 'moderate' || report.data?.biometrics?.riskLevel === 'moderate')
+                        ? '#f59e0b'
+                        : '#10b981',
+                      border: `1px solid ${(report.behaviorSignals?.riskLevel === 'high' || report.data?.biometrics?.riskLevel === 'high') ? 'rgba(239,68,68,0.3)' : (report.behaviorSignals?.riskLevel === 'moderate' || report.data?.biometrics?.riskLevel === 'moderate') ? 'rgba(245,158,11,0.3)' : 'rgba(16,185,129,0.3)'}`
+                    }}
+                  >
+                    Risk Score: {report.behaviorSignals?.riskScore ?? report.data?.biometrics?.riskScore ?? 12} / 100 • {report.behaviorSignals?.riskLevel ?? report.data?.biometrics?.riskLevel ?? 'LOW'}
+                  </span>
+                  <span className="warning-badge" style={{ margin: 0 }}>Real-Time Sentinel</span>
                 </div>
-              ) : (
-                <div style={{ fontSize: '0.78rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <CheckCircle2 size={13} color="#10b981" />
-                  <span>Normal human typing cadence and revision rhythm observed. Zero anomaly triggers flagged.</span>
+              </div>
+
+              <div className="metric-list" style={{border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', padding: '4px'}}>
+                <div className="metric-row" style={{background: 'transparent', padding: '8px 12px'}}>
+                  <span className="metric-label">Paste-Burst Detection</span>
+                  <span className="metric-value good">{report.biometrics?.pasteEvents || report.data?.biometrics?.pasteEvents || '0 Anomaly Events'}</span>
+                </div>
+                <div className="metric-row" style={{background: 'transparent', padding: '8px 12px'}}>
+                  <span className="metric-label">Typing Cadence Variance</span>
+                  <span className="metric-value good">{report.biometrics?.cadence || report.data?.biometrics?.cadence || 'Normal Rhythm'}</span>
+                </div>
+                <div className="metric-row" style={{background: 'transparent', padding: '8px 12px'}}>
+                  <span className="metric-label">Window / Tab Switches</span>
+                  <span className="metric-value good">{report.biometrics?.focusLosses || report.data?.biometrics?.focusLosses || '0 Focus Losses'}</span>
+                </div>
+                <div className="metric-row" style={{background: 'transparent', padding: '8px 12px'}}>
+                  <span className="metric-label">Public Code Similarity</span>
+                  <span className={`metric-value ${plagiarismData.overallSimilarity < 40 ? 'optimal' : 'good'}`}>
+                    {plagiarismData.overallSimilarity}% ({plagiarismData.riskLevel.toUpperCase()} RISK)
+                  </span>
+                </div>
+              </div>
+
+              {/* "Why this score?" Explainable Panel */}
+              <div style={{ marginTop: '16px', background: 'rgba(15, 23, 42, 0.6)', border: '1px solid rgba(99, 102, 241, 0.2)', borderRadius: '8px', padding: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                  <span style={{ fontSize: '0.85rem', fontWeight: 600, color: '#e2e8f0', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <Activity size={14} color="#6366F1" /> Why this score?
+                  </span>
+                  <span style={{ fontSize: '0.7rem', color: '#94a3b8', fontStyle: 'italic' }}>
+                    Advisory only, final decision is human.
+                  </span>
+                </div>
+
+                {((report.behaviorSignals?.reasons && report.behaviorSignals.reasons.length > 0) || 
+                  (report.data?.biometrics?.reasons && report.data.biometrics.reasons.length > 0) ||
+                  (report.biometrics?.reasons && report.biometrics.reasons.length > 0)) ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    {(report.behaviorSignals?.reasons || report.data?.biometrics?.reasons || report.biometrics?.reasons || []).map((reason, idx) => (
+                      <div 
+                        key={idx}
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '2px',
+                          background: reason.severity === 'high' ? 'rgba(239, 68, 68, 0.08)' : reason.severity === 'warning' ? 'rgba(245, 158, 11, 0.08)' : 'rgba(99, 102, 241, 0.06)',
+                          borderLeft: `3px solid ${reason.severity === 'high' ? '#ef4444' : reason.severity === 'warning' ? '#f59e0b' : '#6366f1'}`,
+                          padding: '6px 10px',
+                          borderRadius: '4px',
+                          fontSize: '0.78rem'
+                        }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <span style={{ fontWeight: 600, color: '#f1f5f9', textTransform: 'capitalize' }}>
+                            {reason.type ? reason.type.replace(/_/g, ' ') : 'Behavior Signal'}
+                          </span>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            {reason.timestamp && (
+                              <span style={{ fontSize: '0.68rem', color: '#64748b' }}>
+                                {new Date(reason.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                              </span>
+                            )}
+                            <span style={{ 
+                              fontSize: '0.65rem', 
+                              fontWeight: 700, 
+                              textTransform: 'uppercase',
+                              color: reason.severity === 'high' ? '#ef4444' : reason.severity === 'warning' ? '#f59e0b' : '#38bdf8' 
+                            }}>
+                              {reason.severity}
+                            </span>
+                          </div>
+                        </div>
+                        <span style={{ color: '#94a3b8', lineHeight: 1.4 }}>{reason.explanation}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ fontSize: '0.78rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <CheckCircle2 size={13} color="#10b981" />
+                    <span>Normal human typing cadence and revision rhythm observed. Zero anomaly triggers flagged.</span>
+                  </div>
+                )}
+              </div>
+
+              {/* Live ML Cognitive Keystroke Forensics */}
+              {report.behaviorSignals?.metrics?.cognitiveProfile?.mlClassification && (
+                <div style={{ marginTop: '14px', padding: '14px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e4e7ec' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0e111a' }}>
+                      ML Cognitive Keystroke Forensics ({report.behaviorSignals.metrics.cognitiveProfile.mlClassification.modelType})
+                    </span>
+                    <span style={{
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      padding: '3px 10px',
+                      borderRadius: '999px',
+                      background: report.behaviorSignals.metrics.cognitiveProfile.mlClassification.predictedClass === 'Human Organic' ? '#ecfdf5' : '#fef3c7',
+                      color: report.behaviorSignals.metrics.cognitiveProfile.mlClassification.predictedClass === 'Human Organic' ? '#047857' : '#b45309'
+                    }}>
+                      {report.behaviorSignals.metrics.cognitiveProfile.mlClassification.predictedClass} ({report.behaviorSignals.metrics.cognitiveProfile.mlClassification.confidence}%)
+                    </span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px', fontSize: '0.76rem', color: '#4b5060' }}>
+                    {Object.entries(report.behaviorSignals.metrics.cognitiveProfile.mlClassification.probabilities || {}).map(([cls, pct]) => (
+                      <div key={cls} style={{ background: '#ffffff', border: '1px solid #e4e7ec', borderRadius: '6px', padding: '6px 10px', display: 'flex', justifyContent: 'space-between' }}>
+                        <span>{cls}</span>
+                        <strong style={{ color: '#0e111a' }}>{pct}%</strong>
+                      </div>
+                    ))}
+                    <div style={{ background: '#ffffff', border: '1px solid #e4e7ec', borderRadius: '6px', padding: '6px 10px', display: 'flex', justifyContent: 'space-between' }}>
+                      <span>CV_IKI / Linearity</span>
+                      <strong style={{ color: '#0246a7' }}>
+                        {report.behaviorSignals.metrics.cognitiveProfile.ikiCv} / {Math.round((report.behaviorSignals.metrics.cognitiveProfile.linearityIndex || 0) * 100)}%
+                      </strong>
+                    </div>
+                  </div>
                 </div>
               )}
-            </div>
 
-            <p className="note-text" style={{ marginTop: '10px', marginBottom: 0 }}>
-              Note: Telemetry metrics provide empirical context for human evaluators and do not constitute an automated verdict. Advisory only, final decision is human.
-            </p>
-          </div>
+              <p className="note-text" style={{ marginTop: '10px', marginBottom: 0 }}>
+                Note: Telemetry metrics provide empirical context for human evaluators and do not constitute an automated verdict. Advisory only, final decision is human.
+              </p>
+            </div>
+          ) : (
+            <div className="report-card">
+              <h3 className="card-title" style={{fontSize: '1rem', color: '#090c1d', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                <ShieldCheck size={18} color="#00c07a" /> Verified Assessment Integrity
+              </h3>
+              <p className="summary-text" style={{ fontSize: '0.85rem', lineHeight: 1.6, margin: '0 0 16px 0' }}>
+                Your assessment session was verified with end-to-end sandbox execution and AI evaluation. This authenticated record reflects your algorithmic problem-solving trajectory.
+              </p>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', background: 'rgba(16,185,129,0.08)', borderRadius: '8px', border: '1px solid rgba(16,185,129,0.2)', color: '#10b981', fontSize: '0.85rem' }}>
+                <CheckCircle2 size={16} />
+                <span>Session #{sessionId} evaluation finalized and verified.</span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Plagiarism Detection & Code Authenticity Audit */}
         <div className="report-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
-            <h3 className="card-title" style={{ margin: 0, fontSize: '1.05rem', color: 'white' }}>
-              <Layers size={18} color="#F59E0B" /> Plagiarism & Code Authenticity Audit
+            <h3 className="card-title" style={{ margin: 0, fontSize: '1.05rem', color: '#090c1d' }}>
+              <Layers size={18} color="#f59e0b" /> Plagiarism & Code Authenticity Audit
             </h3>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>
-                Sources Scanned: <strong style={{ color: 'white' }}>{plagiarismData.sourcesChecked || 15}</strong>
+              <span style={{ fontSize: '0.75rem', color: '#646464' }}>
+                Sources Scanned: <strong style={{ color: '#090c1d' }}>{plagiarismData.sourcesChecked || 15}</strong>
               </span>
               <span 
                 style={{
@@ -547,7 +631,7 @@ export default function ReportPage() {
             Code submission was cross-referenced across <strong>Question Bank model solutions</strong>, <strong>historical cohort submissions</strong>, and <strong>canonical algorithmic pattern libraries</strong>.
           </p>
 
-          {plagiarismData.flaggedSections && plagiarismData.flaggedSections.length > 0 ? (
+          {!report.isCandidateView && plagiarismData.flaggedSections && plagiarismData.flaggedSections.length > 0 ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <h4 style={{ fontSize: '0.85rem', color: '#f59e0b', margin: '4px 0', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <AlertTriangle size={14} /> Flagged Sections for Secondary Review ({plagiarismData.flaggedSections.length})
@@ -556,15 +640,15 @@ export default function ReportPage() {
                 <div 
                   key={idx} 
                   style={{
-                    background: '#161821',
-                    border: '1px solid rgba(245, 158, 11, 0.25)',
+                    background: '#f8f9fa',
+                    border: '1px solid #e8e8e8',
                     borderLeft: '4px solid #f59e0b',
-                    borderRadius: '8px',
+                    borderRadius: '10px',
                     padding: '12px 16px'
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', flexWrap: 'wrap' }}>
-                    <span style={{ fontWeight: 600, color: '#f1f5f9', fontSize: '0.88rem' }}>
+                    <span style={{ fontWeight: 600, color: '#090c1d', fontSize: '0.88rem' }}>
                       {flag.source}
                     </span>
                     <div style={{ display: 'flex', gap: '6px' }}>
@@ -605,12 +689,12 @@ export default function ReportPage() {
           )}
         </div>
 
-        {/* Behavior Signals Section (Additive, gated behind VITE_TELEMETRY_V2 and presence of data) */}
-        {import.meta.env.VITE_TELEMETRY_V2 === 'true' && report.behaviorSignals?.metrics && (
+        {/* Behavior Signals Section (Additive, gated behind VITE_TELEMETRY_V2, presence of data, and interviewer view) */}
+        {!report.isCandidateView && import.meta.env.VITE_TELEMETRY_V2 === 'true' && report.behaviorSignals?.metrics && (
           <div className="report-card behavior-signals-card">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-              <h3 className="card-title" style={{ fontSize: '1.05rem', color: 'white', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Activity size={18} color="#06B6D4" /> Behavioral Signals (Research Telemetry v{report.behaviorSignals.analyzerVersion || 1})
+              <h3 className="card-title" style={{ fontSize: '1.05rem', color: '#090c1d', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Activity size={18} color="#0091ff" /> Behavioral Signals (Research Telemetry v{report.behaviorSignals.analyzerVersion || 1})
               </h3>
               <span className="warning-badge" style={{ margin: 0 }}>Human Review Only</span>
             </div>

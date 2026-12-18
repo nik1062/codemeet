@@ -1,719 +1,811 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { 
-  Code2, 
-  Activity, 
-  ShieldCheck, 
-  FileText, 
-  Play, 
-  Layers, 
-  Video, 
-  Edit3, 
-  Clock, 
-  Database, 
-  Cpu, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Menu, 
-  X, 
-  ArrowRight, 
-  RotateCcw,
-  Sparkles
+import {
+  Code2,
+  ShieldCheck,
+  Play,
+  Terminal,
+  Cpu,
+  Video,
+  Layers,
+  Check,
+  ArrowRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Star,
+  Sparkles,
+  Activity,
+  FileText,
+  GitBranch,
+  Users,
+  Calendar,
+  Mail,
+  Database,
+  Lock,
+  MousePointer2,
+  Quote
 } from 'lucide-react';
-import toast from 'react-hot-toast';
 import './LandingPage.css';
 
+const FEATURE_TABS = [
+  {
+    id: 'ide',
+    title: 'Real-Time CRDT IDE',
+    desc: 'Multiplayer Monaco editor synced via Yjs WebSockets with sub-20ms cursor presence and Excalidraw whiteboard.',
+    badge: 'Yjs CRDT + Monaco',
+    windowTitle: 'two_sum.py — Live Room #204',
+    code: [
+      'def two_sum(nums: list[int], target: int) -> list[int]:',
+      '    seen = {}  # O(n) hash complement',
+      '    for i, num in enumerate(nums):',
+      '        diff = target - num',
+      '        if diff in seen:',
+      '            return [seen[diff], i]',
+      '        seen[num] = i',
+      '    return []'
+    ],
+    overlayTitle: 'Live Collaboration',
+    overlayMetric: '2 active cursors · 18ms sync',
+    overlayTag: 'Synced'
+  },
+  {
+    id: 'telemetry',
+    title: 'Strict Anti-Cheat Telemetry',
+    desc: 'IEEE-inspired keystroke cadence (IKI), paste-burst detection, and tab-switch tracking with server-side AI blocking.',
+    badge: 'Assistive Signal',
+    windowTitle: 'Integrity Monitor — Interview Mode',
+    code: [
+      '[02:14] Typing cadence: 312 CPM (Organic rhythm)',
+      '[06:40] Line boundary pause: 1.8s (Normal recall)',
+      '[09:12] Paste burst detected: +28 lines (Flagged)',
+      '[09:14] Strict Mode: POST /api/ai/chat -> 403 Blocked'
+    ],
+    overlayTitle: 'Behavioral Integrity',
+    overlayMetric: '96% Organic · 1 Paste Flag',
+    overlayTag: '403 Enforced'
+  },
+  {
+    id: 'sandbox',
+    title: 'Multi-Language Execution',
+    desc: 'Run Python, Node.js, C, and C++ directly from the live room with bounded stdout, stderr, and execution timing.',
+    badge: 'Sandboxed Runner',
+    windowTitle: 'Console Output — Python 3.11',
+    code: [
+      '$ python3 two_sum.py',
+      'Test Case 1: [0, 1]  -> PASS (14ms)',
+      'Test Case 2: [1, 2]  -> PASS (11ms)',
+      'Test Case 3: [0, 2]  -> PASS (12ms)',
+      'Memory: 14.2 MB | Exit Code: 0'
+    ],
+    overlayTitle: 'Execution Engine',
+    overlayMetric: '3 / 3 Cases Passed',
+    overlayTag: '14ms avg'
+  },
+  {
+    id: 'grading',
+    title: 'Weighted AI Rubric Grading',
+    desc: 'Automated LLM evaluation scored against your custom weighted rubrics, plus plagiarism n-gram checks and PDF export.',
+    badge: 'Explainable AI',
+    windowTitle: 'Candidate Evaluation Report',
+    code: [
+      'Algorithmic Correctness (40%):  9.5 / 10',
+      'Code Clarity & Modularity (30%): 9.0 / 10',
+      'Edge Case Handling (30%):       8.8 / 10',
+      'Plagiarism Similarity:          4% (Low Risk)'
+    ],
+    overlayTitle: 'Final Weighted Score',
+    overlayMetric: '9.1 / 10 · Strong Hire',
+    overlayTag: 'PDF Ready'
+  },
+  {
+    id: 'playback',
+    title: 'DVR Keystroke & Video Replay',
+    desc: 'Scrub through every keystroke snapshot, paste event, and LiveKit video moment with timestamped interviewer notes.',
+    badge: 'Observer & DVR',
+    windowTitle: 'Session Playback — 34:10 Timeline',
+    code: [
+      '00:00  Starter stub loaded',
+      '08:45  Brute-force O(n^2) draft',
+      '19:20  Refactored to O(n) hash map',
+      '34:10  All test cases verified & submitted'
+    ],
+    overlayTitle: 'DVR Snapshot',
+    overlayMetric: 'Frame 19:20 · Hash Refactor',
+    overlayTag: 'Immutable'
+  }
+];
+
+const PILLAR_CARDS = [
+  {
+    tag: 'Live Interviewing',
+    metric: '18ms CRDT Sync',
+    title: 'Replace fragmented Zoom + Doc + IDE tabs with one live room',
+    excerpt: 'Run multiplayer Monaco editing, LiveKit HD video, Excalidraw architecture diagrams, and code execution in a single tab.',
+    author: 'Sarah Miller',
+    role: 'Lead Interviewer · Infrastructure',
+    to: '/room/demo'
+  },
+  {
+    tag: 'Assessment Integrity',
+    metric: '98% Signal Clarity',
+    title: 'Spot AI-pasted solutions without false-positive guesswork',
+    excerpt: 'Combine IKI keystroke dynamics, paste-burst timestamps, plagiarism n-grams, and keystroke DVR playback into an auditable trail.',
+    author: 'Jordan Chen',
+    role: 'Engineering Manager · Platform',
+    to: '/playback/demo'
+  },
+  {
+    tag: 'Hiring Calibration',
+    metric: 'Custom Rubrics',
+    title: 'Standardize feedback across interviewers and organizations',
+    excerpt: 'Score every session with weighted rubrics, invite read-only observers, and export clean PDF reports in one click.',
+    author: 'Arjun Mehta',
+    role: 'Staff Engineer · Hiring Committee',
+    to: '/room/demo/report'
+  }
+];
+
+const INTEGRATION_COLS = [
+  [
+    { name: 'Monaco IDE', icon: Code2 },
+    { name: 'Yjs CRDT', icon: Layers },
+    { name: 'LiveKit', icon: Video },
+    { name: 'Firebase', icon: Database }
+  ],
+  [
+    { name: 'Gemini AI', icon: Sparkles },
+    { name: 'GitHub OAuth', icon: GitBranch },
+    { name: 'Google Auth', icon: ShieldCheck },
+    { name: 'Python / C++', icon: Terminal }
+  ],
+  [
+    { name: 'Google Cal', icon: Calendar },
+    { name: 'Resend Mail', icon: Mail },
+    { name: 'Telemetry v2', icon: Activity },
+    { name: 'PDF Export', icon: FileText }
+  ],
+  [
+    { name: 'Excalidraw', icon: Cpu },
+    { name: 'Org RBAC', icon: Users },
+    { name: 'Strict Mode', icon: Lock },
+    { name: 'DVR Replay', icon: Play }
+  ]
+];
+
+const COBALT_TESTIMONIALS = [
+  {
+    pill: 'Switched from HackerRank',
+    quote: 'Having Yjs live code, Excalidraw system design, and keystroke DVR replay in one room cut our interview setup overhead in half.',
+    name: 'Priya Nair',
+    role: 'Principal Engineer, CloudCore'
+  },
+  {
+    pill: 'Strict Mode Verified',
+    quote: 'Candidates cannot bypass AI restrictions because Strict Mode is enforced server-side with 403s, not just a hidden sidebar.',
+    name: 'Daniel Brooks',
+    role: 'VP Engineering, FinStack'
+  },
+  {
+    pill: 'DVR Playback',
+    quote: 'Instead of guessing whether a candidate pasted a solution, our hiring panel scrubs the exact 19:20 keystroke timeline together.',
+    name: 'Ananya Rao',
+    role: 'Staff Backend Lead, ScaleGrid'
+  },
+  {
+    pill: 'Weighted Rubrics',
+    quote: 'Custom rubric weights and instant PDF exports made our post-interview calibration meetings 3x faster and far more objective.',
+    name: 'Marcus Vance',
+    role: 'Director of Talent Tech'
+  },
+  {
+    pill: 'Observer Role',
+    quote: 'Shadowing interviewers as a read-only observer without risking accidental code edits made onboarding new panelists effortless.',
+    name: 'Elena Rostova',
+    role: 'Engineering Manager, DataPulse'
+  }
+];
+
+const FAQS = [
+  {
+    q: 'How does Strict Interview Mode prevent AI cheating?',
+    a: 'Strict Mode is stored on the session in Firestore and enforced on the Express backend. Any request to /api/ai/chat or /api/ai/review during an Interview-mode session returns HTTP 403, and the Copilot UI is hidden.'
+  },
+  {
+    q: 'Does CodeMeet AI work if a candidate denies camera or microphone access?',
+    a: 'Yes. VideoConference gracefully falls back to Code-Only Mode with a clear status banner, so coding, whiteboard, and execution continue without freezing the room.'
+  },
+  {
+    q: 'What languages are supported in the code execution console?',
+    a: 'The sandbox currently supports Python, JavaScript / Node.js, C, and C++ with per-user rate limiting, isolated temporary directories, and output caps.'
+  },
+  {
+    q: 'Can we use Google or GitHub to sign in without creating a separate password?',
+    a: 'Yes. CodeMeet AI uses Firebase Authentication for Email/Password, Google OAuth, and GitHub OAuth, verified server-side via Firebase Admin SDK.'
+  },
+  {
+    q: 'How does keystroke DVR playback work?',
+    a: 'Code snapshots, paste-bursts, and tab-visibility events are captured with timestamps during the live session so interviewers and observers can scrub the full timeline afterward.'
+  }
+];
+
 export default function LandingPage() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState(0);
+  const [autoAdvance, setAutoAdvance] = useState(true);
+  const [progress, setProgress] = useState(0);
+  const [openFaq, setOpenFaq] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const carouselRef = useRef(null);
 
-  // Interactive Anti-Cheat Demo State
-  const [demoText, setDemoText] = useState(
-`// Paste any snippet into this candidate scratchpad to test live telemetry
-function solveTwoSum(nums, target) {
-  // Try pasting a block of code from anywhere...
-}`
-  );
-  const [demoIntegrityScore, setDemoIntegrityScore] = useState(100);
-  const [demoPasteLogs, setDemoPasteLogs] = useState([]);
-  const [demoKeystrokes, setDemoKeystrokes] = useState(74);
-
-  // SVG Pipeline Animation Refs
-  const pipelineRef = useRef(null);
-  const nodeEditorRef = useRef(null);
-  const nodeTelemetryRef = useRef(null);
-  const nodeReportRef = useRef(null);
-  const beamGlowRef = useRef(null);
-  const beamCoreRef = useRef(null);
-  const gradientRef = useRef(null);
-
-  // Pipeline Beam Animation via requestAnimationFrame
+  // Automatic seamless infinite scroll for Cobalt Testimonial Carousel
   useEffect(() => {
-    // Respect prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    const el = carouselRef.current;
+    if (!el || carouselPaused) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
-    let animFrame;
-    let startTime = performance.now();
-
-    const updatePath = () => {
-      if (!pipelineRef.current || !nodeEditorRef.current || !nodeTelemetryRef.current || !nodeReportRef.current) return;
-      const pRect = pipelineRef.current.getBoundingClientRect();
-      const n1 = nodeEditorRef.current.getBoundingClientRect();
-      const n2 = nodeTelemetryRef.current.getBoundingClientRect();
-      const n3 = nodeReportRef.current.getBoundingClientRect();
-
-      const x1 = n1.left + n1.width / 2 - pRect.left;
-      const y1 = n1.top + n1.height / 2 - pRect.top;
-      const x2 = n2.left + n2.width / 2 - pRect.left;
-      const y2 = n2.top + n2.height / 2 - pRect.top;
-      const x3 = n3.left + n3.width / 2 - pRect.left;
-      const y3 = n3.top + n3.height / 2 - pRect.top;
-
-      const pathData = `M ${x1},${y1} L ${x2},${y2} L ${x3},${y3}`;
-      if (beamGlowRef.current) beamGlowRef.current.setAttribute('d', pathData);
-      if (beamCoreRef.current) beamCoreRef.current.setAttribute('d', pathData);
-    };
-
-    updatePath();
-    window.addEventListener('resize', updatePath);
-
-    const animateBeam = (now) => {
-      const elapsed = (now - startTime) % 2400; // 2.4s cycle
-      const progress = elapsed / 2400; // 0 to 1
-
-      if (gradientRef.current) {
-        const center = progress * 100;
-        gradientRef.current.setAttribute('x1', `${Math.max(0, center - 15)}%`);
-        gradientRef.current.setAttribute('x2', `${Math.min(100, center + 15)}%`);
+    let rafId;
+    const step = () => {
+      if (el.scrollWidth > el.clientWidth) {
+        el.scrollLeft += 0.7;
+        const half = el.scrollWidth / 2;
+        if (el.scrollLeft >= half) {
+          el.scrollLeft -= half;
+        }
       }
-
-      // Highlight active node depending on beam position
-      if (progress < 0.33) {
-        nodeEditorRef.current?.classList.add('active');
-        nodeTelemetryRef.current?.classList.remove('active');
-        nodeReportRef.current?.classList.remove('active');
-      } else if (progress < 0.66) {
-        nodeEditorRef.current?.classList.remove('active');
-        nodeTelemetryRef.current?.classList.add('active');
-        nodeReportRef.current?.classList.remove('active');
-      } else {
-        nodeEditorRef.current?.classList.remove('active');
-        nodeTelemetryRef.current?.classList.remove('active');
-        nodeReportRef.current?.classList.add('active');
-      }
-
-      animFrame = requestAnimationFrame(animateBeam);
+      rafId = requestAnimationFrame(step);
     };
 
-    animFrame = requestAnimationFrame(animateBeam);
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [carouselPaused]);
 
-    return () => {
-      window.removeEventListener('resize', updatePath);
-      cancelAnimationFrame(animFrame);
-    };
-  }, []);
-
-  // Handle Demo Paste
-  const handleDemoPaste = (e) => {
-    const pastedText = e.clipboardData ? e.clipboardData.getData('text') : '';
-    const charCount = pastedText.length;
-    const lines = pastedText.split('\n').length;
-
-    if (charCount > 5) {
-      const penalty = Math.min(35, Math.max(10, Math.round(charCount / 4)));
-      setDemoIntegrityScore(prev => Math.max(25, prev - penalty));
-      
-      const newLog = {
-        id: Date.now(),
-        chars: charCount,
-        lines,
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-      };
-      setDemoPasteLogs(prev => [newLog, ...prev.slice(0, 4)]);
-      toast.error(`Paste detected: ${charCount} chars (+${lines} lines). Integrity score updated.`);
+  // OneSuite-style 5000ms auto-advancing FeatureTabs via requestAnimationFrame
+  useEffect(() => {
+    if (!autoAdvance) {
+      setProgress(1);
+      return;
     }
+
+    let rafId;
+    const duration = 5000;
+    const start = performance.now();
+
+    const tick = (now) => {
+      const elapsed = now - start;
+      const pct = Math.min(elapsed / duration, 1);
+      setProgress(pct);
+      if (pct >= 1) {
+        setActiveTab((prev) => (prev + 1) % FEATURE_TABS.length);
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [activeTab, autoAdvance]);
+
+  const handleTabSelect = (index) => {
+    setAutoAdvance(false);
+    setActiveTab(index);
+    setProgress(1);
   };
 
-  const resetDemo = () => {
-    setDemoIntegrityScore(100);
-    setDemoPasteLogs([]);
-    setDemoKeystrokes(74);
-    setDemoText(
-`// Paste any snippet into this candidate scratchpad to test live telemetry
-function solveTwoSum(nums, target) {
-  // Try pasting a block of code from anywhere...
-}`
-    );
-    toast.success('Anti-cheat demo sandbox reset to 100%');
+  const scrollCarousel = (dir) => {
+    if (!carouselRef.current) return;
+    carouselRef.current.scrollBy({ left: dir * 340, behavior: 'smooth' });
   };
 
   return (
-    <div className="landing-wrapper">
-      {/* ========================================================
-          1. NAVBAR
-      ======================================================== */}
-      <header className="landing-nav" role="banner">
-        <Link to="/" className="nav-brand-group" aria-label="CodeMeet AI Home">
-          <div className="brand-badge">
-            <Code2 size={18} />
-          </div>
-          <span>CodeMeet AI</span>
+    <div className="os-landing">
+      {/* 1. Top Cobalt Announcement Bar */}
+      <div className="os-announcement">
+        <span className="os-new-pill">New</span>
+        <span>Firebase Auth (Google + GitHub) &amp; Keystroke DVR v2 are live.</span>
+        <Link to="/room/demo">
+          Explore Live Room <ArrowRight size={13} />
         </Link>
+      </div>
 
-        <nav className="nav-links-desktop" aria-label="Primary Navigation">
-          <a href="#preview" className="nav-link-item">Live Room</a>
-          <a href="#problems" className="nav-link-item">Why CodeMeet</a>
-          <a href="#features" className="nav-link-item">Features</a>
-          <a href="#demo" className="nav-link-item">Anti-Cheat Demo</a>
-          <a href="#how-it-works" className="nav-link-item">How It Works</a>
-          <a href="#tech" className="nav-link-item">Architecture</a>
-        </nav>
+      {/* 2. Sticky Navbar */}
+      <header className="os-nav">
+        <div className="os-nav-inner">
+          <Link to="/" className="os-brand">
+            <span className="os-brand-mark">
+              <Code2 size={18} />
+            </span>
+            <span>CodeMeet AI</span>
+          </Link>
 
-        <div className="nav-actions-group">
-          <Link to="/login" className="nav-pill-login">Sign In</Link>
-          <Link to="/signup" className="nav-pill-signup">Get Started</Link>
+          <nav className="os-nav-links" aria-label="Main navigation">
+            <a href="#features" className="os-nav-link">Features</a>
+            <a href="#pillars" className="os-nav-link">Workflows</a>
+            <a href="#integrations" className="os-nav-link">Integrations</a>
+            <a href="#testimonials" className="os-nav-link">Reviews</a>
+            <a href="#faq" className="os-nav-link">FAQ</a>
+          </nav>
+
+          <div className="os-nav-actions">
+            <Link to="/login" className="os-btn-outline">Login</Link>
+            <Link to="/signup" className="os-btn-primary">Start free</Link>
+          </div>
         </div>
-
-        <button 
-          className="mobile-hamburger-btn" 
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
-          aria-expanded={mobileMenuOpen}
-        >
-          {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
       </header>
 
-      {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="mobile-nav-drawer" role="navigation" aria-label="Mobile Navigation">
-          <a href="#preview" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Live Room</a>
-          <a href="#problems" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Why CodeMeet</a>
-          <a href="#features" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Features</a>
-          <a href="#demo" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Anti-Cheat Demo</a>
-          <a href="#how-it-works" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>How It Works</a>
-          <a href="#tech" className="nav-link-item" onClick={() => setMobileMenuOpen(false)}>Architecture</a>
-          <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
-            <Link to="/login" className="nav-pill-login" style={{ flex: 1, textAlign: 'center' }}>Sign In</Link>
-            <Link to="/signup" className="nav-pill-signup" style={{ flex: 1, textAlign: 'center' }}>Get Started</Link>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================
-          2. HERO SECTION
-      ======================================================== */}
-      <section className="hero-section" id="hero">
-        <div className="hero-ambient-grid" aria-hidden="true" />
-        <div className="hero-gradient-arc" aria-hidden="true" />
-
-        <div className="hero-pill-badge">
-          <Sparkles size={14} color="#6366F1" />
-          <span>Real-Time Concurrency + Passive Behavioral Telemetry</span>
-        </div>
-
-        <h1 className="hero-headline">
-          Interviews you can <span>actually trust</span>
-        </h1>
-
-        <p className="hero-subtext">
-          Enterprise technical assessment environment pairing sub-50ms CRDT code synchronization and LiveKit WebRTC video with deterministic keystroke DVR replay and automated AI rubric evaluation.
-        </p>
-
-        <div className="hero-cta-group">
-          <Link to="/sessions/create" className="btn-hero-primary">
-            Create a Session
-            <ArrowRight size={16} />
-          </Link>
-          <Link to="/room/demo" className="btn-hero-secondary">
-            <Play size={15} />
-            View Demo Room
-          </Link>
-        </div>
-
-        {/* Animated Pipeline (Editor → Telemetry → Report) */}
-        <div className="pipeline-container" ref={pipelineRef} aria-label="Assessment Pipeline Architecture">
-          <svg className="pipeline-svg-canvas" aria-hidden="true">
-            <defs>
-              <linearGradient id="beam-gradient" gradientUnits="userSpaceOnUse" ref={gradientRef}>
-                <stop offset="0%" stopColor="#6366F1" stopOpacity="0" />
-                <stop offset="50%" stopColor="#06B6D4" stopOpacity="1" />
-                <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
-              </linearGradient>
-              <filter id="beam-glow">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-            <path ref={beamGlowRef} stroke="url(#beam-gradient)" strokeWidth="3" filter="url(#beam-glow)" fill="none" opacity="0.8" />
-            <path ref={beamCoreRef} stroke="#FFFFFF" strokeWidth="1" fill="none" opacity="0.9" />
-          </svg>
-
-          <div className="pipeline-node" ref={nodeEditorRef}>
-            <div className="pipeline-node-icon">
-              <Code2 size={22} color="#6366F1" />
-            </div>
-            <span className="pipeline-node-label">CRDT Editor</span>
-          </div>
-
-          <div className="pipeline-node" ref={nodeTelemetryRef}>
-            <div className="pipeline-node-icon">
-              <Activity size={22} color="#06B6D4" />
-            </div>
-            <span className="pipeline-node-label">Telemetry Sentinel</span>
-          </div>
-
-          <div className="pipeline-node" ref={nodeReportRef}>
-            <div className="pipeline-node-icon">
-              <ShieldCheck size={22} color="#10B981" />
-            </div>
-            <span className="pipeline-node-label">Integrity Report</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          3. PRODUCT PREVIEW (LIVE ROOM MOCK)
-      ======================================================== */}
-      <section className="preview-section" id="preview">
-        <div className="preview-browser-frame">
-          {/* Header Toolbar */}
-          <div className="preview-top-toolbar">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{ display: 'flex', gap: '6px' }}>
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#ef4444' }} />
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#f59e0b' }} />
-                <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981' }} />
+      {/* 3. Hero Section */}
+      <section className="os-hero">
+        <div className="os-container">
+          <div className="os-hero-grid">
+            <div>
+              <div className="os-chip-wrap">
+                <svg className="os-chip-runner" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true">
+                  <rect x="1" y="1" width="318" height="32" rx="16" pathLength="100" />
+                </svg>
+                <Sparkles size={14} color="#0246a7" />
+                <span>One platform for live coding, video &amp; integrity — CodeMeet AI</span>
               </div>
-              <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#f1f5f9' }}>
-                Session #204 — SDE-2 Algorithms
-              </span>
-              <span style={{ fontSize: '0.7rem', color: '#10b981', background: 'rgba(16,185,129,0.12)', padding: '2px 8px', borderRadius: '4px', fontWeight: 600 }}>
-                Interview Mode
-              </span>
-            </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <span style={{ fontSize: '0.78rem', color: '#94a3b8', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <Clock size={14} color="#6366f1" /> 42:15 remaining
-              </span>
-              <span style={{ fontSize: '0.72rem', color: '#06b6d4', background: 'rgba(6,182,212,0.1)', padding: '3px 8px', borderRadius: '4px', fontWeight: 600 }}>
-                ● Connected (WS)
-              </span>
-            </div>
-          </div>
+              <h1 className="os-hero-h1">
+                Turn live interviews into clear hiring signals, in one room.
+              </h1>
 
-          {/* Studio Body */}
-          <div className="preview-studio-body">
-            {/* Left Dock: Video & Telemetry */}
-            <div className="preview-left-dock">
-              {/* Interviewer Tile */}
-              <div className="preview-video-tile">
-                <span style={{ fontSize: '0.72rem', color: '#f8fafc', fontWeight: 600 }}>Sarah (Lead Interviewer)</span>
-                <span style={{ position: 'absolute', bottom: '6px', left: '6px', fontSize: '0.62rem', background: 'rgba(99,102,241,0.2)', color: '#6366f1', padding: '1px 5px', borderRadius: '3px', fontWeight: 700 }}>
-                  Host
+              <p className="os-hero-sub">
+                Multiplayer Monaco IDE, LiveKit WebRTC video, sandboxed execution, behavioral
+                telemetry, and weighted AI rubric grading — built for engineering teams.
+              </p>
+
+              <div className="os-rating-row">
+                <span>Built for Engineering Teams</span>
+                <span className="os-stars" aria-label="5 out of 5 stars">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star key={n} size={14} fill="#f97316" />
+                  ))}
                 </span>
+                <span style={{ color: '#606473' }}>· Pre-Viva Verified</span>
               </div>
 
-              {/* Candidate Tile */}
-              <div className="preview-video-tile">
-                <span style={{ fontSize: '0.72rem', color: '#f8fafc', fontWeight: 600 }}>Alex (Candidate)</span>
-                <span style={{ position: 'absolute', bottom: '6px', left: '6px', fontSize: '0.62rem', background: 'rgba(16,185,129,0.2)', color: '#10b981', padding: '1px 5px', borderRadius: '3px', fontWeight: 700 }}>
-                  Coder
+              <div className="os-hero-ctas">
+                <Link to="/signup" className="os-btn-primary">
+                  Create Free Workspace <ArrowRight size={15} />
+                </Link>
+                <Link to="/room/demo" className="os-btn-outline">
+                  <Play size={14} /> Try Live Demo Room
+                </Link>
+              </div>
+
+              <div className="os-trust-checks">
+                <span className="os-trust-item"><Check size={14} /> Real-time Yjs sync</span>
+                <span className="os-trust-item"><Check size={14} /> Strict Mode 403 guard</span>
+                <span className="os-trust-item"><Check size={14} /> Google &amp; GitHub OAuth</span>
+              </div>
+            </div>
+
+            {/* Right Interactive Tilted Showcase Card */}
+            <div className="os-hero-showcase">
+              <div className="os-hero-tour-copy">
+                <span className="os-tour-pill">
+                  <Play size={11} fill="#ffffff" /> Product tour
                 </span>
+                <h2 className="os-hero-tour-title">
+                  Every signal, screen by screen
+                </h2>
+                <Link to="/playback/demo" className="os-btn-outline" style={{ padding: '8px 14px', fontSize: '13px' }}>
+                  Watch DVR Replay
+                </Link>
               </div>
 
-              {/* Telemetry Indicator */}
-              <div style={{ background: '#111422', borderRadius: '8px', padding: '10px 12px', border: '1px solid rgba(255,255,255,0.06)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Cadence</span>
-                  <span style={{ fontSize: '0.72rem', color: '#10b981', fontWeight: 600 }}>310 CPM</span>
+              <div className="os-hero-stack-cards" aria-hidden="true">
+                <div className="os-tilted-card os-tilted-card--back">
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '11px', color: '#606473' }}>
+                    <span>Telemetry Analyzer</span>
+                    <span style={{ color: '#059669', fontWeight: 700 }}>98% Organic</span>
+                  </div>
+                  <div style={{ height: '6px', borderRadius: '999px', background: '#eff4f9', overflow: 'hidden', marginBottom: '8px' }}>
+                    <div style={{ width: '88%', height: '100%', background: '#0246a7', borderRadius: '999px' }} />
+                  </div>
+                  <div style={{ fontSize: '11px', color: '#4b5060', fontFamily: 'monospace' }}>
+                    IKI: 142ms · Paste Bursts: 0
+                  </div>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.7rem', color: '#94a3b8' }}>Integrity Score</span>
-                  <span style={{ fontSize: '0.75rem', color: '#6366f1', fontWeight: 700 }}>96%</span>
+
+                <div className="os-tilted-card os-tilted-card--front">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+                    <span style={{ fontSize: '11.5px', fontWeight: 600, fontFamily: 'monospace', color: '#0e111a' }}>
+                      two_sum.py
+                    </span>
+                    <span style={{ fontSize: '10.5px', fontWeight: 700, color: '#0246a7', background: '#e3ecf8', padding: '2px 8px', borderRadius: '999px' }}>
+                      Live Sync
+                    </span>
+                  </div>
+                  <pre style={{ margin: 0, fontSize: '11px', lineHeight: 1.5, color: '#0e111a', background: '#f8fafc', padding: '10px', borderRadius: '6px', border: '1px solid #e4e7ec', overflow: 'hidden' }}>
+{`def two_sum(nums, target):
+  seen = {}
+  for i, n in enumerate(nums):
+    if target - n in seen:
+      return [seen[target - n], i]
+    seen[n] = i`}
+                  </pre>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
 
-            {/* Main Editor View */}
-            <div className="preview-editor-view">
-              <div className="preview-editor-header">
-                <span>solution.py</span>
-                <span>Python 3.10 • UTF-8</span>
-              </div>
-
-              <pre className="preview-code-content">
-{`def two_sum(nums: list[int], target: int) -> list[int]:
-    hashmap = {} # O(1) average lookup
-    for i, num in enumerate(nums):
-        complement = target - num
-        if complement in hashmap:
-            return [hashmap[complement], i]
-        hashmap[num] = i
-    return []
-
-# Unit test execution
-print(two_sum([2, 7, 11, 15], 9)) # Expected: [0, 1]`}
-              </pre>
-
-              <div className="preview-terminal-dock">
-                <span style={{ color: '#10b981', fontWeight: 600 }}>[Sandbox stdout]</span> Execution successful. Tests passed: 3/3 (12ms)
-              </div>
+      {/* 4. Migration Tint Band */}
+      <section className="os-tint-band">
+        <div className="os-container">
+          <div className="os-tint-inner">
+            <h2 className="os-tint-title">
+              Switching from HackerRank, Codility, Zoom or Google Docs?
+            </h2>
+            <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <Link to="/room/demo" className="os-btn-primary">
+                Launch Demo Room <ArrowRight size={15} />
+              </Link>
+              <Link to="/sessions/create" className="os-btn-outline">
+                Schedule Interview
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          4. PROBLEM SECTION (3 CARDS)
-      ======================================================== */}
-      <section className="problem-section" id="problems">
-        <div className="section-title-wrap">
-          <div className="section-eyebrow">The Hiring Dilemma</div>
-          <h2 className="section-heading-h2">Why technical recruitment is broken</h2>
-          <p className="section-sub-desc">
-            Post-ChatGPT technical evaluation requires authentic cognitive visibility, not static pass/fail quizzes.
-          </p>
-        </div>
-
-        <div className="problem-cards-grid">
-          <div className="problem-card">
-            <div className="problem-icon-wrap">
-              <Layers size={22} />
-            </div>
-            <h3>Tool Fragmentation</h3>
-            <p>
-              Interviewers juggle Zoom for video, CoderPad for code, Miro for whiteboarding, and spreadsheets for scoring. Context switching introduces fatigue and fragmented assessment records.
+      {/* 5. Interactive Feature Tabs (OneSuite Auto-Advance + Crossfade + FX Cursor) */}
+      <section id="features" className="os-section-light">
+        <div className="os-container">
+          <div className="os-section-head">
+            <h2 className="os-h2">Everything an engineering interview needs, in sync</h2>
+            <p className="os-h2-sub">
+              Click any module below to inspect how CodeMeet AI unifies live coding, execution,
+              anti-cheat telemetry, and rubric grading.
             </p>
           </div>
 
-          <div className="problem-card">
-            <div className="problem-icon-wrap">
-              <AlertTriangle size={22} />
+          <div className="os-feature-tabs-grid">
+            <div className="os-tab-list" role="tablist" aria-label="Platform capabilities">
+              {FEATURE_TABS.map((tab, idx) => {
+                const isActive = idx === activeTab;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleTabSelect(idx)}
+                    className={`os-tab-btn ${isActive ? 'is-active' : ''}`}
+                  >
+                    {isActive && (
+                      <span
+                        className="os-tab-progress"
+                        style={{ transform: `scaleX(${progress})` }}
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className="os-tab-content">
+                      <h3 className="os-tab-title">{tab.title}</h3>
+                      <p className="os-tab-desc">{tab.desc}</p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-            <h3>AI-Assisted Malpractice</h3>
-            <p>
-              Candidates can prompt LLMs on secondary screens and paste full working solutions in seconds. Traditional platforms only evaluate static code outcomes, missing unauthorized generation.
-            </p>
-          </div>
 
-          <div className="problem-card">
-            <div className="problem-icon-wrap">
-              <FileText size={22} />
+            <div className="os-tab-stage">
+              {FEATURE_TABS.map((tab, idx) => {
+                const isActive = idx === activeTab;
+                return (
+                  <div
+                    key={tab.id}
+                    role="tabpanel"
+                    className={`os-tab-panel ${isActive ? 'is-active' : ''}`}
+                    aria-hidden={!isActive}
+                  >
+                    <div className="os-app-window" data-a="card" style={{ '--d': '0.05s' }}>
+                      <div className="os-app-window-bar">
+                        <span style={{ fontWeight: 600, color: '#0e111a' }}>{tab.windowTitle}</span>
+                        <span style={{ background: '#e3ecf8', color: '#0246a7', fontWeight: 700, fontSize: '11px', padding: '2px 8px', borderRadius: '999px' }}>
+                          {tab.badge}
+                        </span>
+                      </div>
+                      <div style={{ padding: '20px', fontFamily: 'monospace', fontSize: '13px', lineHeight: 1.7, color: '#0e111a', background: '#ffffff' }}>
+                        {tab.code.map((line, i) => (
+                          <div
+                            key={line}
+                            data-a="line"
+                            style={{ '--d': `${0.08 + i * 0.05}s`, padding: '2px 6px', borderRadius: '4px', background: i % 2 === 1 ? '#f8fafc' : 'transparent' }}
+                          >
+                            <span style={{ color: '#94a3b8', marginRight: '14px', userSelect: 'none' }}>
+                              {String(i + 1).padStart(2, '0')}
+                            </span>
+                            <span>{line}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="os-floating-overlay" data-a="overlay" style={{ '--d': '0.18s' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '12px', fontWeight: 700, color: '#0e111a' }}>
+                          {tab.overlayTitle}
+                        </span>
+                        <span className="os-fx-cursor" style={{ color: '#0246a7', display: 'inline-flex' }}>
+                          <MousePointer2 size={15} />
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '13px', color: '#4b5060', marginBottom: '8px' }}>
+                        {tab.overlayMetric}
+                      </div>
+                      <span style={{ display: 'inline-block', fontSize: '11px', fontWeight: 700, color: '#0246a7', background: '#e3ecf8', padding: '3px 9px', borderRadius: '999px' }}>
+                        {tab.overlayTag}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <h3>Subjective & Unauditable</h3>
-            <p>
-              Manual scorecards vary wildly across interviewers due to personal bias and interviewer fatigue. Once an interview ends, hiring committees lack any granular record of how code actually formulated.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          5. FEATURE BENTO GRID (6 CARDS)
-      ======================================================== */}
-      <section className="bento-section" id="features">
-        <div className="section-title-wrap">
-          <div className="section-eyebrow">Enterprise Core</div>
-          <h2 className="section-heading-h2">Engineered from first principles</h2>
-          <p className="section-sub-desc">
-            Every layer of CodeMeet AI was constructed to guarantee concurrency, security, and objective assessment.
-          </p>
-        </div>
-
-        <div className="bento-grid">
-          {/* Card 1 */}
-          <div className="bento-card">
-            <div className="bento-icon-badge">
-              <Code2 size={22} />
-            </div>
-            <h3>Real-Time CRDT Sync</h3>
-            <p>
-              Monaco Editor bound to Yjs Conflict-free Replicated Data Types. Every character operation carries Lamport timestamps, mathematically guaranteeing convergence with sub-50ms latency.
-            </p>
-          </div>
-
-          {/* Card 2 */}
-          <div className="bento-card">
-            <div className="bento-icon-badge">
-              <Video size={22} />
-            </div>
-            <h3>LiveKit WebRTC Video</h3>
-            <p>
-              Native multi-track video and audio calling powered by LiveKit Selective Forwarding Units (SFU). Keeps client upload bandwidth flat regardless of room participant count.
-            </p>
-          </div>
-
-          {/* Card 3 */}
-          <div className="bento-card">
-            <div className="bento-icon-badge">
-              <Edit3 size={22} />
-            </div>
-            <h3>System Design Whiteboard</h3>
-            <p>
-              Synchronized vector diagramming canvas via Excalidraw. Sketch distributed microservices, database schemas, and load-balancer topologies alongside the code editor.
-            </p>
-          </div>
-
-          {/* Card 4 */}
-          <div className="bento-card">
-            <div className="bento-icon-badge">
-              <Activity size={22} />
-            </div>
-            <h3>Anti-Cheat Telemetry</h3>
-            <p>
-              Passive interaction analysis (Kundu et al., IEEE IJCB 2024). Monitors typing cadence velocity anomalies (&gt;800 CPM), paste payload bursts, and window blur switches with zero invasive spyware.
-            </p>
-          </div>
-
-          {/* Card 5 */}
-          <div className="bento-card">
-            <div className="bento-icon-badge">
-              <Clock size={22} />
-            </div>
-            <h3>Keystroke DVR Replay</h3>
-            <p>
-              Character delta time-travel engine. Compresses a 1-hour interview into ~80 KB of JSON deltas, allowing timeline scrubbing at 0.5x to 5x synchronized with candidate video.
-            </p>
-          </div>
-
-          {/* Card 6 */}
-          <div className="bento-card">
-            <div className="bento-icon-badge">
-              <ShieldCheck size={22} />
-            </div>
-            <h3>AI Rubrics & Plagiarism</h3>
-            <p>
-              Automated evaluation against custom weighted interviewer rubrics (Correctness, Modularity, Big-O) alongside 3-line structural sliding window plagiarism scanning.
-            </p>
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          6. INTERACTIVE ANTI-CHEAT DEMO
-      ======================================================== */}
-      <section className="anticheat-demo-section" id="demo">
-        <div className="section-title-wrap">
-          <div className="section-eyebrow">Interactive Telemetry Sandbox</div>
-          <h2 className="section-heading-h2">Test the anti-cheat engine live</h2>
-          <p className="section-sub-desc">
-            Copy code from another tab and paste it into the sandbox below. Watch the passive sentinel detect the payload and adjust the integrity score in real time.
-          </p>
+      {/* 6. 3-Column Pillar / Story Cards */}
+      <section id="pillars" className="os-section-muted">
+        <div className="os-container">
+          <div className="os-section-head">
+            <h2 className="os-h2">Built for interviewers, candidates &amp; hiring teams</h2>
+            <p className="os-h2-sub">
+              Every core workflow runs end-to-end against your live backend and Firestore workspace.
+            </p>
+          </div>
+
+          <div className="os-stories-grid">
+            {PILLAR_CARDS.map((card) => (
+              <article key={card.title} className="os-story-card">
+                <div>
+                  <div className="os-story-thumb">
+                    <span style={{ fontSize: '12px', fontWeight: 700, color: '#0246a7', background: '#ffffff', padding: '4px 10px', borderRadius: '999px', border: '1px solid #d7e3f4' }}>
+                      {card.tag}
+                    </span>
+                    <span style={{ fontSize: '14px', fontWeight: 700, color: '#0e111a', fontFamily: 'monospace' }}>
+                      {card.metric}
+                    </span>
+                  </div>
+                  <h3 style={{ fontSize: '18px', fontWeight: 600, lineHeight: 1.35, color: '#0e111a', margin: '18px 0 10px' }}>
+                    {card.title}
+                  </h3>
+                  <p style={{ fontSize: '14px', lineHeight: 1.55, color: '#606473', margin: 0 }}>
+                    {card.excerpt}
+                  </p>
+                </div>
+
+                <div>
+                  <div style={{ fontSize: '13px', color: '#0e111a', fontWeight: 600, marginBottom: '12px' }}>
+                    {card.author}{' '}
+                    <span style={{ color: '#606473', fontWeight: 400 }}>· {card.role}</span>
+                  </div>
+                  <Link
+                    to={card.to}
+                    style={{ color: '#0246a7', fontWeight: 600, fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  >
+                    Open interactive view <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
+      </section>
 
-        <div className="demo-sandbox-card">
-          {/* Metrics bar */}
-          <div className="demo-metrics-bar">
-            <div className="demo-metric-box">
-              <div className="demo-metric-title">Integrity Score</div>
-              <div className="demo-metric-value" style={{ color: demoIntegrityScore >= 80 ? '#10b981' : demoIntegrityScore >= 60 ? '#f59e0b' : '#ef4444' }}>
-                {demoIntegrityScore}%
-              </div>
-            </div>
-
-            <div className="demo-metric-box">
-              <div className="demo-metric-title">Paste Events Flagged</div>
-              <div className="demo-metric-value" style={{ color: demoPasteLogs.length > 0 ? '#f59e0b' : '#10b981' }}>
-                {demoPasteLogs.length} Events
-              </div>
-            </div>
-
-            <div className="demo-metric-box">
-              <div className="demo-metric-title">Interaction Keystrokes</div>
-              <div className="demo-metric-value" style={{ color: '#06b6d4' }}>
-                {demoKeystrokes} Keys
+      {/* 7. Integrations 4-Column Vertical Marquee */}
+      <section id="integrations" className="os-section-light">
+        <div className="os-container">
+          <div className="os-integrations-grid">
+            <div>
+              <h2 className="os-h2" style={{ textAlign: 'left' }}>
+                Connects with your engineering stack, out of the box
+              </h2>
+              <p className="os-h2-sub" style={{ textAlign: 'left', marginBottom: '24px' }}>
+                Firebase Auth (Google &amp; GitHub), Yjs CRDT, LiveKit WebRTC, Gemini AI, Google
+                Calendar, and multi-language execution wired into one workspace.
+              </p>
+              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+                <Link to="/signup" className="os-btn-primary">Get started free</Link>
+                <Link to="/questions" className="os-btn-outline">Browse Question Bank</Link>
               </div>
             </div>
-          </div>
 
-          {/* Live Alert Banner */}
-          {demoPasteLogs.length > 0 ? (
-            <div className="demo-alert-banner warning">
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <AlertTriangle size={15} />
-                <span><strong>Assistive Flag:</strong> Paste detected: {demoPasteLogs[0].chars} chars (+{demoPasteLogs[0].lines} lines) at {demoPasteLogs[0].time}</span>
-              </span>
-              <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Telemetry V2</span>
+            <div className="os-marquee-viewport" aria-label="Integrated technologies">
+              {INTEGRATION_COLS.map((col, colIdx) => {
+                const trackClass = colIdx % 2 === 0 ? 'os-marquee-track-up' : 'os-marquee-track-down';
+                const doubled = [...col, ...col];
+                return (
+                  <div key={colIdx} className="os-marquee-col">
+                    <div className={trackClass}>
+                      {doubled.map((item, i) => {
+                        const Icon = item.icon;
+                        return (
+                          <div key={`${item.name}-${i}`} className="os-app-tile">
+                            <span style={{ width: '36px', height: '36px', borderRadius: '8px', background: '#eff4f9', color: '#0246a7', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                              <Icon size={18} />
+                            </span>
+                            <span style={{ fontSize: '12px', fontWeight: 600, color: '#0e111a' }}>
+                              {item.name}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          ) : (
-            <div className="demo-alert-banner clean">
-              <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <CheckCircle2 size={15} />
-                <span>Normal typing cadence active. No unauthorized burst injections detected.</span>
-              </span>
-              <span style={{ fontSize: '0.72rem', textTransform: 'uppercase', fontWeight: 700 }}>Clean Signal</span>
+          </div>
+        </div>
+      </section>
+
+      {/* 8. Cobalt Testimonial Carousel */}
+      <section id="testimonials" className="os-section-muted">
+        <div className="os-container">
+          <div className="os-carousel-head">
+            <div>
+              <h2 className="os-h2" style={{ textAlign: 'left', marginBottom: '6px' }}>
+                Teams &amp; reviewers like yours
+              </h2>
+              <p className="os-h2-sub" style={{ textAlign: 'left' }}>
+                Designed for high-integrity technical hiring and final-year engineering demos.
+              </p>
             </div>
-          )}
-
-          {/* Textarea */}
-          <div className="demo-textarea-container">
-            <textarea
-              className="demo-code-textarea"
-              value={demoText}
-              onChange={(e) => {
-                setDemoText(e.target.value);
-                setDemoKeystrokes(k => k + 1);
-              }}
-              onPaste={handleDemoPaste}
-              spellCheck="false"
-              aria-label="Interactive Candidate Code Scratchpad"
-            />
+            <div className="os-carousel-controls">
+              <button
+                type="button"
+                className="os-circle-btn"
+                onClick={() => scrollCarousel(-1)}
+                aria-label="Previous testimonial"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                className="os-circle-btn"
+                onClick={() => scrollCarousel(1)}
+                aria-label="Next testimonial"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-            <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-              *Assistive Telemetry Signal — Does not constitute an automated final verdict.
-            </span>
-            <button 
-              onClick={resetDemo} 
-              style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', padding: '6px 14px', borderRadius: '6px', fontSize: '0.78rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-            >
-              <RotateCcw size={13} /> Reset Sandbox
-            </button>
+          <div
+            ref={carouselRef}
+            className="os-carousel-track"
+            onMouseEnter={() => setCarouselPaused(true)}
+            onMouseLeave={() => setCarouselPaused(false)}
+          >
+            {[...COBALT_TESTIMONIALS, ...COBALT_TESTIMONIALS].map((item, idx) => (
+              <figure
+                key={`${item.name}-${idx}`}
+                className="os-cobalt-card"
+                style={{ margin: 0 }}
+                aria-hidden={idx >= COBALT_TESTIMONIALS.length}
+              >
+                <div>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '18px' }}>
+                    <Quote size={20} style={{ opacity: 0.75 }} />
+                    <span className="os-cobalt-pill">{item.pill}</span>
+                  </div>
+                  <blockquote style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.6, color: '#ffffff' }}>
+                    “{item.quote}”
+                  </blockquote>
+                </div>
+
+                <figcaption style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '20px', paddingTop: '14px', borderTop: '1px solid rgba(255,255,255,0.18)' }}>
+                  <span style={{ width: '34px', height: '34px', borderRadius: '999px', background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '12px' }}>
+                    {item.name.split(' ').map((n) => n[0]).join('')}
+                  </span>
+                  <div>
+                    <div style={{ fontSize: '13.5px', fontWeight: 600 }}>{item.name}</div>
+                    <div style={{ fontSize: '12px', opacity: 0.8 }}>{item.role}</div>
+                  </div>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          7. HOW IT WORKS (4 STEPS)
-      ======================================================== */}
-      <section className="how-section" id="how-it-works">
-        <div className="section-title-wrap">
-          <div className="section-eyebrow">Interview Lifecycle</div>
-          <h2 className="section-heading-h2">From schedule to scorecard in 4 steps</h2>
-          <p className="section-sub-desc">
-            A frictionless single-page flow designed for high-velocity engineering recruitment.
+      {/* 9. Smooth CSS Grid FAQ Accordion */}
+      <section id="faq" className="os-section-light">
+        <div className="os-container">
+          <div className="os-section-head">
+            <h2 className="os-h2">Frequently asked questions</h2>
+            <p className="os-h2-sub">
+              Clear answers on Strict Mode, sandbox execution, Firebase Auth, and DVR playback.
+            </p>
+          </div>
+
+          <div className="os-faq-list">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div key={item.q} className={`os-faq-item ${isOpen ? 'is-open' : ''}`}>
+                  <button
+                    type="button"
+                    className="os-faq-trigger"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown size={18} className="os-faq-chevron" />
+                  </button>
+                  <div className="os-faq-body-wrap">
+                    <div className="os-faq-body-inner">
+                      <p>{item.a}</p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Final CTA Band */}
+      <section className="os-section-muted" style={{ padding: '64px 0', textAlign: 'center' }}>
+        <div className="os-container">
+          <h2 className="os-h2">Ready to run higher-signal technical interviews?</h2>
+          <p className="os-h2-sub" style={{ margin: '0 auto 24px', maxWidth: '540px' }}>
+            Sign in with Google, GitHub, or Email and launch a live room in seconds.
           </p>
-        </div>
-
-        <div className="how-steps-row">
-          <div className="how-step-card">
-            <div className="step-num-badge">01</div>
-            <h3>Create Session</h3>
-            <p>Select role templates (DSA, Frontend, Backend) and configure weighted evaluation rubrics in seconds.</p>
-          </div>
-
-          <div className="how-step-card">
-            <div className="step-num-badge">02</div>
-            <h3>Zero-Install Join</h3>
-            <p>Candidate and interviewers join via browser link with dual-token authentication and LiveKit WebRTC video.</p>
-          </div>
-
-          <div className="how-step-card">
-            <div className="step-num-badge">03</div>
-            <h3>Collaborative Code</h3>
-            <p>Pair-program in Monaco editor with sub-50ms CRDT sync, sandboxed code execution, and Excalidraw whiteboards.</p>
-          </div>
-
-          <div className="how-step-card">
-            <div className="step-num-badge">04</div>
-            <h3>Report & Replay</h3>
-            <p>Receive AI rubric scorecards, token-based plagiarism analysis, and keystroke-by-keystroke DVR time-travel replay.</p>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+            <Link to="/signup" className="os-btn-primary">Create Workspace</Link>
+            <Link to="/room/demo" className="os-btn-outline">Open Demo Room</Link>
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          8. TECH STACK ROW
-      ======================================================== */}
-      <section className="techstack-section" id="tech">
-        <div className="section-title-wrap">
-          <div className="section-eyebrow">Engineering Under the Hood</div>
-          <h2 className="section-heading-h2">Built on modern distributed infrastructure</h2>
-          <p className="section-sub-desc">
-            Zero proprietary lock-in. Powered by proven open-source concurrency and multimedia libraries.
-          </p>
-        </div>
-
-        <div className="tech-chips-grid">
-          <div className="tech-chip">
-            <Cpu size={14} color="#6366f1" />
-            <span>Yjs (CRDT Concurrency)</span>
-          </div>
-          <div className="tech-chip">
-            <Video size={14} color="#06B6D4" />
-            <span>LiveKit (WebRTC SFU)</span>
-          </div>
-          <div className="tech-chip">
-            <Code2 size={14} color="#3b82f6" />
-            <span>Monaco Editor (VS Code Engine)</span>
-          </div>
-          <div className="tech-chip">
-            <Edit3 size={14} color="#10b981" />
-            <span>Excalidraw (Vector Canvas)</span>
-          </div>
-          <div className="tech-chip">
-            <Database size={14} color="#f59e0b" />
-            <span>MongoDB Atlas</span>
-          </div>
-          <div className="tech-chip">
-            <ShieldCheck size={14} color="#ef4444" />
-            <span>Zod Schema Validation</span>
-          </div>
-          <div className="tech-chip">
-            <Layers size={14} color="#8b5cf6" />
-            <span>Socket.io Real-Time Signaling</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          9. FINAL CTA & FOOTER
-      ======================================================== */}
-      <section className="final-cta-section">
-        <div className="final-cta-box">
-          <h2>Ready to elevate your engineering hiring?</h2>
-          <p>
-            Conduct tamper-evident technical interviews with collaborative real-time code synchronization and automated AI evaluation.
-          </p>
-          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/sessions/create" className="btn-hero-primary">
-              Create a Session
-              <ArrowRight size={16} />
-            </Link>
-            <Link to="/login" className="btn-hero-secondary">
-              Sign In to Workspace
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <footer className="landing-footer" role="contentinfo">
-        <div className="footer-top">
-          <div className="footer-meta">
-            <div className="nav-brand-group">
-              <div className="brand-badge">
-                <Code2 size={16} />
+      {/* 11. Dark Footer (#0E111A) */}
+      <footer className="os-footer">
+        <div className="os-container">
+          <div className="os-footer-grid">
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#ffffff', fontWeight: 700, fontSize: '18px', marginBottom: '12px' }}>
+                <span className="os-brand-mark"><Code2 size={17} /></span>
+                <span>CodeMeet AI</span>
               </div>
-              <span>CodeMeet AI</span>
+              <p style={{ fontSize: '13.5px', lineHeight: 1.6, maxWidth: '300px', margin: 0 }}>
+                Unified collaborative IDE, WebRTC video, behavioral telemetry, and explainable AI
+                rubric grading.
+              </p>
             </div>
-            <p>Enterprise collaborative interview and assessment platform with anti-cheat telemetry and keystroke DVR replay.</p>
-          </div>
 
-          <div className="footer-links-row">
-            <div className="footer-col">
+            <div>
               <h4>Platform</h4>
-              <Link to="/sessions/create">Create Session</Link>
-              <Link to="/room/demo">Demo Room</Link>
+              <Link to="/room/demo">Live Demo Room</Link>
+              <Link to="/playback/demo">DVR Playback</Link>
+              <Link to="/room/demo/report">Sample Report</Link>
               <Link to="/questions">Question Bank</Link>
             </div>
-            <div className="footer-col">
-              <h4>Organization</h4>
-              <Link to="/org">Team Management</Link>
-              <Link to="/analytics">Analytics Dashboard</Link>
-              <Link to="/login">Workspace Login</Link>
+
+            <div>
+              <h4>Workspace</h4>
+              <Link to="/dashboard">Dashboard</Link>
+              <Link to="/sessions/create">Create Session</Link>
+              <Link to="/analytics">Analytics</Link>
+              <Link to="/org">Organizations</Link>
+            </div>
+
+            <div>
+              <h4>Account</h4>
+              <Link to="/login">Sign In</Link>
+              <Link to="/signup">Create Account</Link>
+              <Link to="/settings">Settings</Link>
             </div>
           </div>
-        </div>
 
-        <div className="footer-bottom">
-          <span>&copy; 2026 CodeMeet AI. All rights reserved. Final Year Project Capstone.</span>
-          <span>Linear Obsidian Slate • JetBrains Mono</span>
+          <div style={{ paddingTop: '24px', fontSize: '12.5px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+            <span>© {new Date().getFullYear()} CodeMeet AI (CodeMate AI).</span>
+            <span>Assistive Telemetry Signal — Not an Automated Final Verdict.</span>
+          </div>
         </div>
       </footer>
     </div>

@@ -205,8 +205,35 @@ const getReportBySessionId = async (sessionId) => {
   return report;
 };
 
+const sanitizeReportForCandidate = (reportDoc) => {
+  if (!reportDoc) return null;
+  const reportObj = typeof reportDoc.toObject === 'function'
+    ? reportDoc.toObject()
+    : JSON.parse(JSON.stringify(reportDoc));
+
+  delete reportObj.notes;
+  delete reportObj.behaviorSignals;
+  delete reportObj.telemetry;
+  delete reportObj.graderConsensus;
+
+  if (reportObj.data) {
+    delete reportObj.data.biometrics;
+    if (reportObj.data.plagiarism) {
+      delete reportObj.data.plagiarism.flaggedSections;
+    }
+  }
+
+  if (reportObj.plagiarism) {
+    delete reportObj.plagiarism.flaggedSections;
+  }
+
+  reportObj.isCandidateView = true;
+  return reportObj;
+};
+
 module.exports = {
   getReportAnalytics,
   generateSessionReport,
-  getReportBySessionId
+  getReportBySessionId,
+  sanitizeReportForCandidate
 };

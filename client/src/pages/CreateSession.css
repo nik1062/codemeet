@@ -1,9 +1,9 @@
-/* CreateSession.css */
+/* CreateSession.css — ClickUp™ White Marble Session Creator */
 .create-session-page {
-  background-color: var(--bg);
+  background-color: var(--color-plaster);
   min-height: 100vh;
-  font-family: 'Outfit', sans-serif;
-  color: var(--text-primary);
+  font-family: var(--font-inter);
+  color: var(--color-ink-black);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -13,135 +13,148 @@
 .create-session-card {
   width: 100%;
   max-width: 600px;
-  background: #0f1015;
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
+  background: var(--color-signal-white);
+  border: 1px solid var(--color-bone);
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+  box-shadow: var(--shadow-subtle-2);
 }
 
 .create-header {
-  padding: 32px;
-  border-bottom: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.02);
+  padding: 28px 32px;
+  border-bottom: 1px solid var(--color-bone);
+  background: var(--color-mist);
   text-align: center;
 }
 
 .create-header h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0 0 8px 0;
-  color: white;
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin: 0 0 6px 0;
+  color: var(--color-onyx);
 }
 
 .create-header p {
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  color: var(--color-slate);
+  font-size: 14px;
   margin: 0;
 }
 
 .create-body {
-  padding: 32px;
+  padding: 28px 32px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
-.form-group {
+.create-session-page .form-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
-.form-group label {
-  font-size: 0.85rem;
+.create-session-page .form-group label {
+  font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary);
+  color: var(--color-ink-black);
 }
 
-.form-group input, .form-group select {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 12px 16px;
-  color: white;
-  font-family: 'Outfit', sans-serif;
-  font-size: 0.95rem;
+.create-session-page .form-group input,
+.create-session-page .form-group select {
+  background: var(--color-signal-white);
+  border: 1px solid var(--color-cloud);
+  border-radius: 9px;
+  padding: 11px 14px;
+  color: var(--color-ink-black);
+  font-family: var(--font-inter);
+  font-size: 14.5px;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.form-group input:focus, .form-group select:focus {
-  border-color: var(--accent-primary);
+.create-session-page .form-group input:focus,
+.create-session-page .form-group select:focus {
+  border-color: var(--color-signal-blue);
+  box-shadow: 0 0 0 3px rgba(0, 145, 255, 0.12);
 }
 
 .language-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 12px;
+  gap: 10px;
 }
 
 .lang-chip {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-subtle);
-  padding: 12px;
-  border-radius: 8px;
+  background: var(--color-mist);
+  border: 1px solid var(--color-bone);
+  padding: 10px 14px;
+  border-radius: 9999px;
   text-align: center;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-carbon);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.15s ease;
+}
+
+.lang-chip:hover {
+  border-color: var(--color-cloud);
+  background: var(--color-signal-white);
 }
 
 .lang-chip.active {
-  background: rgba(99, 102, 241, 0.15);
-  border-color: var(--accent-primary);
-  color: white;
+  background: var(--color-ink-black);
+  border-color: var(--color-ink-black);
+  color: var(--color-signal-white);
 }
 
 .create-footer {
-  padding: 24px 32px;
-  border-top: 1px solid var(--border-subtle);
-  background: rgba(255, 255, 255, 0.02);
+  padding: 20px 32px;
+  border-top: 1px solid var(--color-bone);
+  background: var(--color-mist);
   display: flex;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 12px;
 }
 
 .btn-cancel {
   background: transparent;
-  color: var(--text-muted);
-  border: none;
-  font-size: 0.9rem;
-  font-weight: 600;
+  color: var(--color-ink-black);
+  border: 1px solid var(--color-bone);
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
   padding: 10px 20px;
-  border-radius: 8px;
-  transition: color 0.2s;
+  border-radius: 9999px;
+  transition: background-color 0.15s ease;
 }
 
 .btn-cancel:hover {
-  color: white;
+  background: var(--color-signal-white);
+  border-color: var(--color-cloud);
 }
 
 .btn-create {
-  background: var(--accent-primary);
-  color: white;
+  background: var(--color-ink-black);
+  color: var(--color-signal-white);
   border: none;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-family: var(--font-plus-jakarta-sans);
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
-  padding: 10px 24px;
-  border-radius: 8px;
-  display: flex;
+  padding: 11px 24px;
+  border-radius: 9999px;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
-  transition: all 0.2s;
+  transition: background-color 0.15s ease, transform 0.2s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .btn-create:hover {
-  background: var(--accent-primary-hover);
+  background: var(--color-carbon);
   transform: translateY(-1px);
 }

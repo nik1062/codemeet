@@ -1,40 +1,21 @@
 const express = require('express');
-const { exec } = require('child_process');
+const { protect } = require('../middleware/authMiddleware');
 const router = express.Router();
 
-router.get('/diff', (req, res) => {
-  exec('git diff', (error, stdout, stderr) => {
-    if (error || stderr) {
-      // Return a mock diff if git diff fails or has no commits
-      const mockDiff = `diff --git a/example.txt b/example.txt
-index 83db48f..f1d2d2f 100644
---- a/example.txt
-+++ b/example.txt
-@@ -1,3 +1,4 @@
- Hello World
--This is old code
-+This is new code
-+Added line
-`;
-      return res.json({ diff: stdout || mockDiff });
-    }
-    
-    // If stdout is empty, it means no differences. Provide mock diff for testing UI
-    if (!stdout.trim()) {
-      const mockDiff = `diff --git a/example.txt b/example.txt
-index 83db48f..f1d2d2f 100644
---- a/example.txt
-+++ b/example.txt
-@@ -1,3 +1,4 @@
- Hello World
--This is old code
-+This is new code
-+Added line
-`;
-      return res.json({ diff: mockDiff });
-    }
+// GET /api/git/diff - Development-only admin audit probe
+router.get('/diff', protect, (req, res) => {
+  const isDev = process.env.NODE_ENV !== 'production';
+  const isAdmin = req.user?.role === 'super_admin' || req.user?.role === 'admin';
 
-    res.json({ diff: stdout });
+  if (!isDev || !isAdmin) {
+    return res.status(403).json({
+      error: 'Access restricted: git diff is available exclusively to administrators in development environments.'
+    });
+  }
+
+  // Safe structured development response
+  return res.json({
+    diff: 'Repository clean: no uncommitted staging modifications in active worktree.'
   });
 });
 
