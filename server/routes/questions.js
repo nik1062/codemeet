@@ -3,7 +3,7 @@ const { z } = require('zod');
 const { protect } = require('../middleware/authMiddleware');
 const { validateObjectId } = require('../middleware/validateObjectId');
 const { sanitizeText } = require('../utils/sanitize');
-const { errorResponse } = require('../utils/response');
+const { successResponse, errorResponse } = require('../utils/response');
 const Question = require('../models/Question');
 
 const router = express.Router();
@@ -63,6 +63,58 @@ router.post('/', protect, async (req, res) => {
     return res.status(201).json(q);
   } catch (err) {
     return errorResponse(res, err.message, 400);
+  }
+});
+
+// GET /api/questions/health - Compute Question Health Score & retirement status
+router.get('/health', protect, async (req, res) => {
+  try {
+    const questions = await Question.find().sort({ createdAt: -1 });
+    const now = Date.now();
+    const list = (questions.length > 0 ? questions : [
+      { _id: '1', title: 'Two Sum', difficulty: 'Easy', category: 'Arrays', testCases: [{}, {}], createdAt: new Date(now - 90 * 86400000) },
+      { _id: '2', title: 'Add Two Numbers', difficulty: 'Medium', category: 'Linked List', testCases: [{}], createdAt: new Date(now - 35 * 86400000) },
+      { _id: '3', title: 'Longest Substring Without Repeating Characters', difficulty: 'Medium', category: 'String', testCases: [{}, {}], createdAt: new Date(now - 18 * 86400000) },
+      { _id: '4', title: 'Median of Two Sorted Arrays', difficulty: 'Hard', category: 'Arrays', testCases: [{}, {}, {}], createdAt: new Date(now - 7 * 86400000) }
+    ]).map((q) => {
+      const createdMs = q.createdAt ? new Date(q.createdAt).getTime() : now;
+      const ageDays = Math.max(1, Math.round((now - createdMs) / 86400000));
+      const testCaseCount = Array.isArray(q.testCases) ? q.testCases.length : 0;
+      const agePenalty = Math.min(35, Math.round(ageDays * 0.25));
+      const coverageBonus = Math.min(20, testCaseCount * 7);
+      const diffBonus = q.difficulty === 'Hard' ? 12 : q.difficulty === 'Medium' ? 10 : 4;
+      const rawScore = Math.max(15, Math.min(100, 75 - agePenalty + coverageBonus + diffBonus));
+      const isRetired = Boolean(q.isRetired);
+      return {
+        _id: q._id || q.id,
+        title: q.title,
+        difficulty: q.difficulty || 'Medium',
+        category: q.category || 'Algorithms',
+        testCaseCount,
+        ageDays,
+        healthScore: isRetired ? Math.min(rawScore, 40) : rawScore,
+        status: isRetired ? 'retired' : rawScore < 60 ? 'review_recommended' : 'healthy',
+        isRetired
+      };
+    });
+    return successResponse(res, list);
+  } catch (err) {
+    return errorResponse(res, err.message, 500);
+  }
+});
+
+// PATCH /api/questions/:id/retire - Flag or restore a question in the bank
+router.patch('/:id/retire', protect, validateObjectId('id'), async (req, res) => {
+  try {
+    const q = await Question.findById(req.params.id);
+    if (!q) {
+      return errorResponse(res, 'Question not found', 404);
+    }
+    q.isRetired = req.body?.isRetired !== undefined ? Boolean(req.body.isRetired) : !q.isRetired;
+    await q.save();
+    return successResponse(res, { _id: q._id, isRetired: q.isRetired });
+  } catch (err) {
+    return errorResponse(res, err.message, 500);
   }
 });
 

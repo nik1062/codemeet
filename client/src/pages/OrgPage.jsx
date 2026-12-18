@@ -9,12 +9,8 @@ import {
   Copy, 
   Check, 
   Trash2, 
-  Shield, 
   Briefcase, 
-  Code2, 
-  Calendar,
-  Layers,
-  ChevronDown
+  Code2
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -23,7 +19,7 @@ export default function OrgPage() {
   const { id } = useParams();
 
   const [loading, setLoading] = useState(true);
-  const [orgs, setOrgs] = useState([]);
+  const [, setOrgs] = useState([]);
   const [currentOrg, setCurrentOrg] = useState(null);
   const [activeTab, setActiveTab] = useState('members'); // 'members' | 'sessions' | 'questions'
 
@@ -145,7 +141,7 @@ export default function OrgPage() {
       } else {
         toast.error(data.error || 'Failed to create organization');
       }
-    } catch (err) {
+    } catch {
       toast.error('Network error creating organization');
     }
   };
@@ -180,7 +176,7 @@ export default function OrgPage() {
         toast.success(`Invite dispatched to ${inviteEmail} (Dev Email Fallback)`);
         setInviteEmail('');
       }
-    } catch (err) {
+    } catch {
       toast.error('Error inviting member');
     } finally {
       setIsInviting(false);
@@ -207,7 +203,7 @@ export default function OrgPage() {
         setCurrentOrg({ ...currentOrg, members: updated });
         toast.success(`Role updated to ${newRole}`);
       }
-    } catch (err) {
+    } catch {
       toast.error('Failed to update role');
     }
   };
@@ -228,7 +224,7 @@ export default function OrgPage() {
         setCurrentOrg({ ...currentOrg, members: updated });
         toast.success('Member removed from team');
       }
-    } catch (err) {
+    } catch {
       toast.error('Failed to remove member');
     }
   };

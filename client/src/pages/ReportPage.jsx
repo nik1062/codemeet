@@ -299,6 +299,38 @@ export default function ReportPage() {
           </div>
         )}
 
+        {/* Evidence-Grounded Candidate Growth Plan (Zara-inspired) */}
+        {(report.evaluation?.growthPlan || report.data?.growthPlan) && (() => {
+          const gp = report.evaluation?.growthPlan || report.data?.growthPlan;
+          return (
+            <div className="report-card">
+              <h3 className="card-title" style={{ fontSize: '1.05rem', color: '#090c1d', marginBottom: '12px' }}>
+                Evidence-Grounded Growth Plan
+              </h3>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', fontSize: '0.84rem' }}>
+                <div style={{ background: '#f8fafc', border: '1px solid #e4e7ec', borderRadius: '8px', padding: '12px' }}>
+                  <strong style={{ color: '#047857', display: 'block', marginBottom: '6px' }}>Verified Strengths</strong>
+                  <ul style={{ margin: 0, paddingLeft: '18px', color: '#4b5060', lineHeight: 1.5 }}>
+                    {(gp.strengths || []).map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </div>
+                <div style={{ background: '#f8fafc', border: '1px solid #e4e7ec', borderRadius: '8px', padding: '12px' }}>
+                  <strong style={{ color: '#0246a7', display: 'block', marginBottom: '6px' }}>Code Improvements</strong>
+                  <ul style={{ margin: 0, paddingLeft: '18px', color: '#4b5060', lineHeight: 1.5 }}>
+                    {(gp.codeImprovements || []).map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </div>
+                <div style={{ background: '#f8fafc', border: '1px solid #e4e7ec', borderRadius: '8px', padding: '12px' }}>
+                  <strong style={{ color: '#0e111a', display: 'block', marginBottom: '6px' }}>Next Practice Topics</strong>
+                  <ul style={{ margin: 0, paddingLeft: '18px', color: '#4b5060', lineHeight: 1.5 }}>
+                    {(gp.nextPracticeTopics || []).map((s, i) => <li key={i}>{s}</li>)}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Qualitative Notes: Approach & Communication (Interviewer/Admin Only) */}
         {!report.isCandidateView && report.notes && (
           <div className="report-grid">
@@ -504,6 +536,41 @@ export default function ReportPage() {
                   </div>
                 )}
               </div>
+
+              {/* Live ML Cognitive Keystroke Forensics */}
+              {report.behaviorSignals?.metrics?.cognitiveProfile?.mlClassification && (
+                <div style={{ marginTop: '14px', padding: '14px', borderRadius: '10px', background: '#f8fafc', border: '1px solid #e4e7ec' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', flexWrap: 'wrap', gap: '8px' }}>
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#0e111a' }}>
+                      ML Cognitive Keystroke Forensics ({report.behaviorSignals.metrics.cognitiveProfile.mlClassification.modelType})
+                    </span>
+                    <span style={{
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
+                      padding: '3px 10px',
+                      borderRadius: '999px',
+                      background: report.behaviorSignals.metrics.cognitiveProfile.mlClassification.predictedClass === 'Human Organic' ? '#ecfdf5' : '#fef3c7',
+                      color: report.behaviorSignals.metrics.cognitiveProfile.mlClassification.predictedClass === 'Human Organic' ? '#047857' : '#b45309'
+                    }}>
+                      {report.behaviorSignals.metrics.cognitiveProfile.mlClassification.predictedClass} ({report.behaviorSignals.metrics.cognitiveProfile.mlClassification.confidence}%)
+                    </span>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px', fontSize: '0.76rem', color: '#4b5060' }}>
+                    {Object.entries(report.behaviorSignals.metrics.cognitiveProfile.mlClassification.probabilities || {}).map(([cls, pct]) => (
+                      <div key={cls} style={{ background: '#ffffff', border: '1px solid #e4e7ec', borderRadius: '6px', padding: '6px 10px', display: 'flex', justifyContent: 'space-between' }}>
+                        <span>{cls}</span>
+                        <strong style={{ color: '#0e111a' }}>{pct}%</strong>
+                      </div>
+                    ))}
+                    <div style={{ background: '#ffffff', border: '1px solid #e4e7ec', borderRadius: '6px', padding: '6px 10px', display: 'flex', justifyContent: 'space-between' }}>
+                      <span>CV_IKI / Linearity</span>
+                      <strong style={{ color: '#0246a7' }}>
+                        {report.behaviorSignals.metrics.cognitiveProfile.ikiCv} / {Math.round((report.behaviorSignals.metrics.cognitiveProfile.linearityIndex || 0) * 100)}%
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <p className="note-text" style={{ marginTop: '10px', marginBottom: 0 }}>
                 Note: Telemetry metrics provide empirical context for human evaluators and do not constitute an automated verdict. Advisory only, final decision is human.

@@ -18,10 +18,23 @@ const COLLECTIONS = [
 ];
 
 function assertTestDatabase(uriOrHost = process.env.FIRESTORE_EMULATOR_HOST) {
-  const emulatorHost = uriOrHost || process.env.FIRESTORE_EMULATOR_HOST;
+  const target = uriOrHost || process.env.FIRESTORE_EMULATOR_HOST;
   const projectId = process.env.FIREBASE_PROJECT_ID || '';
 
-  if (emulatorHost) {
+  if (typeof target === 'string' && (target.startsWith('mongodb://') || target.startsWith('mongodb+srv://'))) {
+    const dbName = target.split('?')[0].split('/').pop() || '';
+    if (!dbName.endsWith('_test') && !dbName.endsWith('-test')) {
+      throw new Error(
+        `\n===============================================================\n` +
+        `🚨 FATAL SAFETY GUARD TRIGGERED: TEST DATABASE ABORT!\n` +
+        `Tests are strictly forbidden from connecting to non-test databases (${dbName || target}).\n` +
+        `===============================================================`
+      );
+    }
+    return;
+  }
+
+  if (target) {
     return;
   }
 

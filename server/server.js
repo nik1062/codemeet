@@ -28,6 +28,7 @@ const reportRoutes = require('./routes/reports');
 const aiRoutes = require('./routes/ai');
 const questionsRoutes = require('./routes/questions');
 const orgRoutes = require('./routes/organizations');
+const analyticsDPRoutes = require('./routes/analyticsDP');
 
 const app = express();
 const server = http.createServer(app);
@@ -84,6 +85,7 @@ app.use('/api/reports', reportRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/questions', questionsRoutes);
 app.use('/api/organizations', orgRoutes);
+app.use('/api/org/:orgId/analytics', analyticsDPRoutes);
 
 const { successResponse } = require('./utils/response');
 

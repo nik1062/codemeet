@@ -75,16 +75,16 @@ Legend: ✅ Done · 🟡 In progress / unverified · 🔴 Next up · ⬜ Not sta
 | P | Phase | State | Notes |
 |---|---|---|---|
 | **P0** | Discovery & Idea Validation | ✅ | Problem statement, abstract, title options done (PDFs for HOD approval). Competitor benchmark `RESEARCH.md`: 🟡 unverified |
-| **P1** | PRD & Scope | 🟡 | 14 core features + 15-item roadmap (Phases A-E) defined. Formal `PRD.md` with IDs/priorities: verify exists, else generate from Section 9.1 |
-| **P2** | Architecture & Design | 🟡 | Design system done (`DESIGN.md`). `SECURITY.md` threat model: **not verified, create (Section 9.2)** |
-| **P3** | Foundation & Process Setup | 🟡 | Repo, auth, tests run. `rules.md` / `memory.md`: verify exist; `.env.example` and CI: verify |
-| **P4** | Core Backend Build | 🟡 | Built; health unverified. JWT auth, Zod, rate limit, socket JWT, git diff, LLM grading, rubrics, plagiarism, orgs, email. Server tests 19/19. **Two-Account/IDOR tests: not done** |
-| **P5** | Client / UI Build | 🟡 | **Owner reports many pages/features broken; verify in M8.** 11 pages + Settings, Notifications, Question Editor, Analytics, 404, /org shipped |
-| **P6** | Integration (kill the mocks) | 🟡 | **Judge0 is a mock API → must become real.** AI voice is stubs only. Verify LiveKit real, grading real, email real |
-| **P7** | Third-party & Native Integrations | 🟡 | LiveKit, Judge0, Google Calendar, email dispatchers, OpenAI Realtime (stub). Webcam/mic `getUserMedia` fallback pending |
-| **P8** | Testing & QA | 🟡 | Server 19/19, client build passing. End-to-end viva demo run (`REVIEW_SCORING_POINTS.md`) pending. No security suite yet |
-| **P9** | Debugging & Hardening | 🔴 | **Next up (after the M8 health check).** Queued: Live Room question panel scrolling, getUserMedia fallback, security hardening (Section 9.2 and 9.3) |
-| **P10** | Deployment | ⬜ | Not verified/started. Needs DB, Judge0 host, LiveKit, WebSocket host, env per environment |
+| **P1** | PRD & Scope | ✅ | `PRD.md` created with F-1..F-19 IDs and priorities |
+| **P2** | Architecture & Design | ✅ | `DESIGN.md` + `SECURITY.md` threat model created; migrated DB to Firebase Firestore + Firebase Auth |
+| **P3** | Foundation & Process Setup | ✅ | `rules.md`, `memory.md`, `.env.example` (client + server) created; live Firebase (`codemeet-ai-85a74`) seeded |
+| **P4** | Core Backend Build | 🟡 | Migrated to Firestore; live API checks pass (`auth`, `sessions`, `questions`, `notifications`, `orgs/my`, `reports`, `video/token`, `execute`, `ai/chat` 403). Automated `npm test` blocked on JDK 21+ |
+| **P5** | Client / UI Build | 🟡 | OneSuite-style Landing Page + Dashboard built (`oxlint` 0 errors, `vite build` clean); remaining inner pages need live browser click-through |
+| **P6** | Integration (kill the mocks) | 🟡 | `SANDBOX_MODE=real` verified (`execute.js`); Firestore live; Google/GitHub OAuth wired; Email uses console fallback unless `RESEND_API_KEY` set; Judge0 host optional for prod |
+| **P7** | Third-party & Native Integrations | 🟡 | Firebase Auth (Email/Google/GitHub), LiveKit token (`200`), `.ics` calendar, `getUserMedia` fallback in `VideoConference.jsx` |
+| **P8** | Testing & QA | 🔴 | **Current:** Non-DB unit tests pass (`consensusGrader`, `aiSecurity`), client build clean; full E2E browser run + JDK 21+ Emulator suite pending |
+| **P9** | Debugging & Hardening | 🟡 | Batch 1 security fixes + Live Room scroll fix (`min-height: 0`) + AI prompt-injection delimiter & score clamping done; full Section 9.3 suite pending |
+| **P10** | Deployment | ⬜ | Not started. Needs hosting, isolated Judge0, LiveKit, env per environment |
 | **P11** | Monitoring & Maintenance | ⬜ | |
 | **P12** | Phase 2 / Future Roadmap | ⬜ | See Section 9.5 |
 
@@ -102,19 +102,19 @@ Legend: ✅ Done · 🟡 In progress / unverified · 🔴 Next up · ⬜ Not sta
 
 | M | Milestone | State | Universal phases |
 |---|---|---|---|
-| **M0** | Backend foundation: Node API, DB, JWT auth, Zod validation, rate limiting | ✅ Done (server tests 19/19; confirm in M8) | P3, P4 |
-| **M1** | Frontend foundation + design system: Vite/React, routing, Zustand, "Linear Obsidian Slate" theme, 11 core pages | 🟡 Built, health unverified | P2, P5 |
-| **M2** | Live interview room: Yjs + Monaco editor, LiveKit video, Excalidraw whiteboard, execution console UI | 🟡 Built, execution is mock, health unverified | P4, P5 |
-| **M3** | AI layer: Copilot chat, inline code-review, LLM grading, voice stubs | 🟡 Built (voice = stubs), health unverified | P4, P7 |
-| **M4** | Integrity and behavioral analysis: telemetry, paste detection, Strict Interview Mode, plagiarism, git diff | 🟡 Built, health unverified | P4 |
-| **M5** | Reports, playback and insights: report + PDF, DVR playback, analytics, public profile, question library + editor | 🟡 Built, health unverified | P4, P5 |
-| **M6** | Teams and collaboration: org workspaces, observer role, rubrics, Google Calendar + .ics, email, Settings, Notifications | 🟡 Built, health unverified | P4, P5, P7 |
-| **M7** | Process and security docs: `PRD.md`, `rules.md`, `memory.md`, `SECURITY.md`, `.env.example`, CI | 🟡 Verify, then fill gaps | P1, P2, P3 |
-| **M8** | **Health Check, Repair and Docs Cleanup** across every page and feature (Sections 5E, 5F) | 🔴 **Next up** | P8, P9 |
-| **M9** | Kill the mocks and finish polish: real Judge0 sandbox, `getUserMedia` fallback, Live Room scroll fix, verify LiveKit/email/grading are real | ⬜ | P6, P7 |
-| **M10** | Security hardening: authorization on room/Yjs/LiveKit/reports, sandbox limits, prompt-injection defence, full 9.3 suite | ⬜ | P8, P9 |
+| **M0** | Backend foundation: Node API, Firebase Firestore + Auth, Zod validation, rate limiting | ✅ Done (migrated to Firestore; live API verified) | P3, P4 |
+| **M1** | Frontend foundation + design system: Vite/React, OneSuite Landing + Dashboard, OAuth (Google/GitHub) | 🟡 Landing + Dashboard upgraded; inner pages need browser click-through | P2, P5 |
+| **M2** | Live interview room: Yjs + Monaco editor, LiveKit video, Excalidraw whiteboard, execution console UI | 🟡 Built, `video/token` verified; 2-browser sync unverified | P4, P5 |
+| **M3** | AI layer: Copilot chat, inline code-review, LLM grading (voice = deferred to M13) | 🟡 Built + prompt-injection hardened (`aiService.js`); live Gemini key check pending | P4, P7 |
+| **M4** | Integrity and behavioral analysis: telemetry, paste detection, Strict Interview Mode, plagiarism, git diff | 🟡 Built + Strict Mode 403 verified live; bypass/IDOR suite in M10 | P4 |
+| **M5** | Reports, playback and insights: report + PDF, DVR playback, analytics, public profile, question library + editor | 🟡 Built + `reports/:id` & `analytics` verified live; PDF & DVR browser check pending | P4, P5 |
+| **M6** | Teams and collaboration: org workspaces, observer role, rubrics, `.ics` calendar, email, Settings, Notifications | 🟡 Built + `organizations/my` & `notifications` verified; `RESEND_API_KEY` optional | P4, P5, P7 |
+| **M7** | Process and security docs: `PRD.md`, `rules.md`, `memory.md`, `SECURITY.md`, `.env.example` | ✅ Done (docs created, Section 5F hygiene completed) | P1, P2, P3 |
+| **M8** | **Health Check, Repair and Docs Cleanup** (`HEALTH_REPORT.md` + 5F cleanup) | 🟡 API audit done; live browser UI click-through pending | P8, P9 |
+| **M9** | Kill the mocks and finish polish: `SANDBOX_MODE=real` verified, `getUserMedia` fallback, Live Room scroll fix (`min-height: 0`) | 🟡 Local sandbox + scroll + `getUserMedia` fallback done; isolated Judge0 optional for prod | P6, P7 |
+| **M10** | Security hardening: authorization on room/Yjs/LiveKit/reports, sandbox limits, prompt-injection defence, full 9.3 suite | 🔴 **Current:** Batch 1 + AI prompt-injection defence (`aiSecurity.test.js`) done; Yjs observer & full 9.3 suite remaining | P8, P9 |
 | **M11** | End-to-end QA and viva readiness: clean-machine demo run, `TEST_REPORT.md`, offline-safe demo path | ⬜ | P8, P9 |
-| **M12** | Deployment: staging then production, production DB, isolated Judge0, LiveKit, HTTPS, CI/CD, monitoring | ⬜ (only if going beyond the viva) | P10, P11 |
+| **M12** | Deployment: staging then production, isolated Judge0, LiveKit, HTTPS, CI/CD, monitoring | ⬜ (only if going beyond the viva) | P10, P11 |
 | **M13** | Phase 2: real AI voice interviewer (finish F-7) | ⬜ Phase 2 | P12 |
 | **M14** | Phase 2: candidate practice mode, interview templates, ATS/public API | ⬜ Phase 2 | P12 |
 

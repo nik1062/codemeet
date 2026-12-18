@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Send, Plus } from 'lucide-react';
+import { Send, Plus, Code2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
@@ -79,6 +79,12 @@ export default function QuestionsPage() {
                 ))}
               </select>
             )}
+            <Link to="/practice/anti-patterns" className="btn-secondary">
+              Mistake Drills
+            </Link>
+            <Link to="/org/question-health" className="btn-secondary">
+              Question Health
+            </Link>
             <Link to="/questions/create" className="btn-primary">
               <Plus size={16} /> Create Question
             </Link>
@@ -110,9 +116,17 @@ export default function QuestionsPage() {
                     <span className="status-pill status-pill-neutral">{q.category || 'Algorithms'}</span>
                   </div>
                 </div>
-                <button onClick={() => handlePushQuestion(q)} className="btn-primary">
-                  <Send size={14} /> Push to Room
-                </button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Link
+                    to={`/room/demo?questionId=${q.id || q._id}&mode=Practice`}
+                    className="btn-secondary"
+                  >
+                    <Code2 size={14} /> Solve in Practice IDE
+                  </Link>
+                  <button onClick={() => handlePushQuestion(q)} className="btn-primary">
+                    <Send size={14} /> Push to Room
+                  </button>
+                </div>
               </div>
             ))
           )}

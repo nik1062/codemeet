@@ -6,7 +6,8 @@ import {
   OAuthProvider,
   signInWithPopup,
   signOut,
-  connectAuthEmulator
+  connectAuthEmulator,
+  fetchSignInMethodsForEmail
 } from 'firebase/auth';
 
 const firebaseConfig = {
@@ -60,12 +61,36 @@ export async function signInWithOAuthProvider(providerName) {
     throw new Error(`Unsupported OAuth provider: ${providerName}`);
   }
 
-  const credential = await signInWithPopup(auth, provider);
-  const idToken = await credential.user.getIdToken();
-  return {
-    idToken,
-    firebaseUser: credential.user
-  };
+  try {
+    const credential = await signInWithPopup(auth, provider);
+    const idToken = await credential.user.getIdToken();
+    return {
+      idToken,
+      firebaseUser: credential.user
+    };
+  } catch (err) {
+    if (err?.code === 'auth/account-exists-with-different-credential') {
+      const email = err?.customData?.email;
+      let existingText = 'another sign-in method (such as Google or Email/Password)';
+      if (email) {
+        try {
+          const methods = await fetchSignInMethodsForEmail(auth, email);
+          if (methods.length > 0) {
+            existingText = methods.join(', ');
+          }
+        } catch {
+          // ignore if email enumeration protection is enabled
+        }
+      }
+      throw new Error(
+        `An account already exists for ${email || 'this email'} using ${existingText}. Please sign in with that method instead.`
+      );
+    }
+    if (err?.code === 'auth/popup-closed-by-user' || err?.code === 'auth/cancelled-popup-request') {
+      throw new Error('Sign-in popup was closed before completing.');
+    }
+    throw err;
+  }
 }
 
 export async function signOutFirebase() {

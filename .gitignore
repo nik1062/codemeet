@@ -58,6 +58,15 @@ temp_prompt.txt
 # Vite & React specific caches
 .eslintcache
 
+# Agent recovery & progress tracking
+.agent-backup/
+.agent-trash/
+.agent-progress.md
+
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Agent recovery and progress
 .agent-progress.md
 .agent-backup/

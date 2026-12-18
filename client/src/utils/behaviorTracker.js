@@ -17,7 +17,7 @@ export const attachBehaviorTracker = (editor, sessionId) => {
   });
 
   // Listen for large paste events
-  const pasteListener = editor.onDidPaste((e) => {
+  const pasteListener = editor.onDidPaste((_e) => {
     // Monaco's paste event payload usually has a range. We can estimate size by text length if available, 
     // but onDidPaste provides range. Let's just record the event. 
     // Alternatively, listen to model content changes to check for large insertions.

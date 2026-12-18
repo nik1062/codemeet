@@ -99,7 +99,7 @@ export default function CodeEditor({
     updateVimMode(editor, vimMode);
   };
 
-  const updateVimMode = (editor, isVimEnabled) => {
+  const updateVimMode = (_editor, _isVimEnabled) => {
     if (vimModeRef.current) {
       vimModeRef.current.dispose();
       vimModeRef.current = null;

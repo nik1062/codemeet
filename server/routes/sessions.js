@@ -154,6 +154,55 @@ router.post('/:id/playback/notes', protect, validateObjectId('id'), async (req, 
   }
 });
 
+// Get structured interviewer probe stamps for a session
+router.get('/:id/probes', protect, validateObjectId('id'), async (req, res) => {
+  try {
+    const session = await Session.findById(req.params.id);
+    if (!session || session.isDeleted) {
+      return errorResponse(res, 'Session not found', 404);
+    }
+    return successResponse(res, Array.isArray(session.probeStamps) ? session.probeStamps : []);
+  } catch (error) {
+    return errorResponse(res, error.message, 500);
+  }
+});
+
+// Stamp a structured interviewer probe linked to timestamp and code snapshot
+router.post('/:id/probes', protect, validateObjectId('id'), async (req, res) => {
+  try {
+    const schema = z.object({
+      text: z.string().min(2).max(500).transform(sanitizeText),
+      category: z.enum(['clarification', 'hint', 'complexity', 'edge_case']).optional().default('clarification'),
+      timeSec: z.number().min(0).optional().default(0),
+      codeSnapshot: z.string().max(10000).optional().default(''),
+      lineCount: z.number().min(0).optional().default(0)
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return errorResponse(res, parsed.error.issues?.[0]?.message || 'Invalid probe payload', 400);
+    }
+
+    const session = await Session.findById(req.params.id);
+    if (!session || session.isDeleted) {
+      return errorResponse(res, 'Session not found', 404);
+    }
+    if (!Array.isArray(session.probeStamps)) {
+      session.probeStamps = [];
+    }
+    const probe = {
+      id: `probe_${Date.now()}`,
+      ...parsed.data,
+      author: req.user.name || req.user.email || 'Interviewer',
+      createdAt: new Date().toISOString()
+    };
+    session.probeStamps.push(probe);
+    await session.save();
+    return successResponse(res, probe, {}, 201);
+  } catch (error) {
+    return errorResponse(res, error.message, 500);
+  }
+});
+
 // Get a specific session
 router.get('/:id', protect, validateObjectId('id'), async (req, res) => {
   try {

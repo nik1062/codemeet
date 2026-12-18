@@ -23,6 +23,10 @@ const NotificationsPage = lazy(() => import('./pages/NotificationsPage'));
 const QuestionEditorPage = lazy(() => import('./pages/QuestionEditorPage'));
 const AnalyticsDashboardPage = lazy(() => import('./pages/AnalyticsDashboardPage'));
 const OrgPage = lazy(() => import('./pages/OrgPage'));
+const CognitiveTimelinePage = lazy(() => import('./pages/CognitiveTimelinePage'));
+const AntiPatternsPage = lazy(() => import('./pages/AntiPatternsPage'));
+const ProbeTimelinePage = lazy(() => import('./pages/ProbeTimelinePage'));
+const QuestionHealthPage = lazy(() => import('./pages/QuestionHealthPage'));
 
 function PageLoader() {
   return (
@@ -66,6 +70,10 @@ export default function App() {
           <Route path="/analytics" element={<ProtectedRoute><AnalyticsDashboardPage /></ProtectedRoute>} />
           <Route path="/org" element={<ProtectedRoute><OrgPage /></ProtectedRoute>} />
           <Route path="/org/:id" element={<ProtectedRoute><OrgPage /></ProtectedRoute>} />
+          <Route path="/org/question-health" element={<ProtectedRoute><QuestionHealthPage /></ProtectedRoute>} />
+          <Route path="/practice/cognitive-timeline/:sessionId" element={<ProtectedRoute><CognitiveTimelinePage /></ProtectedRoute>} />
+          <Route path="/practice/anti-patterns" element={<ProtectedRoute><AntiPatternsPage /></ProtectedRoute>} />
+          <Route path="/interviewer/probe-timeline/:sessionId" element={<ProtectedRoute><ProbeTimelinePage /></ProtectedRoute>} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

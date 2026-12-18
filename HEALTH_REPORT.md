@@ -28,9 +28,9 @@ Working: 11 (Client lint/build, Firestore DB, Auth login, Sessions, Questions, N
 | Analytics | `GET /api/reports/analytics` | ✅ Working | - | `200 OK` |
 | Video Token | `GET /api/video/token?room=...` | ✅ Working | - | `200 OK`, LiveKit token minted server-side |
 | Strict Interview Mode | `POST /api/ai/chat` on `Interview` session | ✅ Working | - | `403 Forbidden` enforced server-side |
-| Code Execution | `POST /api/execute` (Python) | 🎭 Demo Fallback | S2 | `200 OK` but returned `Execution Result: [0, 1]` (demo mode); set `SANDBOX_MODE=real` or wire Judge0 in M9 |
-| Organizations | `GET /api/organizations` | ❔ Route mismatch (`404`) | S3 | `organizations.js` mounts sub-routes (e.g. `/my`, `/create`) rather than `/` |
-| Reports | `GET /api/reports/:sessionId` | ❔ Tested on session without report (`404`) | S2 | `list[0]` was `Upcoming Backend` (no report); test against completed session ID in browser |
+| Code Execution | `POST /api/execute` (JavaScript) | ✅ Working (Real Sandbox) | - | `200 OK` (`SANDBOX_MODE=real`, `isReal: true`, `stdout: 42`, compilers: `python, javascript, cpp`) |
+| Organizations | `GET /api/organizations/my` | ✅ Working | - | `200 OK`, returned `1` seeded org (`META2026`) |
+| Reports | `GET /api/reports/:completedSessionId` | ✅ Working | - | Interviewer `200 OK` (`hasTelemetry=true`); non-member candidate `403 Forbidden` |
 
 ---
 

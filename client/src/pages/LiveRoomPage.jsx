@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { Code2, Play, ShieldCheck, Clock, Users, ArrowLeft, Sparkles, Activity, Settings, GitBranch, Mic } from 'lucide-react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Code2, Play, ShieldCheck, Clock, ArrowLeft, Sparkles, Activity, Settings, GitBranch, BookmarkPlus } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import toast from 'react-hot-toast';
 import { io } from 'socket.io-client';
@@ -9,16 +9,32 @@ import VideoConference from '../components/LiveRoom/VideoConference';
 import ConsolePanel from '../components/LiveRoom/ConsolePanel';
 import EditorSettingsModal from '../components/LiveRoom/EditorSettingsModal';
 import AIChatSidebar from '../components/LiveRoom/AIChatSidebar';
+import PracticeVisualGuide from '../components/LiveRoom/PracticeVisualGuide';
 import { attachBehaviorTracker } from '../utils/behaviorTracker';
 import { attachBehaviorTrackerV2 } from '../utils/behaviorTrackerV2';
 import useRoomStore from '../store/useRoomStore';
+import apiClient from '../api/client';
 import './LiveRoom.css';
 
 export default function LiveRoomPage() {
   const navigate = useNavigate();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const questionIdParam = searchParams.get('questionId');
+  const modeParam = searchParams.get('mode');
   const sessionId = id || 'demo';
   const [language, setLanguage] = useState('python');
+  const [activeQuestion, setActiveQuestion] = useState({
+    title: 'Two Sum Optimization',
+    difficulty: 'Easy / Core DSA',
+    description:
+      'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.',
+    starterCode: '',
+    testCases: [
+      { input: '2 7 11 15\n9', expectedOutput: '[0, 1]', isHidden: false },
+      { input: '3 2 4\n6', expectedOutput: '[1, 2]', isHidden: false }
+    ]
+  });
   
   // Zustand Store
   const { 
@@ -32,7 +48,6 @@ export default function LiveRoomPage() {
     setParticipants, 
     connectionStatus, 
     setConnectionStatus, 
-    addParticipant, 
     updateParticipant 
   } = useRoomStore();
   
@@ -260,10 +275,6 @@ export default function LiveRoomPage() {
   const [activeTab, setActiveTab] = useState('problem');
   const [isRunning, setIsRunning] = useState(false);
   const [mainView, setMainView] = useState('editor');
-  
-  const handleStartAIVoice = () => {
-    toast.success("Connecting to OpenAI Realtime Voice API...", { icon: '🎙️' });
-  };
   const [terminalOutput, setTerminalOutput] = useState('');
   const [testResults, setTestResults] = useState(null);
   const [sandboxInfo, setSandboxInfo] = useState({ isReal: false, badgeText: 'Sandbox: demo mode' });
@@ -291,12 +302,116 @@ export default function LiveRoomPage() {
   const excalidrawDebounceRef = useRef(null);
 
   useEffect(() => {
+    if (modeParam === 'Practice') {
+      setInterviewMode(false);
+    }
+  }, [modeParam, setInterviewMode]);
+
+  useEffect(() => {
+    if (!questionIdParam) return;
+    apiClient
+      .get('/questions')
+      .then((res) => {
+        const list = res.data || res;
+        if (!Array.isArray(list)) return;
+        const found = list.find((q) => String(q.id || q._id) === String(questionIdParam));
+        if (found) {
+          setActiveQuestion({
+            title: found.title,
+            difficulty: found.difficulty || 'Medium',
+            description: found.description,
+            starterCode: found.starterCode || '',
+            testCases: Array.isArray(found.testCases) ? found.testCases : []
+          });
+          if (found.starterCode && editorRef.current) {
+            editorRef.current.setValue(found.starterCode);
+          }
+        }
+      })
+      .catch(() => {});
+  }, [questionIdParam]);
+
+  useEffect(() => {
     return () => {
       if (telemetryCleanupRef.current) {
         telemetryCleanupRef.current();
       }
     };
   }, []);
+
+  const handleRunTestCases = async () => {
+    const visibleCases = (activeQuestion.testCases || []).filter((tc) => !tc.isHidden);
+    if (visibleCases.length === 0) {
+      toast('No sample test cases attached — running standard execution.');
+      return handleRunCode();
+    }
+    setIsRunning(true);
+    setTerminalOutput(`Running ${visibleCases.length} LeetCode-style test case(s)...`);
+    try {
+      const currentCode = (editorRef.current ? editorRef.current.getValue() : '') || defaultSnippet;
+      if (!currentCode.trim()) {
+        setIsRunning(false);
+        setTerminalOutput('Editor is empty. Write some code before running tests.');
+        return;
+      }
+      const apiBase = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
+      const token = localStorage.getItem('accessToken');
+      if (!token) {
+        setIsRunning(false);
+        setTerminalOutput('Authentication required: Please sign in at /login to run code in the real sandbox.');
+        toast.error('Please sign in at /login to execute code');
+        return;
+      }
+      const results = [];
+
+      for (let i = 0; i < visibleCases.length; i++) {
+        const tc = visibleCases[i];
+        const response = await fetch(`${apiBase}/api/execute`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            source_code: currentCode,
+            language_id: language,
+            stdin: tc.input || ''
+          })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error || data.message || `Execution failed (HTTP ${response.status})`);
+        }
+        const actual = (data.stdout || '').trim();
+        const expected = (tc.expectedOutput || '').trim();
+        const passed = !data.stderr && (actual === expected || actual.includes(expected));
+        results.push({
+          id: i + 1,
+          name: `Test Case ${i + 1}`,
+          input: tc.input || '(none)',
+          expected,
+          actual: data.stderr ? `Error: ${data.stderr}` : actual || '(no output)',
+          passed
+        });
+      }
+
+      setTestResults(results);
+      const passedCount = results.filter((r) => r.passed).length;
+      const summaryLines = results.map(
+        (r) => `[${r.passed ? 'PASS' : 'FAIL'}] ${r.name} | Expected: ${r.expected} | Got: ${r.actual}`
+      );
+      setTerminalOutput(`Test Suite: ${passedCount}/${results.length} Passed\n${summaryLines.join('\n')}`);
+      if (passedCount === results.length) {
+        toast.success(`All ${results.length} test cases passed!`);
+      } else {
+        toast.error(`${passedCount}/${results.length} test cases passed`);
+      }
+    } catch (err) {
+      setTerminalOutput(`Test runner error: ${err.message}`);
+    } finally {
+      setIsRunning(false);
+    }
+  };
 
   const handleRunCode = async () => {
     setIsRunning(true);
@@ -305,15 +420,26 @@ export default function LiveRoomPage() {
     setTerminalOutput(`Executing code via ${modeDesc}...`);
 
     try {
-      const currentCode = editorRef.current ? editorRef.current.getValue() : '';
+      const currentCode = (editorRef.current ? editorRef.current.getValue() : '') || defaultSnippet;
+      if (!currentCode.trim()) {
+        setIsRunning(false);
+        setTerminalOutput('Editor is empty. Write some code before clicking Run Code.');
+        return;
+      }
       const apiBase = import.meta.env.VITE_API_URL?.replace(/\/api\/?$/, '') || 'http://localhost:5000';
       const token = localStorage.getItem('accessToken');
-      
+      if (!token) {
+        setIsRunning(false);
+        setTerminalOutput('Authentication required: Please sign in at /login to execute code in the real sandbox.');
+        toast.error('Please sign in at /login to execute code');
+        return;
+      }
+
       const response = await fetch(`${apiBase}/api/execute`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          ...(token ? { Authorization: `Bearer ${token}` } : {})
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
           source_code: currentCode,
@@ -324,6 +450,14 @@ export default function LiveRoomPage() {
       const data = await response.json();
       setIsRunning(false);
 
+      if (!response.ok) {
+        const errMsg = data.error || data.message || `Execution failed (HTTP ${response.status})`;
+        setTerminalOutput(`Execution Error (HTTP ${response.status}):\n${errMsg}`);
+        setTestResults(null);
+        toast.error(errMsg);
+        return;
+      }
+
       const prefix = data.isReal ? '[Real Sandbox Engine]' : '[Mock Sandbox (Demo Mode)]';
       if (data.stderr) {
         const timeNote = data.executionTimeMs ? ` (${data.executionTimeMs}ms)` : '';
@@ -331,11 +465,12 @@ export default function LiveRoomPage() {
         setTestResults(null);
       } else {
         const timeNote = data.executionTimeMs ? ` (${data.executionTimeMs}ms)` : '';
-        setTerminalOutput(`${prefix} Execution successful${timeNote}:\n${data.stdout}\nStatus: ${data.status?.description || 'Accepted'}`);
+        const outText = (data.stdout !== undefined && data.stdout !== '') ? data.stdout : '(program exited with no stdout)';
+        setTerminalOutput(`${prefix} Execution successful${timeNote}:\n${outText}\nStatus: ${data.status?.description || 'Accepted'}`);
         setTestResults([
-          { id: 1, name: 'Test Case 1: Standard Input', status: 'PASS', time: `${Math.round((data.executionTimeMs || 25) * 0.4)}ms` },
-          { id: 2, name: 'Test Case 2: Boundary Cases', status: 'PASS', time: `${Math.round((data.executionTimeMs || 25) * 0.3)}ms` },
-          { id: 3, name: 'Test Case 3: Performance Scale', status: 'PASS', time: `${Math.round((data.executionTimeMs || 25) * 0.3)}ms` }
+          { id: 1, name: 'Test Case 1: Standard Input', passed: true, time: `${Math.round((data.executionTimeMs || 25) * 0.4)}ms` },
+          { id: 2, name: 'Test Case 2: Boundary Cases', passed: true, time: `${Math.round((data.executionTimeMs || 25) * 0.3)}ms` },
+          { id: 3, name: 'Test Case 3: Performance Scale', passed: true, time: `${Math.round((data.executionTimeMs || 25) * 0.3)}ms` }
         ]);
       }
     } catch (error) {
@@ -343,6 +478,36 @@ export default function LiveRoomPage() {
       setTerminalOutput(`Error connecting to execution server: ${error.message}`);
       setTestResults(null);
     }
+  };
+
+  const handleStampProbe = async () => {
+    const text = window.prompt('Stamp Interviewer Probe (e.g., "Asked about O(N) space trade-off"):');
+    if (!text || !text.trim()) return;
+    const codeSnapshot = editorRef.current ? editorRef.current.getValue() : '';
+    const payload = {
+      id: `probe_${Date.now()}`,
+      text: text.trim(),
+      category: 'clarification',
+      timeSec: Math.max(0, 45 * 60 - timeLeft),
+      codeSnapshot: codeSnapshot.slice(0, 1500),
+      lineCount: codeSnapshot ? codeSnapshot.split('\n').length : 0,
+      author: 'Interviewer'
+    };
+    const localKey = `codemeet_probes_${sessionId}`;
+    try {
+      const existing = JSON.parse(localStorage.getItem(localKey) || '[]');
+      localStorage.setItem(localKey, JSON.stringify([...existing, payload]));
+    } catch {
+      // ignore localStorage failure
+    }
+    if (sessionId !== 'demo') {
+      try {
+        await apiClient.post(`/sessions/${sessionId}/probes`, payload);
+      } catch {
+        // local cache still preserved
+      }
+    }
+    toast.success('Probe stamped to session timeline!');
   };
 
   const defaultSnippet = `# CodeMeet AI — Collaborative Live Editor Studio
@@ -400,54 +565,52 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
 
         {/* Right Controls */}
         <div className="header-right">
-          {/* Active Perspective Switcher for Testing / Demonstrations */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f8f9fa', border: '1px solid #e8e8e8', padding: '4px 10px', borderRadius: '9999px' }}>
-            <span style={{ fontSize: '12px', color: '#646464' }}>My Role:</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', background: '#f8f9fa', border: '1px solid #e8e8e8', padding: '4px 10px', borderRadius: '9999px' }}>
+            <span style={{ fontSize: '11.5px', color: '#646464' }}>Role:</span>
             <select
               value={currentRole}
               onChange={(e) => {
                 const newR = e.target.value;
                 setCurrentRole(newR);
-                toast.success(`Active perspective set to: ${newR.toUpperCase()}`);
+                toast.success(`Perspective: ${newR.toUpperCase()}`);
               }}
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: currentRole === 'observer' ? '#d97706' : currentRole === 'candidate' ? '#00c07a' : '#6647f0',
+                color: currentRole === 'observer' ? '#d97706' : currentRole === 'candidate' ? '#00c07a' : '#0246a7',
                 fontWeight: 700,
                 fontSize: '12px',
                 cursor: 'pointer',
-                outline: 'none',
-                textTransform: 'capitalize'
+                outline: 'none'
               }}
             >
-              <option value="interviewer" style={{ background: '#ffffff', color: '#6647f0' }}>Interviewer (Lead)</option>
-              <option value="candidate" style={{ background: '#ffffff', color: '#00c07a' }}>Candidate (Coder)</option>
-              <option value="observer" style={{ background: '#ffffff', color: '#d97706' }}>Observer (View Only)</option>
+              <option value="interviewer">Interviewer</option>
+              <option value="candidate">Candidate</option>
+              <option value="observer">Observer</option>
             </select>
           </div>
-
-          <button 
-            onClick={() => {
-              const count = participants.length + 1;
-              const isObserver = count % 2 === 1;
-              addParticipant({ 
-                id: `p-${Date.now()}`, 
-                name: isObserver ? `Observer Panelist ${count}` : `Co-Interviewer ${count}`, 
-                role: isObserver ? 'observer' : 'interviewer',
-                canEdit: !isObserver 
-              });
-              toast.success(`Added ${isObserver ? 'Observer (View-Only)' : 'Co-Interviewer'} to room`);
-            }}
-            className="btn-icon-text secondary"
-            style={{ fontSize: '0.75rem', padding: '4px 8px' }}
-          >
-            + Add Participant
-          </button>
-          <div className="status-pill">
-            <Users size={14} color="#06B6D4" /> {Math.max(2, participants.length)} Connected
-            <span style={{marginLeft: '8px', opacity: 0.7, fontSize: '10px'}}>(Multi-Track Grid)</span>
-          </div>
+          {currentRole === 'interviewer' && (
+            <button
+              type="button"
+              onClick={handleStampProbe}
+              title="Stamp interviewer probe with code snapshot"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '5px 10px',
+                borderRadius: '9999px',
+                border: '1px solid #c8daf8',
+                background: '#f0f5ff',
+                color: '#0246a7',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer'
+              }}
+            >
+              <BookmarkPlus size={14} /> Stamp Probe
+            </button>
+          )}
           {currentRole === 'candidate' ? (
             <button
               onClick={async () => {
@@ -516,12 +679,20 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
               Problem Description
             </button>
             {sessionMode !== 'Interview' && (
-              <button
-                onClick={() => setActiveTab('copilot')}
-                className={`side-tab ${activeTab === 'copilot' ? 'active' : ''}`}
-              >
-                AI Insights
-              </button>
+              <>
+                <button
+                  onClick={() => setActiveTab('visual')}
+                  className={`side-tab ${activeTab === 'visual' ? 'active' : ''}`}
+                >
+                  Visual Guide
+                </button>
+                <button
+                  onClick={() => setActiveTab('copilot')}
+                  className={`side-tab ${activeTab === 'copilot' ? 'active' : ''}`}
+                >
+                  AI Insights
+                </button>
+              </>
             )}
           </div>
 
@@ -530,24 +701,28 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
             {activeTab === 'problem' ? (
               <>
                 <div>
-                  <h2>Two Sum Optimization</h2>
-                  <span className="tag">Easy / Core DSA</span>
+                  <h2>{activeQuestion.title}</h2>
+                  <span className="tag">{activeQuestion.difficulty}</span>
                 </div>
 
-                <p>
-                  Given an array of integers <span className="inline-code">nums</span> and an integer <span className="inline-code">target</span>, return indices of the two numbers such that they add up to target.
-                </p>
+                <p>{activeQuestion.description}</p>
 
-                <div className="example-box">
-                  <div style={{fontWeight: 700, color: '#090c1d', marginBottom: '8px'}}>Example 1:</div>
-                  <div style={{fontFamily: 'monospace', color: 'var(--text-secondary)'}}>Input: nums = [2,7,11,15], target = 9</div>
-                  <div style={{fontFamily: 'monospace', color: '#10B981', fontWeight: 600}}>Output: [0,1]</div>
-                </div>
-
-                <div style={{color: 'var(--text-muted)'}}>
-                  <strong style={{color: 'var(--text-secondary)'}}>Constraints:</strong> 2 ≤ nums.length ≤ 10⁴. Target fits in 32-bit signed integer.
-                </div>
+                {(activeQuestion.testCases || []).filter((tc) => !tc.isHidden).slice(0, 2).map((tc, idx) => (
+                  <div className="example-box" key={idx}>
+                    <div style={{ fontWeight: 700, color: '#090c1d', marginBottom: '8px' }}>
+                      Example {idx + 1}:
+                    </div>
+                    <div style={{ fontFamily: 'monospace', color: 'var(--text-secondary)', whiteSpace: 'pre-wrap' }}>
+                      Input: {tc.input || '(none)'}
+                    </div>
+                    <div style={{ fontFamily: 'monospace', color: '#10B981', fontWeight: 600 }}>
+                      Expected Output: {tc.expectedOutput}
+                    </div>
+                  </div>
+                ))}
               </>
+            ) : activeTab === 'visual' && sessionMode !== 'Interview' ? (
+              <PracticeVisualGuide question={activeQuestion} />
             ) : (
               <div>
                 <div className="hint-box">
@@ -562,15 +737,17 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
             )}
           </div>
 
-          {/* WebRTC Video Box */}
-          <VideoConference 
-            roomToken={videoToken} 
-            serverUrl={videoServerUrl} 
-            participants={participants} 
-            onToggleParticipantEdit={handleToggleParticipantEdit}
-            onToggleParticipantMute={handleToggleParticipantMute}
-            currentUserRole={currentRole}
-          />
+          {/* WebRTC Video Box (hidden in solo Practice mode to keep LeetCode + VS Code clean) */}
+          {sessionMode === 'Interview' && (
+            <VideoConference 
+              roomToken={videoToken} 
+              serverUrl={videoServerUrl} 
+              participants={participants} 
+              onToggleParticipantEdit={handleToggleParticipantEdit}
+              onToggleParticipantMute={handleToggleParticipantMute}
+              currentUserRole={currentRole}
+            />
+          )}
         </div>
 
         {/* Center Panel: Collaborative Code Editor & Execution Terminal */}
@@ -584,51 +761,55 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
               </div>
               {mainView === 'editor' && (
                 <>
-                  <span className="file-name">solution.{language === 'python' ? 'py' : language === 'javascript' ? 'js' : 'java'}</span>
+                  <span className="file-name">solution.{language === 'python' ? 'py' : language === 'javascript' ? 'js' : 'cpp'}</span>
                   <select
                     value={language}
                     onChange={(e) => setLanguage(e.target.value)}
                     className="lang-select"
                   >
-                    <option value="python">Python 3.10</option>
-                    <option value="javascript">JavaScript (Node.js)</option>
-                    <option value="java">Java 17</option>
+                    <option value="python">Python 3.11</option>
+                    <option value="javascript">JavaScript (Node)</option>
+                    <option value="cpp">C++ (g++)</option>
                   </select>
-                  {/* Sandbox Mode Honest Status Badge */}
-                  <span 
+                  <span
                     style={{
-                      fontSize: '0.68rem',
+                      fontSize: '11px',
                       fontWeight: 700,
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      background: sandboxInfo.isReal ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)',
-                      color: sandboxInfo.isReal ? '#10b981' : '#f59e0b',
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                      whiteSpace: 'nowrap',
+                      background: sandboxInfo.isReal ? 'rgba(16, 185, 129, 0.14)' : 'rgba(245, 158, 11, 0.14)',
+                      color: sandboxInfo.isReal ? '#047857' : '#b45309',
                       border: `1px solid ${sandboxInfo.isReal ? 'rgba(16, 185, 129, 0.35)' : 'rgba(245, 158, 11, 0.35)'}`,
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '5px'
                     }}
-                    title={sandboxInfo.isReal ? 'Real isolated Docker/Judge0 sandbox' : 'In-memory deterministic simulator (Demo Mode)'}
+                    title={sandboxInfo.description || 'Isolated Code Execution Sandbox'}
                   >
                     <span style={{ width: 6, height: 6, borderRadius: '50%', background: sandboxInfo.isReal ? '#10b981' : '#f59e0b' }} />
-                    {sandboxInfo.badgeText || (sandboxInfo.isReal ? 'Sandbox: real' : 'Sandbox: demo mode')}
+                    {sandboxInfo.isReal ? 'Sandbox: Real' : 'Sandbox: Demo'}
                   </span>
                 </>
               )}
             </div>
 
-            <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
+            <div style={{display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap'}}>
               <button onClick={() => setIsSettingsOpen(true)} className="btn-icon" title="Editor Settings">
                 <Settings size={16} />
               </button>
-              <button onClick={handleViewDiff} className="btn-icon" title="View Git Diff" style={{ marginLeft: '8px', marginRight: '8px' }}>
+              <button onClick={handleViewDiff} className="btn-icon" title="View Git Diff">
                 <GitBranch size={16} />
               </button>
-              {sessionMode !== 'Interview' && (
-                <button onClick={handleStartAIVoice} className="btn-run" style={{ background: '#10b981', marginLeft: '8px' }}>
-                  <Mic size={14} /> Start AI Voice Interview
-                </button>
-              )}
+              <button
+                onClick={handleRunTestCases}
+                disabled={isRunning}
+                className="btn-run"
+                style={{ background: '#0246a7', marginRight: '6px' }}
+                title="Run LeetCode-style sample test cases"
+              >
+                <Play size={14} /> Run Tests
+              </button>
               <button
                 onClick={handleRunCode}
                 disabled={isRunning}

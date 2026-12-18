@@ -15,7 +15,7 @@ export default function NotificationsPage() {
       const res = await apiClient.get('/notifications');
       const data = res.data || res;
       setNotifications(Array.isArray(data) ? data : []);
-    } catch (err) {
+    } catch {
       toast.error('Failed to load notifications');
     }
   };
@@ -24,7 +24,7 @@ export default function NotificationsPage() {
     try {
       await apiClient.put(`/notifications/${id}/read`);
       setNotifications(notifications.map((n) => (n._id === id ? { ...n, isRead: true } : n)));
-    } catch (err) {
+    } catch {
       toast.error('Error marking as read');
     }
   };
