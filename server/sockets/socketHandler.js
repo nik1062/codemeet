@@ -195,12 +195,23 @@ function setupSockets(io) {
       });
     });
 
-    // Yjs sync event relay
+    const canSocketEdit = () => {
+      const roomId = socket.data.roomId;
+      if (!roomId || !roomState.has(roomId)) return false;
+      const participant = roomState.get(roomId).get(socket.id);
+      return Boolean(participant && participant.canEdit && participant.role !== 'observer');
+    };
+
+    // Yjs sync event relay (enforces server-side edit permission)
     socket.on('yjs-update', (update) => {
       const roomId = socket.data.roomId;
-      if (roomId) {
-        socket.to(roomId).emit('yjs-update', update);
+      if (!roomId) return;
+      if (!canSocketEdit()) {
+        return socket.emit('permission-error', {
+          message: 'Forbidden: Read-only observer cannot modify editor state'
+        });
       }
+      socket.to(roomId).emit('yjs-update', update);
     });
 
     // Yjs awareness event relay
@@ -211,12 +222,16 @@ function setupSockets(io) {
       }
     });
 
-    // Whiteboard scene sync relay (Excalidraw)
+    // Whiteboard scene sync relay (Excalidraw, enforces server-side room & edit permission)
     socket.on('whiteboard:update', (payload) => {
-      const roomId = socket.data.roomId || payload?.roomId;
-      if (roomId) {
-        socket.to(roomId).emit('whiteboard:update', payload);
+      const roomId = socket.data.roomId;
+      if (!roomId) return;
+      if (!canSocketEdit()) {
+        return socket.emit('permission-error', {
+          message: 'Forbidden: Read-only observer cannot modify whiteboard state'
+        });
       }
+      socket.to(roomId).emit('whiteboard:update', payload);
     });
 
     // Candidate submission notification relay

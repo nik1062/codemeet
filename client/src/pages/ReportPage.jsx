@@ -180,6 +180,14 @@ export default function ReportPage() {
             <ArrowLeft size={16} /> Back to Dashboard
           </button>
           <div className="header-actions">
+            {!report.isCandidateView && (
+              <button className="btn-icon-text secondary" onClick={() => navigate(`/interviewer/probe-timeline/${sessionId}`)}>
+                <MessageSquare size={14} /> Probe Timeline
+              </button>
+            )}
+            <button className="btn-icon-text secondary" onClick={() => navigate(`/practice/cognitive-timeline/${sessionId}`)}>
+              <Activity size={14} /> Cognitive Cost
+            </button>
             <button className="btn-icon-text secondary" onClick={handleShare}>
               {copiedLink ? <CheckCircle2 size={14} color="#10B981" /> : <Share2 size={14} />}
               {copiedLink ? 'Copied' : 'Share'}

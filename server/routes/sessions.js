@@ -19,7 +19,7 @@ const router = express.Router();
 const createSessionSchema = z.object({
   title: z.string().min(1, 'Title is required').max(200, 'Title cannot exceed 200 characters').transform(sanitizeText),
   description: z.string().max(2000, 'Description cannot exceed 2000 characters').optional().transform((val) => (val ? sanitizeText(val) : val)),
-  mode: z.enum(['Collaboration', 'Interview']).optional().default('Collaboration'),
+  mode: z.enum(['Collaboration', 'Interview', 'Practice']).optional().default('Collaboration'),
   rubrics: z.array(z.object({
     criteria: z.string().min(1, 'Rubric criteria cannot be empty').max(100).transform(sanitizeText),
     weight: z.number().min(0).max(100)
@@ -51,7 +51,12 @@ router.post('/', protect, async (req, res) => {
       return errorResponse(res, firstMsg, 400, issues);
     }
 
-    const session = await createSession(validation.data, req.user._id);
+    const payload = { ...validation.data };
+    if (req.user.role === 'candidate') {
+      payload.mode = 'Practice';
+    }
+
+    const session = await createSession(payload, req.user._id);
     return successResponse(res, session, {}, 201);
   } catch (error) {
     return errorResponse(res, error.message, error.statusCode || 500);

@@ -1,9 +1,23 @@
 const Session = require('../models/Session');
+const User = require('../models/User');
 const { sendSessionInviteEmail, sendSessionReminderEmail } = require('../utils/email');
 const { generateGoogleCalendarUrl, generateIcsPayload } = require('./calendarService');
 
 const getUserSessions = async (userId) => {
-  return await Session.find({ createdBy: userId, isDeleted: { $ne: true } }).sort({ createdAt: -1 });
+  const created = await Session.find({ createdBy: userId, isDeleted: { $ne: true } }).sort({ createdAt: -1 });
+  let invited = [];
+  try {
+    const user = await User.findById(userId);
+    if (user?.email) {
+      const all = await Session.find({ isDeleted: { $ne: true } }).sort({ createdAt: -1 });
+      const targetEmail = user.email.toLowerCase();
+      invited = all.filter((s) => (s.candidateEmail || '').toLowerCase() === targetEmail);
+    }
+  } catch {
+    invited = [];
+  }
+  const seen = new Set(created.map((s) => s._id.toString()));
+  return [...created, ...invited.filter((s) => !seen.has(s._id.toString()))];
 };
 
 const createSession = async (sessionData, userId) => {

@@ -28,6 +28,7 @@ export default function AppNavbar() {
 
   const navItems = [
     { label: 'Dashboard', to: '/dashboard' },
+    { label: 'Sessions', to: '/sessions' },
     { label: 'Questions', to: '/questions' },
     { label: 'Analytics', to: '/analytics' },
     { label: 'Organization', to: '/org' }

@@ -25,7 +25,7 @@ export default function SessionsPage() {
       await apiClient.post(`/sessions/${sessionId}/remind`);
       toast.success('Pre-interview reminder dispatched');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to send reminder');
+      toast.error(err.message || 'Failed to send reminder');
     }
   };
 
@@ -93,6 +93,12 @@ export default function SessionsPage() {
                   </button>
                   <Link to={`/playback/${s._id}`} className="btn-ghost text-xs py-1.5 px-3">
                     <Play size={13} /> DVR
+                  </Link>
+                  <Link
+                    to={s.mode === 'Interview' ? `/interviewer/probe-timeline/${s._id}` : `/practice/cognitive-timeline/${s._id}`}
+                    className="btn-ghost text-xs py-1.5 px-3"
+                  >
+                    {s.mode === 'Interview' ? 'Probes' : 'Cognitive Cost'}
                   </Link>
                   <Link to={`/room/${s._id}/report`} className="btn-ghost text-xs py-1.5 px-3">
                     <FileText size={13} /> Report

@@ -9,6 +9,12 @@ export default function OnboardingPage() {
   const handleComplete = (e) => {
     e.preventDefault();
     if (!role) return;
+    try {
+      const existing = JSON.parse(localStorage.getItem('user') || '{}');
+      localStorage.setItem('user', JSON.stringify({ ...existing, role }));
+    } catch {
+      // ignore storage error
+    }
     navigate('/dashboard');
   };
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import AppNavbar from '../components/Layout/AppNavbar';
 import apiClient from '../api/client';
 
 export default function QuestionEditorPage() {
@@ -18,13 +19,14 @@ export default function QuestionEditorPage() {
       toast.success('Question created successfully!');
       navigate('/questions');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to create question');
+      toast.error(err.message || 'Failed to create question');
     }
   };
 
   return (
-    <div className="min-h-screen bg-plaster text-ink-black p-8">
-      <div className="max-w-2xl mx-auto">
+    <div className="min-h-screen bg-plaster text-ink-black">
+      <AppNavbar />
+      <div className="max-w-2xl mx-auto p-8">
         <button onClick={() => navigate('/questions')} className="btn-ghost bg-signal-white mb-6">
           <ArrowLeft size={16} /> Back to Questions
         </button>

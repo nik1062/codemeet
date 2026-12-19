@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Code2, Play, ShieldCheck, Clock, ArrowLeft, Sparkles, Activity, Settings, GitBranch, BookmarkPlus } from 'lucide-react';
+import { Code2, Play, ShieldCheck, Clock, ArrowLeft, Sparkles, Activity, Settings, GitBranch, BookmarkPlus, Lock } from 'lucide-react';
 import { Excalidraw } from '@excalidraw/excalidraw';
+import '@excalidraw/excalidraw/index.css';
 import toast from 'react-hot-toast';
 import { io } from 'socket.io-client';
 import CodeEditor from '../components/LiveRoom/CodeEditor';
@@ -302,10 +303,37 @@ export default function LiveRoomPage() {
   const excalidrawDebounceRef = useRef(null);
 
   useEffect(() => {
-    if (modeParam === 'Practice') {
+    if (modeParam === 'Practice' && sessionId === 'demo') {
       setInterviewMode(false);
     }
-  }, [modeParam, setInterviewMode]);
+  }, [modeParam, sessionId, setInterviewMode]);
+
+  useEffect(() => {
+    if (!sessionId || sessionId === 'demo') return;
+    apiClient
+      .get(`/sessions/${sessionId}`)
+      .then((res) => {
+        const s = res.data || res;
+        if (s?.mode === 'Practice') {
+          setInterviewMode(false);
+        } else if (s?.mode === 'Interview') {
+          setInterviewMode(true);
+        }
+        if (s?.language && ['python', 'javascript', 'cpp'].includes(s.language)) {
+          setLanguage(s.language);
+        }
+        if (s?.question && typeof s.question === 'object') {
+          setActiveQuestion({
+            title: s.question.title || 'Coding Challenge',
+            difficulty: s.question.difficulty || 'Medium',
+            description: s.question.description || '',
+            starterCode: s.question.starterCode || '',
+            testCases: Array.isArray(s.question.testCases) ? s.question.testCases : []
+          });
+        }
+      })
+      .catch(() => {});
+  }, [sessionId, setInterviewMode]);
 
   useEffect(() => {
     if (!questionIdParam) return;
@@ -510,21 +538,13 @@ export default function LiveRoomPage() {
     toast.success('Probe stamped to session timeline!');
   };
 
-  const defaultSnippet = `# CodeMeet AI — Collaborative Live Editor Studio
-# Language: Python 3.10
-# Problem: Two Sum Algorithm Optimization
+  const LANGUAGE_SNIPPETS = {
+    python: `# CodeMeet AI — Collaborative Live Editor Studio\n# Language: Python 3.11\n\ndef two_sum(nums, target):\n    hashmap = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in hashmap:\n            return [hashmap[complement], i]\n        hashmap[num] = i\n    return []\n\nprint("Execution Result:", two_sum([2, 7, 11, 15], 9))`,
+    javascript: `// CodeMeet AI — Collaborative Live Editor Studio\n// Language: JavaScript (Node)\n\nfunction twoSum(nums, target) {\n  const map = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const comp = target - nums[i];\n    if (map.has(comp)) return [map.get(comp), i];\n    map.set(nums[i], i);\n  }\n  return [];\n}\n\nconsole.log("Execution Result:", twoSum([2, 7, 11, 15], 9));`,
+    cpp: `// CodeMeet AI — Collaborative Live Editor Studio\n// Language: C++17\n#include <iostream>\n#include <vector>\n#include <unordered_map>\nusing namespace std;\n\nint main() {\n    vector<int> nums = {2, 7, 11, 15};\n    int target = 9;\n    unordered_map<int, int> seen;\n    for (int i = 0; i < (int)nums.size(); ++i) {\n        int comp = target - nums[i];\n        if (seen.count(comp)) {\n            cout << "[" << seen[comp] << ", " << i << "]" << endl;\n            return 0;\n        }\n        seen[nums[i]] = i;\n    }\n    return 0;\n}`
+  };
 
-def two_sum(nums, target):
-    hashmap = {}
-    for i, num in enumerate(nums):
-        complement = target - num
-        if complement in hashmap:
-            return [hashmap[complement], i]
-        hashmap[num] = i
-    return []
-
-# Test execution payload
-print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
+  const defaultSnippet = LANGUAGE_SNIPPETS[language] || LANGUAGE_SNIPPETS.python;
 
   return (
     <div className="live-room-page">
@@ -540,14 +560,18 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
             </div>
             <span className="room-title">Session #{sessionId} — SDE-2 Interview</span>
           </div>
-          <button 
-            onClick={() => setInterviewMode(!isInterviewMode)}
-            className="room-badge" 
-            style={{ cursor: 'pointer', background: isInterviewMode ? 'rgba(239, 68, 68, 0.1)' : 'rgba(6, 182, 212, 0.1)', color: isInterviewMode ? '#ef4444' : '#06B6D4' }}
+          <span
+            className="room-badge"
+            title={isInterviewMode ? 'Strict Interview Mode is locked for this session' : 'Practice & Learning Mode'}
+            style={{
+              cursor: 'default',
+              background: isInterviewMode ? 'rgba(239, 68, 68, 0.1)' : 'rgba(6, 182, 212, 0.1)',
+              color: isInterviewMode ? '#ef4444' : '#06B6D4'
+            }}
           >
-            <Sparkles size={12} color={isInterviewMode ? '#ef4444' : '#06B6D4'} /> 
-            {sessionMode} Mode
-          </button>
+            {isInterviewMode ? <Lock size={12} color="#ef4444" /> : <Sparkles size={12} color="#06B6D4" />}
+            {isInterviewMode ? 'Interview Mode (Locked)' : 'Practice Mode'}
+          </span>
         </div>
 
         {/* Center Timer & Telemetry Indicator */}
@@ -764,7 +788,17 @@ print("Execution Result:", two_sum([2, 7, 11, 15], 9))`;
                   <span className="file-name">solution.{language === 'python' ? 'py' : language === 'javascript' ? 'js' : 'cpp'}</span>
                   <select
                     value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
+                    onChange={(e) => {
+                      const nextLang = e.target.value;
+                      setLanguage(nextLang);
+                      if (editorRef.current) {
+                        const cur = editorRef.current.getValue().trim();
+                        const isStarter = Object.values(LANGUAGE_SNIPPETS).some((s) => s.trim() === cur);
+                        if (!cur || isStarter) {
+                          editorRef.current.setValue(LANGUAGE_SNIPPETS[nextLang]);
+                        }
+                      }
+                    }}
                     className="lang-select"
                   >
                     <option value="python">Python 3.11</option>

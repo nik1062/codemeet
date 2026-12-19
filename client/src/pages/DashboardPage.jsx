@@ -87,7 +87,7 @@ export default function DashboardPage() {
       toast.success('Session archived');
       setSessionToDelete(null);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to delete session');
+      toast.error(err.message || 'Failed to delete session');
     } finally {
       setIsDeleting(false);
     }

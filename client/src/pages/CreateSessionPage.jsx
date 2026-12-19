@@ -33,8 +33,16 @@ export default function CreateSessionPage() {
   const [description, setDescription] = useState('');
   const [candidateEmail, setCandidateEmail] = useState('');
   const [syncGcal, setSyncGcal] = useState(false);
+  const currentUser = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('user') || 'null');
+    } catch {
+      return null;
+    }
+  })();
+  const isCandidateUser = currentUser?.role === 'candidate';
   const [selectedTemplate, setSelectedTemplate] = useState('Data Structures & Algorithms');
-  const [sessionMode, setSessionMode] = useState('Interview');
+  const [sessionMode, setSessionMode] = useState(isCandidateUser ? 'Practice' : 'Interview');
   const [selectedQuestion, setSelectedQuestion] = useState('');
   const [questions, setQuestions] = useState([]);
   
@@ -120,7 +128,7 @@ export default function CreateSessionPage() {
       if (response.ok) {
         toast.success('Session created with custom rubrics!');
         if (candidateEmail) toast.success(`Invite dispatched to ${candidateEmail}`);
-        if (syncGcal && resData.gcalLink) {
+        if (syncGcal && sessionObj.gcalLink) {
           toast.success('Google Calendar event generated!', { icon: '📅' });
         }
         navigate(`/room/${sessionObj._id || sessionObj.id}`);
@@ -189,23 +197,25 @@ export default function CreateSessionPage() {
 
             <div className="form-group">
               <label>Room Mode</label>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                <button
-                  type="button"
-                  onClick={() => setSessionMode('Interview')}
-                  style={{
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    border: sessionMode === 'Interview' ? '2px solid #0246a7' : '1px solid var(--border-medium)',
-                    background: sessionMode === 'Interview' ? '#f0f5ff' : 'var(--bg-surface)',
-                    color: '#090c1d',
-                    fontWeight: 600,
-                    fontSize: '13px',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Strict Interview Mode
-                </button>
+              <div style={{ display: 'grid', gridTemplateColumns: isCandidateUser ? '1fr' : '1fr 1fr', gap: '10px' }}>
+                {!isCandidateUser && (
+                  <button
+                    type="button"
+                    onClick={() => setSessionMode('Interview')}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      border: sessionMode === 'Interview' ? '2px solid #0246a7' : '1px solid var(--border-medium)',
+                      background: sessionMode === 'Interview' ? '#f0f5ff' : 'var(--bg-surface)',
+                      color: '#090c1d',
+                      fontWeight: 600,
+                      fontSize: '13px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    Strict Interview Mode
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setSessionMode('Practice')}
@@ -220,7 +230,7 @@ export default function CreateSessionPage() {
                     cursor: 'pointer'
                   }}
                 >
-                  Practice & Visual Guide
+                  Practice & Visual Guide {isCandidateUser ? '(Candidate Self-Practice)' : ''}
                 </button>
               </div>
             </div>
