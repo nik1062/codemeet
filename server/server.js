@@ -29,6 +29,9 @@ const aiRoutes = require('./routes/ai');
 const questionsRoutes = require('./routes/questions');
 const orgRoutes = require('./routes/organizations');
 const analyticsDPRoutes = require('./routes/analyticsDP');
+const credentialsRoutes = require('./routes/credentials');
+const calibrationRoutes = require('./routes/calibration');
+const fairnessRoutes = require('./routes/fairness');
 
 const app = express();
 const server = http.createServer(app);
@@ -86,6 +89,9 @@ app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/questions', questionsRoutes);
 app.use('/api/organizations', orgRoutes);
 app.use('/api/org/:orgId/analytics', analyticsDPRoutes);
+app.use('/api/credentials', credentialsRoutes);
+app.use('/api/calibration', calibrationRoutes);
+app.use('/api/org/:orgId/fairness', fairnessRoutes);
 
 const { successResponse } = require('./utils/response');
 

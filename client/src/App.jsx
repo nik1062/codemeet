@@ -27,6 +27,9 @@ const CognitiveTimelinePage = lazy(() => import('./pages/CognitiveTimelinePage')
 const AntiPatternsPage = lazy(() => import('./pages/AntiPatternsPage'));
 const ProbeTimelinePage = lazy(() => import('./pages/ProbeTimelinePage'));
 const QuestionHealthPage = lazy(() => import('./pages/QuestionHealthPage'));
+const VerifyCredentialPage = lazy(() => import('./pages/VerifyCredentialPage'));
+const CalibrationPage = lazy(() => import('./pages/CalibrationPage'));
+const FairnessPage = lazy(() => import('./pages/FairnessPage'));
 
 function PageLoader() {
   return (
@@ -71,9 +74,12 @@ export default function App() {
           <Route path="/org" element={<ProtectedRoute><OrgPage /></ProtectedRoute>} />
           <Route path="/org/:id" element={<ProtectedRoute><OrgPage /></ProtectedRoute>} />
           <Route path="/org/question-health" element={<ProtectedRoute><QuestionHealthPage /></ProtectedRoute>} />
+          <Route path="/org/fairness" element={<ProtectedRoute><FairnessPage /></ProtectedRoute>} />
           <Route path="/practice/cognitive-timeline/:sessionId" element={<ProtectedRoute><CognitiveTimelinePage /></ProtectedRoute>} />
           <Route path="/practice/anti-patterns" element={<ProtectedRoute><AntiPatternsPage /></ProtectedRoute>} />
           <Route path="/interviewer/probe-timeline/:sessionId" element={<ProtectedRoute><ProbeTimelinePage /></ProtectedRoute>} />
+          <Route path="/interviewer/calibration" element={<ProtectedRoute><CalibrationPage /></ProtectedRoute>} />
+          <Route path="/verify/:credentialId" element={<VerifyCredentialPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

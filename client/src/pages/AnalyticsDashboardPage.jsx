@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { ShieldCheck, Lock, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -75,6 +76,8 @@ export default function AnalyticsDashboardPage() {
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
+            <Link to="/org/fairness" className="btn-secondary">Fairness Audit</Link>
+            <Link to="/interviewer/calibration" className="btn-secondary">Panel Calibration</Link>
             <button
               type="button"
               onClick={handleToggleDP}

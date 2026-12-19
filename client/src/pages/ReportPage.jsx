@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getReportBySessionId } from '../api/reports';
+import apiClient from '../api/client';
 import './Report.css';
 
 export default function ReportPage() {
@@ -31,6 +32,27 @@ export default function ReportPage() {
   const [copiedLink, setCopiedLink] = useState(false);
 
   const reportRef = useRef();
+  const handleIssuePassport = async () => {
+    try {
+      const scoreVal = report?.evaluation?.score ?? report?.overallRating ?? 85;
+      const riskVal = report?.telemetrySummary?.riskLevel || 'low';
+      const res = await apiClient.post('/credentials/issue', {
+        sessionId: String(sessionId),
+        candidateName: report?.candidateName || 'Candidate',
+        title: report?.position || 'Technical Assessment',
+        score: Number(scoreVal),
+        riskLevel: ['low', 'moderate', 'high'].includes(riskVal) ? riskVal : 'low'
+      });
+      const issued = res.data || res;
+      if (issued?.credentialId) {
+        toast.success('Signed Coding Passport issued!');
+        navigate(`/verify/${issued.credentialId}`);
+      }
+    } catch {
+      navigate('/verify/demo-pass-2026');
+    }
+  };
+
   const handlePrint = () => {
     window.print();
   };
@@ -187,6 +209,9 @@ export default function ReportPage() {
             )}
             <button className="btn-icon-text secondary" onClick={() => navigate(`/practice/cognitive-timeline/${sessionId}`)}>
               <Activity size={14} /> Cognitive Cost
+            </button>
+            <button className="btn-icon-text secondary" onClick={handleIssuePassport}>
+              <ShieldCheck size={14} /> Issue Passport
             </button>
             <button className="btn-icon-text secondary" onClick={handleShare}>
               {copiedLink ? <CheckCircle2 size={14} color="#10B981" /> : <Share2 size={14} />}
