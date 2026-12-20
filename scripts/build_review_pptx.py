@@ -17,23 +17,24 @@ from pptx.enum.shapes import MSO_SHAPE
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 METRICS_PATH = os.path.join(ROOT, "docs", "ppt_charts", "benchmark_metrics.json")
 CHARTS_DIR = os.path.join(ROOT, "docs", "ppt_charts")
-OUT_PATH = os.path.join(ROOT, "docs", "CodeMeet_AI_Executive_Review_Deck.pptx")
+OUT_PATH = os.path.join(ROOT, "docs", "CodeMeet_AI_Warm_Minimal_Deck.pptx")
 
 with open(METRICS_PATH, "r", encoding="utf-8") as f:
     M = json.load(f)
 
-# Executive / Academic Minimalist Palette
-C_NAVY = RGBColor(0x0B, 0x11, 0x20)
+# Warm White + Deep Black + Gold Editorial Palette
+C_NAVY = RGBColor(0xFF, 0xFD, 0xF7)       # Warm White cover/closing background
 C_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-C_TINT = RGBColor(0xF8, 0xFA, 0xFC)
-C_ONYX = RGBColor(0x0F, 0x17, 0x2A)
+C_TINT = RGBColor(0xFE, 0xFC, 0xE8)       # Soft warm cream tint
+C_ONYX = RGBColor(0x0F, 0x17, 0x2A)       # Deep black headings
 C_SLATE = RGBColor(0x47, 0x55, 0x69)
 C_MUTED = RGBColor(0x64, 0x74, 0x8B)
-C_LIGHT_TEXT = RGBColor(0xCB, 0xD5, 0xE1)
+C_LIGHT_TEXT = RGBColor(0x47, 0x55, 0x69) # Crisp slate on warm white cover
 C_RULE = RGBColor(0xE2, 0xE8, 0xF0)
-C_COBALT = RGBColor(0x02, 0x46, 0xA7)
-C_GOLD_ACCENT = RGBColor(0xEAB3, 0x08) if False else RGBColor(0xEA, 0xB3, 0x08)
+C_COBALT = RGBColor(0xCA, 0x8A, 0x04)     # Rich readable gold-amber for text/metrics
+C_GOLD_ACCENT = RGBColor(0xFA, 0xCC, 0x15)
 C_EMERALD = RGBColor(0x05, 0x96, 0x69)
+C_TBL_HEAD = RGBColor(0x0F, 0x17, 0x2A)   # Deep black table header
 
 FONT_MAIN = "Segoe UI"
 P_NS = "http://schemas.openxmlformats.org/presentationml/2006/main"
@@ -214,27 +215,27 @@ def build_deck():
     add_rule(s1, 1.0, 1.45, 0.06, 2.9, C_GOLD_ACCENT)
 
     k1 = add_tb(s1, 1.32, 1.42, 10.5, 0.35, heading="FINAL-YEAR PROJECT REVIEW  ·  CODEMEET AI (CODEMATE AI)",
-                head_size=11, head_color=C_GOLD_ACCENT)
+                head_size=11, head_color=C_COBALT)
 
     t1 = add_tb(s1, 1.32, 1.88, 10.8, 1.8,
                 heading="Process-Aware Cognitive Keystroke Forensics & Injection-Hardened Consensus Grading",
-                head_size=36, head_color=C_WHITE)
+                head_size=36, head_color=C_ONYX)
 
     sub1 = add_tb(s1, 1.32, 3.65, 10.0, 0.9,
                   lines=["Solving slow-typed AI blindness, single-LLM grading variance, and algorithmic fairness gaps identified in 2021–2025 IEEE, ACM, and arXiv literature."],
-                  body_size=15, body_color=C_LIGHT_TEXT)
+                  body_size=15, body_color=C_SLATE)
 
-    add_rule(s1, 1.0, 5.55, 11.33, 0.012, RGBColor(0x33, 0x41, 0x55))
+    add_rule(s1, 1.0, 5.55, 11.33, 0.012, C_RULE)
 
     meta1 = add_tb(s1, 1.0, 5.75, 6.2, 0.9,
                    heading="TEAM",
                    lines=["Nikunj Kumar  ·  Harish N  ·  P. Gokul  ·  Karthikeyan L"],
-                   head_size=9.5, body_size=12, head_color=C_MUTED, body_color=C_WHITE)
+                   head_size=9.5, body_size=12, head_color=C_MUTED, body_color=C_ONYX)
 
     meta2 = add_tb(s1, 7.3, 5.75, 5.0, 0.9,
                    heading="PRIMARY BASE PAPER",
                    lines=["Parvathy et al., IEEE Access 2025  ·  DOI: 10.1109/ACCESS.2025.3554838"],
-                   head_size=9.5, body_size=11.5, head_color=C_MUTED, body_color=C_LIGHT_TEXT)
+                   head_size=9.5, body_size=11.5, head_color=C_MUTED, body_color=C_SLATE)
 
     add_fade_transition(s1)
     add_staggered_animations(s1, [t1.shape_id, sub1.shape_id, meta1.shape_id])
@@ -299,7 +300,7 @@ def build_deck():
             cell = tbl.cell(r_idx, c_idx)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.fill.solid()
-            cell.fill.fore_color.rgb = C_NAVY if r_idx == 0 else (C_WHITE if r_idx % 2 == 1 else C_TINT)
+            cell.fill.fore_color.rgb = C_TBL_HEAD if r_idx == 0 else (C_WHITE if r_idx % 2 == 1 else C_TINT)
             p = cell.text_frame.paragraphs[0]
             run = p.add_run()
             run.text = val
@@ -449,7 +450,7 @@ def build_deck():
             cell = tbl7.cell(r_idx, c_idx)
             cell.vertical_anchor = MSO_ANCHOR.MIDDLE
             cell.fill.solid()
-            cell.fill.fore_color.rgb = C_NAVY if r_idx == 0 else (C_WHITE if r_idx % 2 == 1 else C_TINT)
+            cell.fill.fore_color.rgb = C_TBL_HEAD if r_idx == 0 else (C_WHITE if r_idx % 2 == 1 else C_TINT)
             p = cell.text_frame.paragraphs[0]
             run = p.add_run()
             run.text = val
@@ -533,18 +534,18 @@ def build_deck():
     set_bg(s11, C_NAVY)
 
     add_rule(s11, 1.0, 2.05, 0.06, 2.1, C_GOLD_ACCENT)
-    ty = add_tb(s11, 1.32, 2.0, 10.5, 1.1, heading="Thank You & Q&A", head_size=48, head_color=C_WHITE)
+    ty = add_tb(s11, 1.32, 2.0, 10.5, 1.1, heading="Thank You & Q&A", head_size=48, head_color=C_ONYX)
     sub11 = add_tb(s11, 1.32, 3.15, 9.5, 0.85,
                    lines=["Open for live platform demonstration, code walkthrough, and technical questions."],
-                   body_size=16, body_color=C_LIGHT_TEXT)
+                   body_size=16, body_color=C_SLATE)
 
-    add_rule(s11, 1.0, 5.55, 11.33, 0.012, RGBColor(0x33, 0x41, 0x55))
+    add_rule(s11, 1.0, 5.55, 11.33, 0.012, C_RULE)
     add_tb(s11, 1.0, 5.75, 6.2, 0.8, heading="PRESENTED BY",
            lines=["Nikunj Kumar  ·  Harish N  ·  P. Gokul  ·  Karthikeyan L"],
-           head_size=9.5, body_size=12, head_color=C_MUTED, body_color=C_WHITE)
+           head_size=9.5, body_size=12, head_color=C_MUTED, body_color=C_ONYX)
     add_tb(s11, 7.5, 5.75, 4.8, 0.8, heading="LIVE DEMO",
            lines=["http://localhost:5173/room/demo  ·  35/35 Unit Tests Passing"],
-           head_size=9.5, body_size=11.5, head_color=C_MUTED, body_color=C_LIGHT_TEXT)
+           head_size=9.5, body_size=11.5, head_color=C_MUTED, body_color=C_SLATE)
 
     add_fade_transition(s11)
     add_staggered_animations(s11, [ty.shape_id, sub11.shape_id])
