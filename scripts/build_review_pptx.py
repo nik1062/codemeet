@@ -569,34 +569,59 @@ def build_deck():
     add_staggered_animations(s10, [c10_l.shape_id, c10_r.shape_id, pic_ab.shape_id])
 
     # =========================================================================
-    # SLIDE 11: Backup Slide — Anticipated Reviewer Q&A
+    # SLIDE 11: Closing Slide — Thank You & Q&A
     # =========================================================================
     s11 = prs.slides.add_slide(blank)
     set_slide_bg(s11)
-    add_header(s11, "Backup Slide · Reviewer Q&A", "Anticipated Viva & Reviewer Questions",
-               "Prepared evidence-backed answers for HOD, academic reviewers, and technical evaluators.", 11)
 
-    qas = [
-        ("Q1: Why isn't accuracy 100%? Did you test on real students?",
-         f"All 750 sessions are synthetic (seed=42). On overlapping distributions with per-user effects and 8% ambiguity under GroupKFold, LogReg gets {ov['logreg']['cv_accuracy_mean']*100:.1f}% ± {ov['logreg']['cv_accuracy_std']*100:.1f}% ({ab_a['logreg_f1_mean']*100:.1f}% F1 without paste). Next step: 60-student pilot."),
-        ("Q2: What about neurodivergent, non-native, or steady human typists?",
-         "On overlapping holdout, Human Organic recall is 85.0% (12/80 flagged). CodeMeet never auto-rejects: it surfaces advisory signals, logs human overrides in /org/fairness, and provides Keystroke DVR replay."),
-        ("Q3: What if an attacker builds a bot with random delays + fake backspaces?",
-         f"We benchmarked that in Ablation C: Slow-Typed AI recall drops from 92.0% to {ab_c['evasion_delay_plus_backspaces_recall']*100:.1f}%. That is why we layer keystroke ML with Keystroke DVR, LiveKit video, Probe Stamps, and Strict Mode 403 blocking."),
-        ("Q4: How does CodeMeet differ from Zara (arXiv:2507.02869) & MockLLM (KDD 2024)?",
-         "Zara and MockLLM are conversational-only and single-pass. CodeMeet adds live Yjs CRDT + Monaco + Excalidraw + real sandbox execution, zero-paste ML, K=3 consensus + double-blind calibration, ε-DP analytics, and HMAC Coding Passports."),
-    ]
-    qa_ids = []
-    for idx, (q, a) in enumerate(qas):
-        col_i = idx % 2
-        row_i = idx // 2
-        left = 0.6 + col_i * 6.2
-        top = 2.0 + row_i * 2.4
-        qc = add_card(s11, left, top, 5.9, 2.2, accent_left=C_VIOLET)
-        add_text_block(s11, left + 0.22, top + 0.16, 5.45, 1.9, q, [a], head_size=12.5, body_size=10.8)
-        qa_ids.append(qc.shape_id)
+    eb11 = s11.shapes.add_textbox(Inches(1.0), Inches(1.35), Inches(11.333), Inches(0.35))
+    ep11 = eb11.text_frame.paragraphs[0]
+    ep11.alignment = PP_ALIGN.CENTER
+    er11 = ep11.add_run()
+    er11.text = "CODEMEET AI  ·  FINAL-YEAR ENGINEERING REVIEW"
+    er11.font.name = FONT_HEAD
+    er11.font.size = Pt(11.5)
+    er11.font.bold = True
+    er11.font.color.rgb = C_MUTED
+
+    gold11 = s11.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(5.9), Inches(1.78), Inches(1.5), Inches(0.07))
+    gold11.fill.solid()
+    gold11.fill.fore_color.rgb = C_GOLD
+    gold11.line.fill.background()
+
+    ty_box = s11.shapes.add_textbox(Inches(1.2), Inches(2.15), Inches(10.9), Inches(1.5))
+    ty_tf = ty_box.text_frame
+    ty_tf.word_wrap = True
+    ty_p = ty_tf.paragraphs[0]
+    ty_p.alignment = PP_ALIGN.CENTER
+    ty_r = ty_p.add_run()
+    ty_r.text = "Thank You & Q&A"
+    ty_r.font.name = FONT_HEAD
+    ty_r.font.size = Pt(48)
+    ty_r.font.bold = True
+    ty_r.font.color.rgb = C_ONYX
+
+    sub11 = s11.shapes.add_textbox(Inches(2.0), Inches(3.75), Inches(9.3), Inches(0.8))
+    s11_tf = sub11.text_frame
+    s11_tf.word_wrap = True
+    s11_p = s11_tf.paragraphs[0]
+    s11_p.alignment = PP_ALIGN.CENTER
+    s11_r = s11_p.add_run()
+    s11_r.text = "Open for live platform demonstration, code walkthrough, and technical questions."
+    s11_r.font.name = FONT_BODY
+    s11_r.font.size = Pt(15)
+    s11_r.font.color.rgb = C_SLATE
+
+    p11_1 = add_pill(s11, 2.55, 4.75, 2.5, "35/35 Unit Tests Passing")
+    p11_2 = add_pill(s11, 5.40, 4.75, 2.5, "Live Py / JS / C++ Sandbox")
+    p11_3 = add_pill(s11, 8.25, 4.75, 2.5, "HMAC-SHA256 Passports")
+
+    meta11 = add_card(s11, 1.2, 5.75, 10.9, 1.05, fill_color=C_WHITE, border_color=C_BORDER)
+    add_text_block(s11, 1.45, 5.88, 4.6, 0.8, "PRESENTED BY", ["Nikunj Kumar · Harish N · P. Gokul · Karthikeyan L"], head_color=C_MUTED, head_size=9.5, body_size=11.5)
+    add_text_block(s11, 6.3, 5.88, 3.2, 0.8, "LIVE DEMO STUDIO", ["http://localhost:5173/room/demo"], head_color=C_MUTED, head_size=9.5, body_size=11.5)
+    add_text_block(s11, 9.8, 5.88, 2.0, 0.8, "SLIDE", ["11 / 11"], head_color=C_MUTED, head_size=9.5, body_size=11.5)
     add_fade_transition(s11)
-    add_staggered_animations(s11, qa_ids)
+    add_staggered_animations(s11, [ty_box.shape_id, p11_1.shape_id, p11_2.shape_id, p11_3.shape_id, meta11.shape_id])
 
     prs.save(OUT_PATH)
     print(f"PPTX_OK: {OUT_PATH} ({os.path.getsize(OUT_PATH)} bytes, slides={len(prs.slides)})")
